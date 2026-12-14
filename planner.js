@@ -34,3 +34,7 @@ $('batch').innerHTML=[['Sunday prep · Mon–Wed',0,3],['Wednesday evening · Th
  `<details><summary>${label}</summary>${cookList(a,b)}<h3>Ingredients for two</h3><p>Combined serving weights, including fresh toppings. Weigh cooked grains, beans, chicken and prawns after cooking. Weigh soya chunks dry, canned fish drained and produce trimmed.</p><ul>${totals(a,b)}</ul></details>`).join('')
 $('saved').addEventListener('click',()=>$('library').scrollIntoView())
 renderDay(0)
+
+if (typeof location !== "undefined" && location.protocol === "https:" && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(console.warn)
+}

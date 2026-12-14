@@ -66,7 +66,7 @@ const portions=menus[0].map((_,i)=>menus.map((menu,j)=>{
 function mealPhoto({tile,title}){
  const sheet=Math.floor(tile/9)
  const file=tile>=18?'new-menu':['540e425e','98dbb9ac'][sheet]
- const x=(tile%3)*101+0.5
- const y=Math.floor((tile>=18?tile-18:tile%9)/3)*101+0.5
- return `<span class="meal-photo"><img src="photos/${file}.jpg" style="left:-${x}%;top:-${y}%" alt="${title}"></span>`
+ const x=tile%3
+ const y=Math.floor((tile>=18?tile-18:tile%9)/3)
+ return `<span class="meal-photo"><img src="photos/${file}.jpg" class="col-${x} row-${y}" alt="${title}"></span>`
 }

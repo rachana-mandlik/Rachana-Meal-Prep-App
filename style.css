@@ -91,3 +91,11 @@ nav strong svg,#saved{flex-shrink:0}
  nav strong span{max-width:10ch;line-height:1.04}
  #saved{padding:8px 10px;gap:5px}
 }
+
+.meal-photo .col-0{left:-0.5%}
+.meal-photo .col-1{left:-101.5%}
+.meal-photo .col-2{left:-202.5%}
+.meal-photo .row-0{top:-0.5%}
+.meal-photo .row-1{top:-101.5%}
+.meal-photo .row-2{top:-202.5%}
+.meal-photo .row-3{top:-303.5%}
