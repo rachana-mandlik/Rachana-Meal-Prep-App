@@ -1,0 +1,151 @@
+// Builds the week's menus and the grocery list. No browser APIs, so check.cjs can run it.
+// Needs foods.js, ingredients.js, health/rules.js, health/engine.js and health/recipes.js.
+const weekDays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+const sessions = [{label:'Sunday prep · Mon–Wed', days:[0,1,2]}, {label:'Wednesday evening prep · Thu–Sun', days:[3,4,5,6]}]
+const rotationSize = {breakfast:3, smoothie:3}
+const recipeById = Object.fromEntries(healthRecipes.map(r => [r.id, r]))
+const evaluations = new Map()
+function evaluated(recipe) {
+ if (!evaluations.has(recipe.id)) evaluations.set(recipe.id, evaluateRecipe(recipe))
+ return evaluations.get(recipe.id)
+}
+const proteins = ['ing_chicken','ing_shrimps_prawns','ing_canned_sardines','ing_canned_tuna','ing_eggs','ing_chickpeas','ing_lentils','ing_red_lentils',
+ 'ing_kidney_beans','ing_white_beans','ing_white_butter_beans','ing_black_eyed_beans','ing_soya_chunks','ing_edamame']
+const mainProtein = r => r.ingredients.filter(i => proteins.includes(i.id)).sort((a, b) => b.g - a.g)[0]?.id
+
+// Chosen conditions count most, then goals. A provisional tag counts a little.
+function scoreRecipe(recipe, person) {
+ const {tags} = evaluated(recipe)
+ const worth = (keys, points) => keys.reduce((s, k) => s + (tags[k] ? (tags[k].status === 'earned' ? points : points / 4) : 0), 0)
+ return worth(person.conditions, 3) + worth(person.goals, 2) + (tags.healthy ? .5 : 0)
+}
+function candidates(meal, person) {
+ return healthRecipes.filter(r => r.meal === meal && fitsProfile(r, person, evaluated(r)))
+  .map(r => ({r, score:scoreRecipe(r, person)})).sort((a, b) => b.score - a.score || a.r.id.localeCompare(b.r.id))
+}
+// How many different mains each prep session needs when every main is eaten twice.
+function mainCounts(meals) {
+ const perDay = ['lunch','dinner'].filter(m => meals.includes(m)).length
+ return sessions.map(s => Math.ceil(s.days.length * perDay / 2))
+}
+function neededPicks(meals) {
+ const mains = mainCounts(meals).reduce((a, b) => a + b, 0)
+ return {main:mains, breakfast:meals.includes('breakfast') ? rotationSize.breakfast : 0, smoothie:meals.includes('smoothie') ? rotationSize.smoothie : 0}
+}
+// One track per chosen diet type, covering the meals where it was chosen.
+function trackList(profile) {
+ const {conditions, goals, allergies, avoid} = profile
+ return Object.keys(dietTypes).map(diet => ({diet, meals:profile.meals.filter(m => profile.diets[m].includes(diet)), conditions, goals, allergies, avoid}))
+  .filter(t => t.meals.length)
+}
+// Picks recipes for each track. Another diet's recipes are used only when nothing else fits.
+function choosePicks(profile, previous = [], history = []) {
+ const recent = new Set(previous.flatMap(p => Object.values(p).flat()))
+ const taken = new Set()
+ return trackList(profile).map(track => {
+  const picks = {}
+  for (const [meal, count] of Object.entries(neededPicks(track.meals))) {
+   const pool = candidates(meal, track).filter(c=>!recent.has(c.r.id)), chosen = [], used = {}
+   // Prefer unused recipes, and vary ties without changing the saved profile.
+   if (recent.size) for (const candidate of pool) {
+    candidate.score += Math.random() - (history.indexOf(candidate.r.id)+1)*50
+   }
+   while (chosen.length < count && pool.length) {
+    let best = 0, bestScore = -Infinity
+    pool.forEach(({r, score}, i) => {
+     const value = score - (taken.has(r.id) ? 100 + history.length * 50 : 0) - 2.5 * (used[mainProtein(r)] || 0)
+     if (value > bestScore) { best = i; bestScore = value }
+    })
+    const [{r}] = pool.splice(best, 1)
+    chosen.push(r.id); taken.add(r.id)
+    if (mainProtein(r)) used[mainProtein(r)] = (used[mainProtein(r)] || 0) + 1
+   }
+   // Shortest-keeping mains go first, into the Sunday session.
+   if (meal === 'main') chosen.sort((a, b) => recipeById[a].storage.fridgeDays - recipeById[b].storage.fridgeDays)
+   picks[meal] = chosen
+  }
+  return picks
+ })
+}
+// The next candidate after the current pick that is not already on the plan.
+function swapPick(allPicks, trackIndex, track, meal, index) {
+ const pool = candidates(meal, track).map(c => c.r.id), list = allPicks[trackIndex][meal]
+ const planned = new Set(allPicks.flatMap(p => p[meal] || []))
+ const start = pool.indexOf(list[index])
+ for (let step = 1; step <= pool.length; step++) {
+  const id = pool[(start + step) % pool.length]
+  if (!planned.has(id)) { list[index] = id; return true }
+ }
+ return false
+}
+// days[d] = [{slot, meal, index, id}] for one diet track. index points into picks[meal].
+function weekFor(picks, meals) {
+ const days = weekDays.map(() => [])
+ const rotate = (slot, meal) => {
+  if (!meals.includes(slot) || !picks[meal]?.length) return
+  days.forEach((day, d) => { const index = d % picks[meal].length; day.push({slot, meal, index, id:picks[meal][index]}) })
+ }
+ rotate('smoothie', 'smoothie'); rotate('breakfast', 'breakfast')
+ const counts = mainCounts(meals), total = picks.main?.length || 0
+ let start = 0
+ sessions.forEach((session, s) => {
+  if (!counts[s] || !total) return
+  // With too few matching recipes, sessions reuse the list from the start.
+  const indexes = Array.from({length:Math.min(counts[s], total)}, (_, i) => (start + i) % total)
+  start += counts[s]
+  session.days.forEach((d, i) => {
+   for (const [offset, slot] of ['lunch','dinner'].filter(m => meals.includes(m)).entries()) {
+    const index = indexes[(i + offset) % indexes.length]
+    days[d].push({slot, meal:'main', index, id:picks.main[index]})
+   }
+  })
+ })
+ return days
+}
+// Whether a portion keeps from its prep session until the day it is eaten.
+function storageAdvice(recipe, day) {
+ if (recipe.meal === 'smoothie') return 'Blend fresh'
+ if (recipe.time.cook === 0 && recipe.storage.fridgeDays <= 1) return 'Make fresh'
+ const age = day < 3 ? day + 1 : day - 2
+ if (age <= recipe.storage.fridgeDays) return 'From fridge'
+ return recipe.storage.freezeMonths ? 'Freeze on prep day, thaw overnight' : 'Cook fresh that day'
+}
+
+// Approximate shopping conversions. Recipe weights are edible, trimmed weights.
+const cookedPerDry = {ing_lentils:2.5, ing_chickpeas:2.2, ing_kidney_beans:2.3, ing_white_beans:2.3, ing_white_butter_beans:2.3,
+ ing_black_eyed_beans:2.3, ing_quinoa:2.8, ing_dalia_bulgur:2.8, ing_buckwheat:2.7, ing_couscous:2.7, ing_rice:2.8, ing_penne_pasta:2.4, ing_spaghetti:2.4}
+const pieceGrams = {ing_onion:[110,'onion'], ing_tomatoes:[120,'tomato','tomatoes'], ing_bell_peppers:[150,'pepper'], ing_cucumber:[300,'cucumber'],
+ ing_zucchini:[180,'zucchini','zucchini'], ing_carrots:[80,'carrot'], ing_potatoes:[150,'potato','potatoes'], ing_kiwi:[75,'kiwi'], ing_banana:[120,'banana'],
+ ing_apples:[180,'apple'], ing_avocado:[150,'avocado'], ing_lemon:[30,'lemon'], ing_lime:[20,'lime'], ing_garlic:[3,'clove'], ing_jalapeno:[14,'jalapeño']}
+const roundUp = (n, to) => Math.ceil(n / to) * to
+const count = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
+function shoppingAmount(id, g) {
+ if (cookedPerDry[id]) return `${roundUp(g / cookedPerDry[id], 10)} g dry (makes ${g} g cooked)`
+ if (id === 'ing_chicken') return `${roundUp(g * 1.35, 10)} g raw breast`
+ if (id === 'ing_eggs') return count(Math.ceil(g / 50), 'egg')
+ if (id === 'ing_canned_tuna' || id === 'ing_canned_sardines') return `${g} g drained (about ${count(Math.ceil(g / 90), 'can')})`
+ if (id === 'ing_lemon' || id === 'ing_lime') { const [per, one] = pieceGrams[id]; return `${count(Math.ceil(g / per), one)} (${g} g juice)` }
+ if (id === 'ing_shrimps_prawns') return `${roundUp(g, 10)} g cooked, peeled`
+ if (pieceGrams[id]) { const [per, one, many] = pieceGrams[id]; return `about ${count(Math.ceil(g / per), one, many)} (${g} g)` }
+ return `${g} g`
+}
+// Totals one serving of every planned recipe. Returns [{aisle, items:[{id, name, grams, amount, staple}]}].
+function groceryList(weeks) {
+ const grams = {}
+ for (const days of weeks) for (const day of days) for (const meal of day)
+  for (const {id, g} of recipeById[meal.id].ingredients) if (id !== 'ing_water') grams[id] = (grams[id] || 0) + g
+ const aisles = {}
+ for (const [id, g] of Object.entries(grams)) {
+  const p = pantryById[id]
+  ;(aisles[p.grocery_aisle] ??= []).push({id, name:p.name, grams:g, amount:shoppingAmount(id, g), staple:p.is_pantry_staple})
+ }
+ return Object.keys(aisles).sort().map(aisle => ({aisle, items:aisles[aisle].sort((a, b) => a.name.localeCompare(b.name))}))
+}
+// Servings to make in each prep session, across all diet types. Smoothies are blended fresh, so they are left out.
+function cookingList(weeks) {
+ return sessions.map(s => {
+  const servings = {}
+  for (const days of weeks) for (const d of s.days) for (const meal of days[d]) if (meal.meal !== 'smoothie') servings[meal.id] = (servings[meal.id] || 0) + 1
+  return {label:s.label, recipes:Object.entries(servings).map(([id, n]) => ({id, n, title:recipeById[id].title}))}
+ })
+}

@@ -1,0 +1,29 @@
+// Browse all sources without changing planner candidates or favorite IDs.
+const catalogSorts = ['protein','fiber','vitC','folate','iron','vitA','b6','b12']
+const catalogLinks = Object.fromEntries(Object.entries(nutrientLinks).map(([id,k])=>[k,id]))
+function catalogCuisine(r) {
+ const style = r.style || ''
+ for (const [pattern,name] of [
+  [/Indian|Punjabi|South Asian/,'Indian'],[/Greek|Mediterranean/,'Mediterranean'],
+  [/Tuscan|Italian/,'Italian'],[/Mexican/,'Mexican'],[/American|Southwestern|Tex-Mex/,'American'],
+  [/British|European|Nordic/,'European'],[/Middle Eastern/,'Middle Eastern'],[/Asian/,'Asian']
+ ]) if (pattern.test(style)) return name
+ if (style && !/breakfast|smoothie|cooler|cafe|fusion/i.test(style)) return style.replace(/-inspired$/,'')
+ if (/lassi|chilla|dalia|raita|palak/i.test(r.title)) return 'Indian'
+ if (/Niçoise/i.test(r.title)) return 'French'
+ if (/Tabbouleh|Mezze/i.test(r.title)) return 'Middle Eastern'
+ return 'Other'
+}
+function catalogLegacy(r) {
+ const ingredients=Object.entries(r.items).map(([key,g])=>({id:catalogLinks[key],g,state:recordStates[key]||'raw'}))
+ return {id:'l'+r.id,title:r.title,meal:['main','smoothie','breakfast','main'][r.type],
+  ingredients,original:r,steps:r.method||steps(r)}
+}
+const catalog = [...healthRecipes,...recipes.map(catalogLegacy),...portions.flat().map(catalogLegacy)]
+const catalogById = Object.fromEntries(catalog.map(r=>[r.id,r]))
+const cuisines = [...new Set(catalog.map(catalogCuisine))].sort()
+function catalogRows(cuisine,key) {
+ const value = r=>evaluated(r).nutrition.value[key] ?? -Infinity
+ return catalog.filter(r=>!cuisine || catalogCuisine(r)===cuisine)
+  .sort((a,b)=>(key && value(b)-value(a)) || a.title.localeCompare(b.title))
+}

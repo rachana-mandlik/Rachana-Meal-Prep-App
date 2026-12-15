@@ -1,4 +1,4 @@
-// Grams per serving. Ingredient preparation and USDA matches are in app.js and foods.js.
+// Grams per serving. Ingredient preparation and USDA matches are in library.js and foods.js.
 const menu = [
 `Mint Chickpea & Quinoa|chickpeas120 quinoa80 cucumber80 tomato80 mint5 lemon15 pumpkin12
 Chicken Avocado Crunch|chicken100 avocado65 pepper85 spinach50 corn60 lemon15 sunflower10
@@ -51,7 +51,7 @@ Banana Sesame Quinoa|banana95 sesame15 quinoa65 milk160 yogurt75
 Apple Peanut & Ginger|apple115 peanuts18 ginger3 milk180 yogurt75 oats15
 Beetroot Kiwi Swirl|kiwi95 beet65 banana55 flax10 yogurt155`,
 `Apple Walnut Overnight Oats|oats45 milk90 yogurt100 apple110 walnuts15 flax8
-Spinach Besan Chilla|besan65 spinach50 onion25 yogurt90 mint5
+Spinach Gram Flour Chilla|besan65 spinach50 onion25 yogurt90 mint5
 Sardine Avocado Toast|bread70 sardines75 avocado55 lemon12 tomato70
 Kiwi Pumpkin Seed Parfait|yogurt200 kiwi110 pumpkin18 oats30
 Pea & Carrot Dalia|bulgur150 peas100 carrot65 ginger4 peanuts15 yogurt80
@@ -73,7 +73,7 @@ Tomato Basil Chilla|besan65 tomato55 onion20 basil6 yogurt90
 Lentil Quinoa Breakfast Pan|quinoa100 lentils100 spinach50 tomato75 garlic3 sesame12
 Chicken & Pea Hash|chicken80 peas80 potato105 onion25 ginger4 spinach45
 Banana Coconut Quinoa Pot|quinoa125 banana85 yogurt145 coconut25 pumpkin15
-Zucchini Besan Chilla|besan65 zucchini85 garlic3 dill5 yogurt90
+Zucchini Gram Flour Chilla|besan65 zucchini85 garlic3 dill5 yogurt90
 Apple Kiwi Buckwheat Pot|buckwheat130 yogurt160 apple75 kiwi75 walnuts15`,
 `Ginger Chicken Quinoa|chicken110 quinoa135 pepper90 zucchini95 ginger6 soy7 sesame12
 Spinach & Lentil Dalia|lentils145 bulgur125 spinach80 tomato100 garlic4 pumpkin15

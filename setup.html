@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Rachana's Meal Prep">
+<meta name="apple-mobile-web-app-title" content="Rachana's Meal Prep">
+<meta name="description" content="Set up a weekly meal plan in Rachana's Meal Prep: meals, diet types, health conditions and goals.">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffe9d4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rachana's Meal Prep</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><nav><strong><span>Rachana's Meal Prep</span></strong></nav></header>
+<main class="setup">
+<p id="progress"></p>
+<h1 id="heading" tabindex="-1"></h1>
+<p id="hint"></p>
+<div id="step"></div>
+<div id="message" role="alert"></div>
+<div class="setup-nav"><button type="button" id="back">← Back</button><button type="button" id="restart">Start over</button><button type="button" id="next">Next →</button></div>
+<p><small>General information, not medical advice. Check with a doctor or dietitian, especially for diabetes, kidney disease, pregnancy or prescription medicines. Your answers stay in this browser.</small></p>
+<noscript><p>This page needs JavaScript.</p></noscript>
+</main>
+<script src="foods.js"></script><script src="ingredients.js"></script><script src="health/rules.js"></script><script src="health/engine.js"></script><script src="health/recipes.js"></script><script src="health/profile.js"></script><script src="health/plan-engine.js"></script><script src="setup.js"></script></body></html>

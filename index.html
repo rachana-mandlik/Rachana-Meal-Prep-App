@@ -1,44 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Rachana's Meal Prep">
 <meta name="apple-mobile-web-app-title" content="Rachana's Meal Prep">
-<meta name="description" content="Rachana's Meal Prep plans a week of separate vegetarian and omnivore meals for two, with nutrition estimates, batch quantities and 100 extra recipes.">
+<meta name="description" content="Set up a weekly meal plan in Rachana's Meal Prep: meals, diet types, health conditions and goals.">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#204332">
+<meta name="theme-color" content="#ffe9d4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Rachana's Meal Prep</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
-<header><nav><strong><svg width="35" height="36" viewBox="0 0 36 36" fill="currentColor"><path d="M17 33Q17 12 34 3Q36 22 21 23L19 33M15 25Q1 24 2 9Q16 12 15 25"/></svg><span>Rachana's Meal Prep</span></strong>
-<button id="saved"><span>♡</span> Saved <b>0</b></button></nav></header>
-<main>
-<div id="planner">
-<div class="intro"><small>WEEKLY PLAN &nbsp; / &nbsp; 2 PEOPLE</small><h1>A week for two</h1>
-<p>Choose a day, then select a person for quantities and cooking steps. AI-generated photos show serving ideas. Use the listed weights for portions.</p></div>
-<div id="days"></div><div id="daily"></div><div id="summary"></div>
-<p>Estimates only · 0 ml added oil · No added sugar · Vegetarian portions include dairy and exclude eggs.</p>
-<details><summary>Batch prep &amp; ingredient totals</summary>
-<p>Prep on Sunday for Monday through Wednesday, then Wednesday evening for Thursday through Sunday. Each person has a separate menu. Make <b>two servings of each lunch or dinner recipe</b> in its prep window. Use the serving counts below for breakfasts. Each recipe shows quantities for one serving.</p>
-<ol><li>Use the pressure cookers for legumes, following their instructions, or use fully cooked beans. Cook grains in separate pots. Steam vegetables and chop herbs. Reserve raw peppers, kiwi, avocado and yogurt for serving.</li>
-<li>Make the vegetarian components first. Prepare dry soya chunks as directed on the packet. Use water and nonstick pans for oil-free cooking. Keep vegetarian dishes and utensils separate from meat and fish.</li>
-<li>Use a separate board for raw chicken. Bake on parchment until the center reaches 74°C. Use fully cooked prawns. Open canned fish when serving. Label separate containers by day, meal and person.</li>
-<li>Cool in shallow containers and refrigerate at 4°C or colder within two hours, or one hour above 32°C. Freeze cooked components for Saturday and Sunday on Wednesday. Thaw in the fridge overnight. Reheat hot leftovers to 74°C before adding fresh toppings. <a href="https://www.foodsafety.gov/people-at-risk">Storage guidance</a></li>
-<li>Portion dry breakfast mixes ahead. Mix overnight oats the evening before and cook chillas and waffles fresh.</li></ol><div id="batch"></div></details>
-<details><summary>Nutrition notes &amp; assumptions</summary>
-<p>These three meals are a starting point. Daily totals exclude snacks and drinks and are not personal calorie targets. Fiber is high, particularly in the vegetarian portions. Increase it gradually if needed. Review individual nutrition needs with a qualified dietitian.</p>
-<p>Red peppers and kiwi supply <a href="https://ods.od.nih.gov/factsheets/VitaminC-consumer/">vitamin C to help absorb plant iron</a>. Whole grains and pulses are paired with protein and vegetables. Individual glucose responses vary. No glycemic load was calculated. Walnuts and ground flax supply plant omega-3 fats.</p>
-<p>Use unsweetened nonfat Greek yogurt, unsalted nuts and seeds, and reduced-sodium canned foods when available. Choose light tuna in water and drain sardines well. Estimates use USDA generic foods, including defatted soy flour as a proxy for dry soya chunks. Check package labels, especially protein per 100 g of yogurt and soya chunks. Cooking may reduce vitamin C.</p>
-<p><a href="https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html">CDC meal planning</a> · <a href="https://www.niddk.nih.gov/health-information/liver-disease/nafld-nash/eating-diet-nutrition">NIDDK nutrition guidance</a></p></details>
-</div>
-<section id="library"><div><h2>Extra recipe library</h2><p>100 alternatives · Smaller portions may fall below the weekly targets. Filters and Saved apply to this library.</p></div>
-<label class="search"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M14 14L20 20"/></svg><input id="query" type="search" placeholder="Search recipes or ingredients" aria-label="Search recipes or ingredients"></label></section>
-<div class="layout"><aside>
-<div class="row"><h2>Filters</h2><button id="reset">Reset all</button></div>
-<form id="filters"></form></aside>
-<div><div class="row toolbar"><strong id="count" aria-live="polite"></strong><select id="sort" aria-label="Sort recipes"><option>Featured</option><option>Quickest first</option></select></div>
-<div id="grid"></div></div></div>
+<header><nav><strong><span>Rachana's Meal Prep</span></strong></nav></header>
+<main class="setup">
+<p id="progress"></p>
+<h1 id="heading" tabindex="-1"></h1>
+<p id="hint"></p>
+<div id="step"></div>
+<div id="message" role="alert"></div>
+<div class="setup-nav"><button type="button" id="back">← Back</button><button type="button" id="restart">Start over</button><button type="button" id="next">Next →</button></div>
+<p><small>General information, not medical advice. Check with a doctor or dietitian, especially for diabetes, kidney disease, pregnancy or prescription medicines. Your answers stay in this browser.</small></p>
+<noscript><p>This page needs JavaScript.</p></noscript>
 </main>
-<dialog id="detail"></dialog>
-<script src="foods.js"></script><script src="recipes.js"></script><script src="art.js"></script><script src="app.js"></script><script src="week.js"></script><script src="planner.js"></script></body></html>
+<script src="foods.js"></script><script src="ingredients.js"></script><script src="health/rules.js"></script><script src="health/engine.js"></script><script src="health/recipes.js"></script><script src="health/profile.js"></script><script src="health/plan-engine.js"></script><script src="setup.js"></script></body></html>
