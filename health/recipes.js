@@ -3697,5 +3697,336 @@ const healthRecipes = [
    'Stir in coconut milk and edamame. Simmer gently for 4 minutes, then add spinach and the cooked prawns for 3 minutes or until hot throughout.',
    'Remove from the heat before squeezing in the lime juice.'
   ],
-  storage:{fridgeDays:3,freezeMonths:0,reheat:'Reheat the soup to a rolling boil, stirring often.',addFresh:'Lime juice.'}}
+  storage:{fridgeDays:3,freezeMonths:0,reheat:'Reheat the soup to a rolling boil, stirring often.',addFresh:'Lime juice.'}},
+
+ {id:'h184',title:'Carrot & red lentil soup with walnut gremolata',meal:'main',style:'European soup',inspiration:'carrot lentil soup with herb topping',targets:['skin','anemia','bloodPressure'],time:{prep:12,cook:25},
+  ingredients:[
+   {id:'ing_red_lentils',g:70,state:'dry',measure:'⅓ cup'},
+   {id:'ing_carrots',g:150,state:'raw',measure:'2 medium'},
+   {id:'ing_bell_peppers',g:80,state:'raw',measure:'½ large red pepper'},
+   {id:'ing_onion',g:60,state:'raw',measure:'½ medium'},
+   {id:'ing_garlic',g:6,state:'raw',measure:'2 cloves'},
+   {id:'ing_ginger',g:5,state:'raw',measure:'1 tsp grated'},
+   {id:'ing_tomatoes',g:100,state:'raw',measure:'1 medium'},
+   {id:'ing_turmeric_powder',g:1,measure:'¼ tsp'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:500,measure:'2 cups'},
+   {id:'ing_walnuts',g:15,state:'raw',measure:'2 tbsp chopped'},
+   {id:'ing_parsley',g:10,state:'raw',measure:'3 tbsp chopped'},
+   {id:'ing_lemon',g:10,state:'raw',measure:'2 tsp juice and a little zest'}
+  ],
+  steps:[
+   'Put the rinsed red lentils, chopped carrots, red pepper, onion, half the garlic, the ginger, tomatoes, turmeric, salt and water in a pot.',
+   'Simmer covered for 20–25 minutes, until the lentils and carrots are soft, then blend until smooth.',
+   'For the gremolata, chop the walnuts, parsley and remaining garlic together and mix with the lemon zest and juice. Spoon over the soup.'
+  ],
+  storage:{fridgeDays:4,freezeMonths:3,reheat:'Reheat covered until steaming hot (74 °C / 165 °F), adding a splash of water if thick.',addFresh:'Walnut gremolata.'}},
+
+ {id:'h185',title:'Roasted pepper & chickpea quinoa bowl with flax lemon dressing',meal:'main',style:'Mediterranean',inspiration:'roasted vegetable grain bowl',targets:['skin','anemia','bloodPressure'],time:{prep:15,cook:25},
+  ingredients:[
+   {id:'ing_chickpeas',g:150,state:'cooked',measure:'¾ cup'},
+   {id:'ing_quinoa',g:140,state:'cooked',measure:'¾ cup'},
+   {id:'ing_bell_peppers',g:120,state:'raw',measure:'1 medium'},
+   {id:'ing_zucchini',g:100,state:'raw',measure:'½ medium'},
+   {id:'ing_carrots',g:60,state:'raw',measure:'1 small'},
+   {id:'ing_spinach',g:40,state:'raw',measure:'1½ cups'},
+   {id:'ing_flax_seeds',g:10,state:'raw',measure:'1 tbsp ground'},
+   {id:'ing_lemon',g:20,state:'raw',measure:'4 tsp juice'},
+   {id:'ing_garlic',g:3,state:'raw',measure:'1 clove'},
+   {id:'ing_oregano',g:1,measure:'½ tsp dried'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:20,measure:'4 tsp'}
+  ],
+  steps:[
+   'Roast the chopped peppers and zucchini with the oregano on a lined tray in the oven at 220 °C for 20–25 minutes, until charred at the edges.',
+   'Whisk the ground flax seeds, lemon juice, grated garlic, salt and water into a dressing.',
+   'Fill a bowl with the spinach, quinoa, chickpeas and grated carrots. Add the roasted vegetables and spoon over the dressing.'
+  ],
+  storage:{fridgeDays:4,freezeMonths:0,reheat:'Serve cold, or warm the quinoa, chickpeas and vegetables until steaming hot.',addFresh:'Spinach and flax dressing.'}},
+
+ {id:'h186',title:'Edamame, carrot & pepper buckwheat stir-fry with walnut crunch',meal:'main',style:'Asian-inspired',inspiration:'vegetable stir-fry with soba-style buckwheat',targets:['skin','anemia','bloodPressure'],time:{prep:12,cook:12},
+  ingredients:[
+   {id:'ing_buckwheat',g:150,state:'cooked',measure:'¾ cup'},
+   {id:'ing_edamame',g:100,state:'cooked',measure:'⅔ cup shelled'},
+   {id:'ing_carrots',g:70,state:'raw',measure:'1 small'},
+   {id:'ing_bell_peppers',g:100,state:'raw',measure:'¾ medium'},
+   {id:'ing_broccolini',g:80,state:'raw',measure:'4 stems'},
+   {id:'ing_garlic',g:6,state:'raw',measure:'2 cloves'},
+   {id:'ing_ginger',g:8,state:'raw',measure:'2 tsp grated'},
+   {id:'ing_soy_sauce',g:8,state:'raw',measure:'1½ tsp'},
+   {id:'ing_lime',g:15,state:'raw',measure:'1 tbsp juice'},
+   {id:'ing_walnuts',g:15,state:'raw',measure:'2 tbsp chopped'},
+   {id:'ing_chili_flakes',g:1,measure:'pinch'},
+   {id:'ing_water',g:40,measure:'3 tbsp'}
+  ],
+  steps:[
+   'Toast the chopped walnuts in a dry nonstick pan for 3 minutes, then set aside.',
+   'Add the garlic, ginger, sliced broccolini, carrot matchsticks, sliced peppers and water to the pan. Stir-fry for 5 minutes, until just tender.',
+   'Add the buckwheat, edamame, soy sauce and chili flakes and toss for 3 minutes, until hot. Finish with the lime juice and walnut crunch.'
+  ],
+  storage:{fridgeDays:4,freezeMonths:0,reheat:'Reheat in a pan until steaming hot (74 °C / 165 °F).',addFresh:'Lime juice and walnuts.'}},
+
+ {id:'h187',title:'Black-eyed bean & pepper chili with walnut crumble',meal:'main',style:'Mexican-inspired',inspiration:'bean chili with nut crumble',targets:['skin','anemia','bloodPressure'],time:{prep:12,cook:25},
+  ingredients:[
+   {id:'ing_black_eyed_beans',g:170,state:'cooked',measure:'1 cup'},
+   {id:'ing_bell_peppers',g:100,state:'raw',measure:'¾ medium'},
+   {id:'ing_carrots',g:60,state:'raw',measure:'1 small'},
+   {id:'ing_onion',g:60,state:'raw',measure:'½ medium'},
+   {id:'ing_garlic',g:6,state:'raw',measure:'2 cloves'},
+   {id:'ing_tomatoes',g:150,state:'raw',measure:'1 large'},
+   {id:'ing_tomato_paste',g:15,state:'raw',measure:'1 tbsp'},
+   {id:'ing_jalapeno',g:10,state:'raw',measure:'½ small'},
+   {id:'ing_chili_powder',g:2,measure:'½ tsp'},
+   {id:'ing_oregano',g:1,measure:'½ tsp dried'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:120,measure:'½ cup'},
+   {id:'ing_walnuts',g:20,state:'raw',measure:'3 tbsp'},
+   {id:'ing_lime',g:10,state:'raw',measure:'2 tsp juice'}
+  ],
+  steps:[
+   'Soften the chopped onion, garlic, diced carrots, peppers and jalapeño in 3 tbsp of the water in a covered pot for 6 minutes.',
+   'Stir in the tomato paste, chili powder, oregano and salt, then the chopped tomatoes, black-eyed beans and remaining water. Simmer for 15 minutes, until thick.',
+   'Pulse or finely chop the walnuts into a crumble and toast in a dry pan for 2 minutes. Squeeze the lime juice into the chili and top with the walnut crumble.'
+  ],
+  storage:{fridgeDays:4,freezeMonths:3,reheat:'Reheat covered until steaming hot (74 °C / 165 °F).',addFresh:'Lime juice and walnut crumble.'}},
+
+ {id:'h188',title:'Spinach dal with flax roti & carrot kachumber',meal:'main',style:'Indian home-style',inspiration:'palak dal with salad and roti',targets:['skin','anemia','bloodPressure'],time:{prep:15,cook:25},
+  ingredients:[
+   {id:'ing_lentils',g:150,state:'cooked',measure:'¾ cup'},
+   {id:'ing_spinach',g:80,state:'raw',measure:'3 packed cups'},
+   {id:'ing_tomatoes',g:100,state:'raw',measure:'1 medium'},
+   {id:'ing_onion',g:40,state:'raw',measure:'⅓ medium'},
+   {id:'ing_garlic',g:6,state:'raw',measure:'2 cloves'},
+   {id:'ing_green_chilies',g:5,state:'raw',measure:'1 small'},
+   {id:'ing_turmeric_powder',g:1,measure:'¼ tsp'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:135,measure:'9 tbsp'},
+   {id:'ing_wheat_flour',g:40,state:'dry',measure:'⅓ cup'},
+   {id:'ing_flax_seeds',g:8,state:'raw',measure:'1 tbsp ground'},
+   {id:'ing_carrots',g:60,state:'raw',measure:'1 small'},
+   {id:'ing_bell_peppers',g:50,state:'raw',measure:'⅓ medium'},
+   {id:'ing_lemon',g:10,state:'raw',measure:'2 tsp juice'}
+  ],
+  steps:[
+   'Cook the chopped onion, garlic, green chilies and turmeric in 3 tbsp of the water in a covered pan for 4 minutes. Add half the tomatoes, chopped, and cook for 4 minutes.',
+   'Add the lentils, salt and 4 tbsp of the water. Simmer for 8 minutes, then stir in the chopped spinach until wilted.',
+   'Knead the wheat flour and ground flax seeds with the remaining 2 tbsp water into a soft dough. Roll into two thin roti and cook on a hot dry pan for 1 minute a side.',
+   'For the kachumber, toss the grated carrots, diced peppers and remaining tomato with the lemon juice. Serve with the dal and roti.'
+  ],
+  storage:{fridgeDays:4,freezeMonths:3,reheat:'Reheat the dal covered until steaming hot (74 °C / 165 °F). Warm the roti in a dry pan.',addFresh:'Kachumber.'}},
+
+ {id:'h189',title:'Spinach & red pepper frittata with walnut basil pesto',meal:'main',style:'Italian',inspiration:'vegetable frittata with pesto',targets:['skin','anemia'],time:{prep:12,cook:20},
+  ingredients:[
+   {id:'ing_eggs',g:150,state:'cooked',measure:'3 eggs'},
+   {id:'ing_greek_yogurt',g:60,state:'raw',measure:'¼ cup'},
+   {id:'ing_spinach',g:60,state:'raw',measure:'2 packed cups'},
+   {id:'ing_bell_peppers',g:100,state:'raw',measure:'¾ medium'},
+   {id:'ing_onion',g:40,state:'raw',measure:'⅓ medium'},
+   {id:'ing_potatoes',g:100,state:'cooked',measure:'1 small, boiled'},
+   {id:'ing_basil',g:10,state:'raw',measure:'½ cup leaves'},
+   {id:'ing_walnuts',g:12,state:'raw',measure:'1½ tbsp'},
+   {id:'ing_lemon',g:10,state:'raw',measure:'2 tsp juice'},
+   {id:'ing_garlic',g:3,state:'raw',measure:'1 clove'},
+   {id:'ing_black_pepper',g:1,measure:'¼ tsp'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:30,measure:'2 tbsp'}
+  ],
+  steps:[
+   'Cook the sliced onion and peppers with 1 tbsp of the water in an ovenproof nonstick pan for 5 minutes. Add the spinach and the sliced boiled potatoes and cook until the spinach wilts.',
+   'Whisk the eggs with 2 tbsp of the Greek yogurt, the salt and black pepper. Pour into the pan and cook gently for 3 minutes, then bake in the oven at 190 °C for 10–12 minutes, until set.',
+   'Blend or pound the basil, walnuts, garlic, lemon juice, remaining yogurt and remaining water into a pesto. Serve the frittata in wedges with the pesto.'
+  ],
+  storage:{fridgeDays:3,freezeMonths:0,reheat:'Serve cold, or reheat until steaming hot (74 °C / 165 °F).',addFresh:'Walnut basil pesto.'}},
+
+ {id:'h190',title:'Walnut chicken stir-fry with peppers, carrots & broccolini',meal:'main',style:'Chinese-inspired',inspiration:'walnut chicken stir-fry',targets:['skin','thyroid'],time:{prep:15,cook:12},
+  ingredients:[
+   {id:'ing_chicken',g:120,state:'cooked',measure:'1 cup diced'},
+   {id:'ing_rice',g:120,state:'cooked',measure:'⅔ cup'},
+   {id:'ing_bell_peppers',g:100,state:'raw',measure:'¾ medium'},
+   {id:'ing_carrots',g:60,state:'raw',measure:'1 small'},
+   {id:'ing_broccolini',g:80,state:'raw',measure:'4 stems'},
+   {id:'ing_walnuts',g:15,state:'raw',measure:'2 tbsp halves'},
+   {id:'ing_garlic',g:6,state:'raw',measure:'2 cloves'},
+   {id:'ing_ginger',g:8,state:'raw',measure:'2 tsp grated'},
+   {id:'ing_soy_sauce',g:8,state:'raw',measure:'1½ tsp'},
+   {id:'ing_chili_flakes',g:1,measure:'pinch'},
+   {id:'ing_water',g:40,measure:'3 tbsp'}
+  ],
+  steps:[
+   'Toast the walnuts in a dry nonstick pan for 3 minutes and set aside.',
+   'Stir-fry the garlic, ginger, sliced carrots, broccolini and peppers with the water for 5 minutes.',
+   'Add the cooked chicken, soy sauce and chili flakes and toss for 3 minutes, until the chicken is hot. Add the walnuts and serve with the rice.'
+  ],
+  storage:{fridgeDays:3,freezeMonths:0,reheat:'Reheat in a pan until steaming hot (74 °C / 165 °F).',addFresh:'Toasted walnuts.'}},
+
+ {id:'h191',title:'Kerala-style sardine & spinach masala with roti',meal:'main',style:'South Indian',inspiration:'Kerala fish masala',targets:['skin','anemia','bloodPressure'],time:{prep:12,cook:18},
+  ingredients:[
+   {id:'ing_canned_sardines',g:100,state:'drained',measure:'1 can, drained'},
+   {id:'ing_spinach',g:80,state:'raw',measure:'3 packed cups'},
+   {id:'ing_tomatoes',g:150,state:'raw',measure:'1 large'},
+   {id:'ing_bell_peppers',g:60,state:'raw',measure:'½ medium'},
+   {id:'ing_onion',g:60,state:'raw',measure:'½ medium'},
+   {id:'ing_garlic',g:6,state:'raw',measure:'2 cloves'},
+   {id:'ing_ginger',g:5,state:'raw',measure:'1 tsp grated'},
+   {id:'ing_green_chilies',g:5,state:'raw',measure:'1 small'},
+   {id:'ing_curry_powder',g:2,measure:'1 tsp'},
+   {id:'ing_turmeric_powder',g:1,measure:'¼ tsp'},
+   {id:'ing_lime',g:10,state:'raw',measure:'2 tsp juice'},
+   {id:'ing_water',g:75,measure:'5 tbsp'},
+   {id:'ing_wheat_flour',g:40,state:'dry',measure:'⅓ cup'}
+  ],
+  steps:[
+   'Cook the sliced onion, garlic, ginger, green chilies and peppers in 3 tbsp of the water in a covered pan for 6 minutes.',
+   'Add the curry powder, turmeric and chopped tomatoes and cook for 5 minutes, until saucy. Stir in the spinach until wilted.',
+   'Lay the drained sardines in the sauce, cover and warm through for 4 minutes without stirring. Finish with the lime juice.',
+   'Knead the wheat flour with the remaining 2 tbsp water into a soft dough, roll into two roti and cook on a hot dry pan for 1 minute a side. Serve with the masala.'
+  ],
+  storage:{fridgeDays:2,freezeMonths:0,reheat:'Reheat covered until steaming hot (74 °C / 165 °F).',addFresh:'Lime juice.'}},
+
+ {id:'h192',title:'Spinach egg bhurji wraps in flax roti',meal:'breakfast',style:'Indian home-style',inspiration:'egg bhurji roll',targets:['insulinResistance','anemia','diabetes'],time:{prep:10,cook:12},
+  ingredients:[
+   {id:'ing_eggs',g:100,state:'cooked',measure:'2 eggs'},
+   {id:'ing_greek_yogurt',g:60,state:'raw',measure:'¼ cup'},
+   {id:'ing_spinach',g:100,state:'raw',measure:'3½ packed cups'},
+   {id:'ing_onion',g:40,state:'raw',measure:'⅓ medium'},
+   {id:'ing_tomatoes',g:60,state:'raw',measure:'½ medium'},
+   {id:'ing_green_chilies',g:3,state:'raw',measure:'½ small'},
+   {id:'ing_turmeric_powder',g:1,measure:'¼ tsp'},
+   {id:'ing_wheat_flour',g:35,state:'dry',measure:'¼ cup + 1 tbsp'},
+   {id:'ing_flax_seeds',g:8,state:'raw',measure:'1 tbsp ground'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:45,measure:'3 tbsp'}
+  ],
+  steps:[
+   'Knead the wheat flour and ground flax seeds with 2 tbsp of the water into a soft dough. Roll into two thin roti and cook on a hot dry pan for 1 minute a side.',
+   'In the same nonstick pan, cook the chopped onion, green chilies and turmeric with the remaining water for 3 minutes. Add the chopped tomatoes and spinach and cook until wilted.',
+   'Beat the eggs with the salt, pour into the pan and stir gently for 2–3 minutes, until set. Spread the roti with the Greek yogurt, fill with the bhurji and roll up.'
+  ],
+  storage:{fridgeDays:3,freezeMonths:0,reheat:'Reheat the bhurji until steaming hot (74 °C / 165 °F); warm the roti in a dry pan.',addFresh:'Greek yogurt.'}},
+
+ {id:'h193',title:'Savory gram flour & egg waffles with pepper yogurt',meal:'breakfast',style:'Fusion',inspiration:'savory chilla batter cooked as waffles',targets:['insulinResistance','anemia','diabetes'],time:{prep:10,cook:10},
+  ingredients:[
+   {id:'ing_gram_flour',g:40,state:'dry',measure:'⅓ cup'},
+   {id:'ing_eggs',g:50,state:'cooked',measure:'1 egg'},
+   {id:'ing_flax_seeds',g:8,state:'raw',measure:'1 tbsp ground'},
+   {id:'ing_spinach',g:40,state:'raw',measure:'1½ cups'},
+   {id:'ing_onion',g:20,state:'raw',measure:'2 tbsp chopped'},
+   {id:'ing_turmeric_powder',g:1,measure:'¼ tsp'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:50,measure:'3½ tbsp'},
+   {id:'ing_greek_yogurt',g:100,state:'raw',measure:'⅖ cup'},
+   {id:'ing_bell_peppers',g:50,state:'raw',measure:'⅓ medium'},
+   {id:'ing_mint',g:3,state:'raw',measure:'1 tbsp chopped'}
+  ],
+  steps:[
+   'Whisk the gram flour, egg, ground flax seeds, turmeric, salt and water into a thick batter. Fold in the finely chopped spinach and onion.',
+   'Cook in a preheated waffle maker for 4–5 minutes, until golden and crisp.',
+   'Stir the finely diced peppers and chopped mint into the Greek yogurt and serve with the waffles.'
+  ],
+  storage:{fridgeDays:3,freezeMonths:0,reheat:'Re-crisp the waffles in the waffle maker or a dry pan until hot.',addFresh:'Pepper yogurt.'}},
+
+ {id:'h194',title:'Poached eggs on garlic yogurt with chickpeas & spinach',meal:'breakfast',style:'Turkish-inspired',inspiration:'Turkish eggs on yogurt',targets:['insulinResistance','anemia','diabetes'],time:{prep:8,cook:10},
+  ingredients:[
+   {id:'ing_eggs',g:100,state:'cooked',measure:'2 eggs'},
+   {id:'ing_greek_yogurt',g:120,state:'raw',measure:'½ cup'},
+   {id:'ing_chickpeas',g:100,state:'cooked',measure:'½ cup'},
+   {id:'ing_spinach',g:80,state:'raw',measure:'3 packed cups'},
+   {id:'ing_garlic',g:3,state:'raw',measure:'1 clove'},
+   {id:'ing_lemon',g:10,state:'raw',measure:'2 tsp juice'},
+   {id:'ing_dill',g:3,state:'raw',measure:'1 tbsp chopped'},
+   {id:'ing_chili_flakes',g:1,measure:'pinch'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:30,measure:'2 tbsp'}
+  ],
+  steps:[
+   'Stir the grated garlic and a pinch of the salt into the Greek yogurt and spread it in a shallow bowl.',
+   'Warm the chickpeas with the water in a pan for 3 minutes, then add the spinach and lemon juice and stir until wilted. Season with the remaining salt and spoon over the yogurt.',
+   'Poach the eggs in a pan of barely simmering water for 3–4 minutes. Set them on top and finish with the dill and chili flakes.'
+  ],
+  storage:{fridgeDays:0,freezeMonths:0,reheat:'',addFresh:'Make fresh; the chickpeas and spinach can be cooked up to 3 days ahead.'}},
+
+ {id:'h195',title:'Kidney bean huevos rancheros skillet',meal:'breakfast',style:'Mexican-inspired',inspiration:'huevos rancheros',targets:['insulinResistance','anemia','diabetes'],time:{prep:10,cook:15},
+  ingredients:[
+   {id:'ing_eggs',g:100,state:'cooked',measure:'2 eggs'},
+   {id:'ing_kidney_beans',g:110,state:'cooked',measure:'⅔ cup'},
+   {id:'ing_tomatoes',g:120,state:'raw',measure:'1 medium'},
+   {id:'ing_bell_peppers',g:60,state:'raw',measure:'½ medium'},
+   {id:'ing_onion',g:30,state:'raw',measure:'¼ medium'},
+   {id:'ing_jalapeno',g:10,state:'raw',measure:'½ small'},
+   {id:'ing_garlic',g:3,state:'raw',measure:'1 clove'},
+   {id:'ing_chili_powder',g:1,measure:'¼ tsp'},
+   {id:'ing_spinach',g:40,state:'raw',measure:'1½ cups'},
+   {id:'ing_lime',g:10,state:'raw',measure:'2 tsp juice'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:40,measure:'3 tbsp'}
+  ],
+  steps:[
+   'Cook the chopped onion, garlic, peppers and jalapeño with the water in a small covered skillet for 5 minutes.',
+   'Add the chopped tomatoes, chili powder, salt and kidney beans and simmer for 5 minutes, then stir in the spinach.',
+   'Make two hollows, crack in the eggs, cover and cook for 5–6 minutes, until the whites are set. Finish with the lime juice.'
+  ],
+  storage:{fridgeDays:0,freezeMonths:0,reheat:'',addFresh:'Make fresh; the bean sauce keeps 4 days in the fridge, then cook the eggs in it.'}},
+
+ {id:'h196',title:'Sesame broccolini, edamame & egg breakfast stir-fry',meal:'breakfast',style:'Asian-inspired',inspiration:'vegetable egg stir-fry',targets:['insulinResistance','anemia','diabetes'],time:{prep:8,cook:10},
+  ingredients:[
+   {id:'ing_eggs',g:100,state:'cooked',measure:'2 eggs'},
+   {id:'ing_edamame',g:80,state:'cooked',measure:'½ cup shelled'},
+   {id:'ing_broccolini',g:100,state:'raw',measure:'5 stems'},
+   {id:'ing_spinach',g:50,state:'raw',measure:'2 cups'},
+   {id:'ing_garlic',g:3,state:'raw',measure:'1 clove'},
+   {id:'ing_ginger',g:5,state:'raw',measure:'1 tsp grated'},
+   {id:'ing_soy_sauce',g:5,state:'raw',measure:'1 tsp'},
+   {id:'ing_sesame_seeds',g:5,state:'raw',measure:'1½ tsp'},
+   {id:'ing_water',g:30,measure:'2 tbsp'}
+  ],
+  steps:[
+   'Stir-fry the garlic, ginger and sliced broccolini with the water in a nonstick pan for 4 minutes.',
+   'Add the edamame and spinach and toss until the spinach wilts. Push to one side.',
+   'Scramble the beaten eggs in the empty side of the pan for 2 minutes, then toss everything with the soy sauce and sesame seeds.'
+  ],
+  storage:{fridgeDays:0,freezeMonths:0,reheat:'',addFresh:'Make fresh.'}},
+
+ {id:'h197',title:'Baked gram flour & edamame vegetable squares',meal:'breakfast',style:'Indian-inspired',inspiration:'baked savory chickpea flour cake',targets:['insulinResistance','anemia','diabetes'],time:{prep:12,cook:25},
+  ingredients:[
+   {id:'ing_gram_flour',g:50,state:'dry',measure:'½ cup'},
+   {id:'ing_edamame',g:60,state:'cooked',measure:'⅖ cup shelled'},
+   {id:'ing_spinach',g:60,state:'raw',measure:'2 packed cups'},
+   {id:'ing_bell_peppers',g:60,state:'raw',measure:'½ medium'},
+   {id:'ing_onion',g:30,state:'raw',measure:'¼ medium'},
+   {id:'ing_ginger',g:5,state:'raw',measure:'1 tsp grated'},
+   {id:'ing_green_chilies',g:3,state:'raw',measure:'½ small'},
+   {id:'ing_turmeric_powder',g:1,measure:'¼ tsp'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_lemon',g:10,state:'raw',measure:'2 tsp juice'},
+   {id:'ing_water',g:90,measure:'6 tbsp'}
+  ],
+  steps:[
+   'Whisk the gram flour, turmeric, salt, lemon juice and water into a smooth batter and rest for 5 minutes.',
+   'Fold in the edamame, chopped spinach, diced peppers, onion, grated ginger and green chilies.',
+   'Spread in a small lined tin and bake in the oven at 200 °C for 22–25 minutes, until firm and golden. Cut into squares.'
+  ],
+  storage:{fridgeDays:4,freezeMonths:3,reheat:'Warm in the oven or a dry pan until hot through.',addFresh:''}},
+
+ {id:'h198',title:'Masala soya oats with peas & pumpkin seeds',meal:'breakfast',style:'Indian home-style',inspiration:'masala oats',targets:['insulinResistance','bloodPressure','diabetes'],time:{prep:8,cook:12},
+  ingredients:[
+   {id:'ing_oats',g:30,state:'dry',measure:'⅓ cup'},
+   {id:'ing_soya_chunks',g:20,state:'dry',measure:'⅓ cup'},
+   {id:'ing_green_peas',g:50,state:'cooked',measure:'⅓ cup'},
+   {id:'ing_carrots',g:40,state:'raw',measure:'½ small'},
+   {id:'ing_tomatoes',g:60,state:'raw',measure:'½ medium'},
+   {id:'ing_onion',g:30,state:'raw',measure:'¼ medium'},
+   {id:'ing_ginger',g:5,state:'raw',measure:'1 tsp grated'},
+   {id:'ing_turmeric_powder',g:1,measure:'¼ tsp'},
+   {id:'ing_curry_powder',g:1,measure:'½ tsp'},
+   {id:'ing_salt',g:1,state:'raw',measure:'¼ tsp'},
+   {id:'ing_water',g:300,measure:'1¼ cups'},
+   {id:'ing_pumpkin_seeds',g:10,state:'raw',measure:'1 tbsp'},
+   {id:'ing_lemon',g:10,state:'raw',measure:'2 tsp juice'}
+  ],
+  steps:[
+   'Cover the soya chunks with boiling water for 10 minutes, then drain, squeeze dry and chop finely.',
+   'Cook the chopped onion, ginger, diced carrots and tomatoes with 3 tbsp of the listed water in a saucepan for 4 minutes. Add the turmeric, curry powder and chopped soya and cook for 2 minutes.',
+   'Add the oats, peas, salt and remaining water and simmer, stirring, for 5 minutes, until creamy. Finish with the lemon juice and pumpkin seeds.'
+  ],
+  storage:{fridgeDays:3,freezeMonths:0,reheat:'Reheat with a splash of water until steaming hot (74 °C / 165 °F).',addFresh:'Lemon juice and pumpkin seeds.'}}
 ]
