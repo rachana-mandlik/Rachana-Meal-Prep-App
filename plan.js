@@ -220,7 +220,7 @@ function catalogResults() {
  ${rows.length>limit?'<button type="button" class="cta" id="more-recipes">Show more recipes</button>':''}`
 }
 function catalogView() {
- return `<h2>All recipes</h2><p>Browse the full collection across all diets. Tags reflect recipe nutrition rules. Provisional tags have incomplete data.</p>
+ return `<h2>All recipes</h2><a class="setup-link" href="cookbook.html#add">+ Save a recipe from a link or text</a><p>Browse the full collection across all diets. Tags reflect recipe nutrition rules. Provisional tags have incomplete data.</p>
  <div class="catalog-filters"><label>Cuisine<select id="cuisine"><option value="">All cuisines</option>
  ${cuisines.map(c=>`<option${c===cuisine?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
  <label>Sort by<select id="nutrient"><option value="">Name · A–Z</option>
@@ -228,7 +228,7 @@ function catalogView() {
  <div id="catalog-results">${catalogResults()}</div>`
 }
 
-const tabViews = {week:weekView, grocery:groceryView, cooking:cookingView, recipes:catalogView, favorites:()=>'<h2>Favorites</h2>'+catalogResults()}
+const tabViews = {week:weekView, grocery:groceryView, cooking:cookingView, recipes:catalogView, favorites:()=>'<h2>Favorites</h2><a class="setup-link" href="cookbook.html">Open my personal recipes →</a>'+catalogResults()}
 function render() {
  $('content').setAttribute('aria-labelledby', 'tab-' + tab)
  for (const name of Object.keys(tabViews)) $('tab-' + name).setAttribute('aria-selected', String(name === tab))

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffe9d4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cookbook.css">
+<title>My recipes · Rachana's Meal Prep</title>
+</head><body>
+<header><nav><strong>Rachana's Meal Prep</strong><a class="book-link" href="plan.html">Your week →</a></nav></header>
+<main class="plan">
+<div class="week-heading"><h1>My recipes</h1><button class="cta" id="add">+ Add recipe</button></div>
+<p id="status" role="status"></p>
+<div id="empty" hidden>
+ <div class="stack" aria-hidden="true"><img src="photos/dishes/h001.webp" alt=""><img src="photos/dishes/h006.webp" alt=""><img src="photos/dishes/h005.webp" alt=""></div>
+ <h2>Start your cookbook</h2>
+ <p>Save a link, paste a recipe from a post or write down a family favorite.</p>
+ <button class="cta" id="first">Save your first recipe</button>
+</div>
+<div id="library" hidden>
+ <div class="tools">
+  <input type="search" aria-label="Search recipes" placeholder="Search recipes or ingredients" id="query">
+  <select id="filter" aria-label="Collection"></select>
+ </div>
+ <div id="results" class="catalog-grid"></div>
+ <p id="none" hidden>No matches. Try another ingredient or collection.</p>
+</div>
+<p><small>Saved in this browser only. Personal recipes stay separate from the weekly plan and its allergy and nutrition checks.</small></p>
+<noscript>Enable JavaScript to save recipes.</noscript>
+</main>
+<dialog id="editor" aria-labelledby="heading">
+ <div class="row"><h2 id="heading">Add recipe</h2><button type="button" class="cancel">Cancel</button></div>
+ <form class="show" id="recipe">
+  <div class="import">
+   <label>Source link<input name="source" placeholder="https://…" type="url" inputmode="url"></label>
+   <button type="button" class="secondary" id="fetch">Import from link</button>
+   <p><small>Works on sites that allow browser imports. For social posts, save the link or paste the caption below.</small></p>
+   <details id="paste"><summary>Paste recipe text</summary>
+    <textarea id="raw" aria-label="Recipe text" rows="5" placeholder="Recipe title&#10;Ingredients&#10;…&#10;Directions&#10;…"></textarea>
+    <button class="secondary" type="button" id="parse">Organize text</button>
+   </details>
+   <details id="upload"><summary>Import a saved web page</summary>
+    <label>Recipe page (.html)<input type="file" id="html-file" accept=".htm,.html,text/html"></label>
+   </details>
+   <p id="feedback" role="status"></p>
+  </div>
+  <label>Recipe title<input required name="title" placeholder="e.g. Masala oats"></label>
+  <label>Collection<input name="collection" list="collections" placeholder="e.g. Quick breakfasts"></label>
+  <datalist id="collections"></datalist>
+  <div class="pair">
+   <label>Servings<input name="yield" placeholder="2"></label>
+   <label>Total time<input name="time" placeholder="20 min"></label>
+  </div>
+  <label>Ingredients<textarea name="ingredients" rows="4" placeholder="One ingredient per line"></textarea></label>
+  <label>Method<textarea name="method" rows="4" placeholder="One step per line"></textarea></label>
+  <label>Notes<textarea name="notes" rows="2"></textarea></label>
+  <label>Dish photo<input id="photo" type="file" accept="image/*"></label>
+  <div id="preview" hidden><img alt="Selected dish"><button type="button" id="remove">Remove photo</button></div>
+  <p role="alert" id="error"></p>
+  <div class="row"><button class="cta" id="save">Save recipe</button><button type="button" class="cancel">Cancel</button></div>
+ </form>
+</dialog>
+<dialog id="reader" aria-labelledby="dish">
+ <div class="row"><button id="edit" class="secondary">Edit recipe</button><button class="cancel">Close</button></div>
+ <div id="details"></div>
+ <button id="delete">Delete recipe</button><p role="alert" id="delete-error"></p>
+</dialog>
+<script src="recipe-import.js"></script><script src="cookbook.js"></script>
+</body></html>
