@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Load the same classic scripts as plan.html, without the DOM.
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
+ 'health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }

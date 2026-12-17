@@ -23,12 +23,12 @@ function catalogLegacy(r) {
 const catalog = [...healthRecipes,...recipes.map(catalogLegacy),...portions.flat().map(catalogLegacy)]
 const catalogById = Object.fromEntries(catalog.map(r=>[r.id,r]))
 const cuisines = [...new Set(catalog.map(catalogCuisine))].sort()
-const categories = {smoothie:'Smoothies',breakfast:'Breakfast',main:'Lunch / Dinner',takeaway:'Takeaway style',snack:'Crunchy snacks'}
+const categories = {soup:'Soups',smoothie:'Smoothies',breakfast:'Breakfast',main:'Lunch / Dinner',takeaway:'Takeaway style',snack:'Crunchy snacks'}
 function catalogRows(cuisine,key,category='',goal='',newOnly=false) {
  const value = r=>evaluated(r).nutrition.value[key] ?? -Infinity
  return catalog.filter(r=>!newOnly || r.collection)
   // Takeaway dishes are planner mains, but have their own collection when browsing.
-  .filter(r=>!category || (r.collection || r.meal)===category)
+  .filter(r=>!category || (category==='soup'?soupIds.has(r.id):(r.collection || r.meal)===category))
   .filter(r=>!cuisine || catalogCuisine(r)===cuisine)
   .filter(r=>!goal || (goal==='omega3' ? gramsIn(r,'omega3')>0 : evaluated(r).tags[goal]?.status==='earned'))
   .sort((a,b)=>(key && value(b)-value(a)) || a.title.localeCompare(b.title))

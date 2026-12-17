@@ -1,126 +1,233 @@
-// Setup screens for the household plan. Answers are saved only in this browser.
+// Edit a draft. Only a completed fifth step can replace a household's plan.
 (() => {
 const steps = [
- {title:'Which meals should we plan?', hint:'Choose meals for your week, then select the diets to include.'},
- {title:'Health conditions', hint:'Choose all that apply, or leave empty if none.'},
- {title:'Goals', hint:'Choose all that apply.'},
- {title:'Allergies and foods to avoid', hint:'Recipes containing these are left out.'},
- {title:'Review', hint:''}
+ ['Basic Profile & Metrics','Choose the units you normally use.'],
+ ['Health Focus','Select all that apply, or continue without a focus.'],
+ ['Health Goals','Choose as many as you like. Each dish must match all selected goals.'],
+ ['Which Meal Should We Plan?','Choose one or more. Select multiple diets for separate menus.'],
+ ['Preferred Cuisine','Choose one or more. Most of the food in each dish, by weight, will match one selected cuisine’s ingredients. Staples don’t count.']
 ]
-
-let state
-try { state = cleanProfile(JSON.parse(localStorage.getItem(profileKey))) } catch { state = cleanProfile() }
-// Returning households start on the plan. Settings always opens the editor.
-if (!location.pathname.endsWith('/setup.html') && state.step===steps.length-1 && profileComplete(state)) {
+const $ = id=>document.getElementById(id)
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+function read(key,store) { try {return JSON.parse(window[store].getItem(key))} catch {return null} }
+const saved=cleanProfile(read(profileKey,'localStorage'))
+const draft=read(draftKey,'sessionStorage')
+if (!location.pathname.endsWith('/setup.html') && !draft && saved.step===4 && profileComplete(saved)) {
  location.replace('plan.html')
  return
 }
-state.step = 0
-function save() { try { localStorage.setItem(profileKey, JSON.stringify(state)) } catch {} }
-
-const $ = id => document.getElementById(id)
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
-const usedIds = [...new Set(healthRecipes.flatMap(r => r.ingredients.map(i => i.id)))].filter(id => id !== 'ing_water')
-const evaluations = new Map()
-const evaluate = r => evaluations.get(r) || evaluations.set(r, evaluateRecipe(r)).get(r)
-
-function box(name, value, label, checked, meal = '') {
- const id = [name, meal || 'all', value].join('-')
- return `<label for="${id}"><input type="checkbox" id="${id}" data-field="${name}" data-meal="${meal}" value="${esc(value)}"${checked ? ' checked' : ''}> ${esc(label)}</label>`
+let state=draft ? cleanProfile(draft) : {...saved,step:0}
+state.schema=2
+if (state.diets.smoothie.includes('vegetarian')) state.diets.smoothie=['any']
+function saveDraft() { try {sessionStorage.setItem(draftKey,JSON.stringify(state))} catch {} }
+function box(name,value,label,meal='') {
+ const id=[name,meal||'all',value.replaceAll(' ','-')].join('-')
+ const selected=meal ? state.diets[meal] : state[name]
+ return `<label for="${id}"><input type="checkbox" id="${id}" data-field="${name}" data-meal="${meal}" value="${esc(value)}"${selected.includes(value)?' checked':''}> ${esc(label)}</label>`
 }
-const choices = (name, options, selected) => `<div class="choices">${Object.entries(options).map(([k, v]) =>
- box(name, k, v.label || v, selected.includes(k))).join('')}</div>`
-
-const mealArt = {smoothie:'h007', breakfast:'h006', lunch:'h039', dinner:'h001', snack:'h330'}
-const views = [
- () => Object.entries(mealChoices).map(([meal, label]) => {
-  const on = state.meals.includes(meal)
+function choices(name,options) {
+ return `<div class="choices">${Object.entries(options).map(([k,v])=>box(name,k,v.label||v)).join('')}</div>`
+}
+function radios(key,options,label) {
+ return `<div class="segments" role="group" aria-label="${label}">${Object.entries(options).map(([v,text])=>
+  `<label><input type="radio" name="${key}" value="${v}"${String(state[key])===v?' checked':''}>${text}</label>`).join('')}</div>`
+}
+function units(key,options) {
+ return `<select id="${key}" data-unit="${key}" aria-label="${key==='heightUnit'?'Height':key==='weightUnit'?'Current weight':'Target weight'} unit">${Object.entries(options).map(([v,text])=>
+  `<option value="${v}"${state[key]===v?' selected':''}>${text}</option>`).join('')}</select>`
+}
+function number(id,label,amount,example,step='any') {
+ return `<input type="number" id="${id}" inputmode="${step==='1'?'numeric':'decimal'}" step="${step}" min="0" aria-label="${label}" placeholder="${example}" value="${amount==null?'':+amount.toFixed(3)}">`
+}
+function heightFields() {
+ const inches=state.heightCm ? +(state.heightCm/2.54).toFixed(3) : null
+ return state.heightUnit==='cm'?number('height','Height in centimeters',state.heightCm,'cm'):
+  number('feet','Height in feet',inches?Math.floor(inches/12):null,'ft','1')+number('inches','Extra inches',inches?inches%12:null,'in')
+}
+function weightField(id,key,label,unit) {
+ const value=state[key] && state[key]/(state[unit]==='lb'?kgPerPound:1)
+ return `<div class="metric"><label for="${id}">${label} <small>Optional</small></label><div class="measure">${number(id,label,value,'—')}${units(unit,{kg:'kg',lb:'lbs'})}</div></div>`
+}
+function metrics() {
+ return `<div class="metrics">
+ <div class="metric"><strong>Biological Sex</strong>${radios('sex',{male:'Male',female:'Female'},'Biological Sex')}</div>
+ <div class="metric"><strong>Height</strong><div class="measure">${heightFields()}${units('heightUnit',{cm:'cm',ft:'ft/in'})}</div></div>
+ ${weightField('weight','weightKg','Current Weight','weightUnit')}
+ ${weightField('target','targetKg','Target Weight','targetUnit')}</div>
+ <p class="metric-note">Weight inputs are optional; however, providing them will help us curate your meals more effectively.</p>
+ <div id="metrics-result" role="status"></div>`
+}
+function focusView() {
+ const extra = {
+  pregnancy:`<h3>Trimester</h3>${radios('trimester',{1:'Trimester 1',2:'Trimester 2',3:'Trimester 3'},'Trimester')}`,
+  postpartum:`<h3>Breastfeeding</h3>${radios('nursing',{early:'0–6 months',later:'7–12 months',none:'Not nursing'},'Breastfeeding')}`,
+  fasting:pregnant(state)?'<p>Fasting is off during pregnancy.</p>':`<h3>Fasting duration</h3>${radios('fastHours',{8:'8 hrs',12:'12 hrs',16:'16 hrs'},'Fasting duration')}`
+ }
+ return Object.entries(focusOptions).map(([k,v])=>
+  `<div class="focus-choice"><div class="choices">${box('focus',k,v)}</div>${state.focus.includes(k)&&extra[k]?`<div class="subchoices">${extra[k]}</div>`:''}</div>`).join('')+
+  (!pregnant(state) && (state.focus.includes('fasting') || state.focus.includes('omad'))?`<div class="metric baseline"><label for="firstMeal">First meal time</label>
+   <input type="time" id="firstMeal" value="${firstMealTime(state)}"><small>Example timing for the plan. Choose a time that suits your day.</small></div>`:'')+
+  (pregnant(state)||state.focus.includes('postpartum')?`<div class="metric baseline"><label for="baseKcal">Pre-pregnancy maintenance kcal/day <small>Optional</small></label>
+   <div class="measure">${number('baseKcal','Pre-pregnancy maintenance kcal per day',state.baseKcal,'If known','1')}</div>
+   <small>Use an estimate from your clinician. Weight alone cannot tell us your energy needs.</small></div>`:'')+
+  `<details${state.conditions.length?' open':''}><summary>Additional health preferences</summary><p>Prioritize recipes for these needs where available.</p>${choices('conditions',conditions)}</details>`
+}
+function goalView() {
+ const legacy=Object.fromEntries(state.goals.filter(k=>!planningGoals[k]).map(k=>[k,goals[k]]))
+ return choices('goals',planningGoals)+(Object.keys(legacy).length?'<h3>Previous preferences</h3>'+choices('goals',legacy):'')+
+  '<p><small>These food preferences support general nutrition. For digestive symptoms or mental health concerns, seek professional care.</small></p>'
+}
+function foods(field,ids) {
+ const aisles={}
+ for (const id of ids) (aisles[pantryById[id].grocery_aisle]??=[]).push(id)
+ return Object.keys(aisles).sort().map(key=>`<h3>${esc(key)}</h3><div class="choices">${aisles[key].sort((a,b)=>pantryById[a].name.localeCompare(pantryById[b].name)).map(id=>box(field,id,pantryById[id].name)).join('')}</div>`).join('')
+}
+const mealArt={smoothie:'h007',breakfast:'h006',lunch:'h039',dinner:'h001',snack:'h330',soup:'h167'}
+function mealsView() {
+ return Object.entries(mealChoices).map(([m,label])=>{
+  const selected=state.meals.includes(m)
+  const diets=m==='smoothie'?['any','vegan']:Object.keys(planDiets).filter(d=>!(['snack','soup'].includes(m)&&d==='eggetarian'))
   return `<fieldset class="meal-choice" aria-label="${label}">
-  <label class="meal-toggle"><img src="photos/dishes/${mealArt[meal]}.webp?v=2" alt="">
-  ${label}<input type="checkbox" id="meals-all-${meal}" data-field="meals" value="${meal}"${on?' checked':''}></label>
-  ${on && meal !== 'smoothie' ? `<h3>Diet types</h3><div class="choices">${Object.keys(dietTypes).filter(d=>meal!=='snack' || d!=='eggetarian').map(d => box('diets', d, dietTypes[d].label, state.diets[meal].includes(d), meal)).join('')}</div>` : ''}</fieldset>`
- }).join(''),
- () => choices('conditions', conditions, state.conditions),
- () => choices('goals', goals, state.goals),
- () => {
-  const aisles = {}
-  for (const id of usedIds) (aisles[pantryById[id].grocery_aisle] ??= []).push(id)
-  return `<h3>Allergies</h3>${choices('allergies', allergyGroups, state.allergies)}
-  <details><summary>Other foods to avoid${state.avoid.length ? ` (${state.avoid.length} selected)` : ''}</summary>${Object.entries(aisles).map(([aisle, ids]) =>
-   `<h3>${esc(aisle)}</h3><div class="choices">${ids.map(id => box('avoid', id, pantryById[id].name, state.avoid.includes(id))).join('')}</div>`).join('')}</details>`
- },
- review
-]
-
-// Returns what is missing on a step, or '' when it can be left.
-function problem(step) {
- if (step === 0) {
-  if (!state.meals.length) return 'Choose at least one meal.'
-  const bare = state.meals.filter(m => !state.diets[m].length)
-  if (bare.length) return `Choose a diet type for: ${bare.map(m => mealChoices[m]).join(', ')}.`
- }
- if (step === 2) return findConflicts(state).filter(c => !c.warnOnly).map(c => c.message).join(' ')
- return ''
+  <label class="meal-toggle"><img src="photos/dishes/${mealArt[m]}.webp?v=2" alt="">
+  ${label}<input type="checkbox" id="meals-all-${m}" data-field="meals" value="${m}"${selected?' checked':''}></label>
+  ${selected?`<div class="choices">${diets.map(d=>box('diets',d,m==='smoothie' && d==='any'?'All smoothies':planDiets[d].label,m)).join('')}</div>`:''}</fieldset>`
+ }).join('')+`<h3>Allergies</h3>${choices('allergies',allergyGroups)}
+ <details><summary>Foods to avoid</summary>${foods('avoid',foodChoices)}</details>`
 }
-
+function cuisineView() {
+ return `<div class="cuisine-list">${choices('cuisines',Object.fromEntries(Object.keys(cuisineFoods).map(k=>[k,k])))}</div>
+ <details id="other" ${state.cuisines.includes('Other')?'open':'hidden'}><summary>Other · favorite ingredients</summary>
+ <p>Select ingredients for your own style. A dish must contain at least one of them to match Other.</p>${foods('otherFoods',otherChoices)}</details>
+ <div id="review"></div>`
+}
+const views=[metrics,focusView,goalView,mealsView,cuisineView]
 function review() {
- const labels = (keys, options) => keys.map(k => options[k].label || options[k]).join(', ') || 'None'
- const rows = trackList(state).map(track => Object.entries(neededPicks(track.meals)).filter(([, need]) => need).map(([type, need]) => {
-  const fit = healthRecipes.filter(r => r.meal === type && fitsProfile(r, track, evaluate(r)))
-  const helpful = fit.filter(r => state.conditions.some(k => evaluate(r).tags[k]?.status === 'earned'))
-  const label = type === 'main' ? ['lunch','dinner'].filter(m => track.meals.includes(m)).map(m => mealChoices[m]).join(' and ') : mealChoices[type]
-  const heading = type === 'smoothie' ? label : `${dietTypes[track.diet].label} · ${label}`
-  return `<li><b>${heading}:</b> ${fit.length} recipes fit${state.conditions.length && type!=='snack' ? `, ${helpful.length} support at least one chosen condition` : ''}${fit.length < need ? (['smoothie','snack'].includes(type) ? ' <span class="short">Some days will stay open to avoid repeats.</span>' : ' <span class="short">Too few for a varied week. Recipes will repeat.</span>') : ''}</li>`
- }).join('')).join('')
- const warnings = []
- if (state.allergies.includes('gluten')) warnings.push('Oats can contain traces of gluten. Buy certified gluten-free oats if needed.')
- if (state.allergies.length) warnings.push('Check every package label for allergens.')
- return `<dl>${state.meals.map(m => `<dt>${mealChoices[m]}</dt><dd>${m === 'smoothie' ? (state.diets.smoothie.includes('vegan') ? 'Included (vegan only)' : 'Included') : esc(labels(state.diets[m], dietTypes))}</dd>`).join('')}
- <dt>Conditions</dt><dd>${esc(labels(state.conditions, conditions))}</dd><dt>Goals</dt><dd>${esc(labels(state.goals, goals))}</dd>
- <dt>Allergies</dt><dd>${esc(labels(state.allergies, allergyGroups))}</dd><dt>Avoid</dt><dd>${esc(state.avoid.map(id => pantryById[id].name).join(', ') || 'None')}</dd></dl>
- <h3>Matching recipes</h3><ul>${rows}</ul>${warnings.length ? `<h3>Please note</h3><ul>${warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
- ${profileComplete(state) ? '<p><a class="cta" href="plan.html">Create my weekly plan →</a></p>' : ''}`
+ const p=cleanProfile(state)
+ const problem=profileProblem(p,4)
+ if (problem) { $('review').innerHTML=''; return }
+ const rows=trackList(p).flatMap(track=>Object.entries(neededPicks(track.meals)).filter(([,n])=>n).map(([type,n])=>{
+  const count=candidates(type,track).length
+  const label=type==='main'?['lunch','dinner'].filter(m=>track.meals.includes(m)).map(m=>mealChoices[m]).join(' & '):mealChoices[type]
+  const note=!count?'No match. This slot will stay open.':count>=n?'':['smoothie','snack'].includes(type)?'Some days stay open to avoid repeats.':'Dishes will repeat.'
+  return `<li><b>${label} · ${planDiets[track.diet].label}</b> · ${count} match${count===1?'':'es'}${note?` <span class="short">${note}</span>`:''}</li>`
+ }))
+ $('review').innerHTML=`<h3>Matching recipes</h3><ul aria-live="polite">${rows.join('')}</ul>
+ <h3>Your profile</h3><dl>${summaryRows(p).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+ ${focusText(p).map(t=>`<p>${esc(t)}</p>`).join('')}${nutritionSources(p)}
+ ${p.allergies.length?'<p>Check package labels for allergens and cross-contact. Use certified gluten-free oats if avoiding gluten.</p>':''}`
 }
-
-function showMessage(required = '') {
- const warnings = findConflicts(state).filter(c => c.warnOnly).map(c => c.message)
- $('message').textContent = [required, ...warnings].filter(Boolean).join(' ')
-}
-function render(focusHeading) {
- // A saved step must not skip past an unanswered one.
- const blocked = steps.findIndex((_, i) => i < state.step && problem(i))
- if (blocked >= 0) state.step = blocked
- $('progress').textContent = `Step ${state.step + 1} of ${steps.length}`
- $('steps').value = state.step + 1
- $('heading').textContent = steps[state.step].title
- $('hint').textContent = steps[state.step].hint
- $('step').innerHTML = views[state.step]()
- $('back').disabled = state.step === 0
- $('next').hidden = state.step === steps.length - 1
- showMessage()
- if (focusHeading) { $('heading').focus(); scrollTo(0, 0) }
-}
-
-$('step').addEventListener('change', e => {
- const el = e.target, {field, meal} = el.dataset
- const toggle = list => el.checked ? [...list, el.value] : list.filter(v => v !== el.value)
- if (field === 'diets') state.diets[meal] = toggle(state.diets[meal])
- else state[field] = toggle(state[field])
- if (field === 'meals' && el.value === 'smoothie' && el.checked) {
-  state.diets.smoothie = [smoothieDiet(state.diets.smoothie)]
+function update() {
+ const notice=$('health-notice')
+ const warning=prenatalConflict(state)?prenatalNotice:''
+ if (notice.textContent!==warning) {
+  notice.textContent=warning
+  if (warning && notice.getBoundingClientRect().top<0) notice.scrollIntoView({block:'start'})
  }
- save()
- if (field === 'meals') { render(); $('meals-all-' + el.value).focus() } else showMessage()
+ if (state.step===0) {
+  const value=bmi(state)
+  $('metrics-result').innerHTML=`<strong>${trackNames[planPolicy(state).track]}</strong>${value?`<b>BMI ${value}</b>`:''}`
+ }
+ if (state.step===4) review()
+ $('message').textContent=''
+}
+function render(focusHeading=false) {
+ const blocked=steps.findIndex((_,i)=>i<state.step && profileProblem(state,i))
+ if (blocked>=0) state.step=blocked
+ $('progress').textContent='Step '+(state.step+1)+' of 5'
+ $('steps').value=state.step+1
+ $('heading').textContent=steps[state.step][0]
+ $('hint').textContent=steps[state.step][1]
+ $('step').innerHTML=views[state.step]()
+ $('back').disabled=state.step===0
+ $('next').textContent=state.step===4?'Create plan →':'Continue →'
+ update()
+ if (focusHeading) { $('heading').focus(); scrollTo(0,0) }
+}
+function numberValue(id) { return $(id).valueAsNumber }
+function readNumber(id) {
+ const value=numberValue(id)
+ if (id==='height') state.heightCm=metric(value,300)
+ if (id==='feet'||id==='inches') {
+  const inches=numberValue('inches')||0, feet=numberValue('feet')
+  state.heightCm=inches>=0 && inches<12 && Number.isInteger(feet) && feet>=0 ? metric((feet*12+inches)*2.54,300) : null
+ }
+ if (id==='weight') state.weightKg=metric(value*(state.weightUnit==='lb'?kgPerPound:1),700)
+ if (id==='target') state.targetKg=metric(value*(state.targetUnit==='lb'?kgPerPound:1),700)
+ if (id==='baseKcal') state.baseKcal=metric(value,10000)
+}
+function invalidNumber() {
+ const fields={weight:'weightKg',target:'targetKg',baseKcal:'baseKcal'}
+ return [...$('step').querySelectorAll('input[type=number]')].find(el=>
+  !el.validity.valid || (el.value!=='' && fields[el.id] && !state[fields[el.id]]) || (el.id==='inches' && numberValue(el.id)>=12))
+}
+$('step').addEventListener('input',e=>{
+ if (e.target.type!=='number') return
+ readNumber(e.target.id)
+ update()
+ saveDraft()
 })
-$('next').onclick = () => {
- const required = problem(state.step)
- if (required) return showMessage(required)
- state.step++; save(); render(true)
+$('step').addEventListener('change',e=>{
+ const el=e.target,{field,meal,unit}=el.dataset
+ if (el.type==='number') return
+ let redraw=false
+ if (el.id==='firstMeal') state.firstMeal=el.value
+ else if (unit) {state[unit]=el.value;redraw=true}
+ else if (el.type==='radio') state[el.name]=['trimester','fastHours'].includes(el.name)?Number(el.value):el.value
+ else if (field) {
+  const toggle=list=>el.checked?[...list,el.value]:list.filter(v=>v!==el.value)
+  if (field==='diets') {
+   const single=meal==='smoothie'||el.value==='any'
+   state.diets[meal]=single?[el.checked?el.value:'any']:toggle(state.diets[meal]).filter(k=>k!=='any')
+   if (!state.diets[meal].length) state.diets[meal]=['any']
+   for (const node of $('step').querySelectorAll(`input[data-meal="${meal}"]`)) node.checked=state.diets[meal].includes(node.value)
+  } else state[field]=toggle(state[field])
+  if (field==='focus') {
+   if (el.value==='postpartum') state.nursing=el.checked?'early':'none'
+   if (el.value==='pregnancy' && !el.checked) state.trimester=0
+   if (el.value==='fasting' && !el.checked) state.fastHours=0
+   redraw=true
+  }
+  if (field==='meals') {
+   if (!state.diets[el.value].length) state.diets[el.value]=['any']
+   redraw=true
+  }
+  if (field==='cuisines' && el.value==='Other') {
+   $('other').hidden=!el.checked
+   $('other').open=el.checked
+  }
+ }
+ if (redraw) {render();$(el.id)?.focus({preventScroll:true})} else update()
+ saveDraft()
+})
+function error(text) {
+ $('message').textContent=text
+ $('message').scrollIntoView({block:'center'})
 }
-$('back').onclick = () => { state.step--; save(); render(true) }
-$('restart').onclick = () => {
- if (!confirm('Clear all answers and start again?')) return
- state = cleanProfile(); save(); render(true)
+$('next').onclick=()=>{
+ const invalid=invalidNumber()
+ if (invalid) {
+  invalid.focus()
+  return error(invalid.id==='inches'?'Enter inches from 0 to less than 12.':'Enter a valid positive number or clear the optional field.')
+ }
+ const problem=profileProblem(state,state.step)
+ if (problem) return error(problem)
+ if (state.step<4) {state.step++;saveDraft();render(true);return}
+ const p=cleanProfile(state)
+ if (!profileComplete(p)) return render(true)
+ if (!trackList(p).some(t=>Object.entries(neededPicks(t.meals)).some(([m,n])=>n && candidates(m,t).length)))
+  return error('No recipes match all your selections. Try adding a cuisine or adjusting your goals. Keep your allergy restrictions.')
+ try {localStorage.setItem(profileKey,JSON.stringify(p));sessionStorage.removeItem(draftKey)}
+ catch {return error('This browser blocked storage. Allow site storage to save your profile.')}
+ location.assign('plan.html')
 }
+$('back').onclick=()=>{state.step--;saveDraft();render(true)}
+$('restart').onclick=()=>{
+ if (!confirm('Clear your answers and weekly plan? Your favorite and personal recipes will stay saved.')) return
+ try {localStorage.removeItem(profileKey);localStorage.removeItem('rachanaMealPrepPlan');sessionStorage.removeItem(draftKey)} catch {}
+ state=cleanProfile()
+ render(true)
+}
+// Restore the actual saved answers when returning through the browser cache.
+window.addEventListener('pageshow',e=>{ if (e.persisted) location.reload() })
 render()
 })()

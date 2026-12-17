@@ -8,7 +8,7 @@ Use the bottom bar to switch between **Plan**, **Recipes**, **Groceries**, **Coo
 
 ## How it works
 
-1. **Setup.** Choose your meals and the diet types for each: vegan, vegetarian, eggetarian or non-vegetarian. Then choose any health conditions, goals, allergies and foods to avoid. The review step shows how many recipes fit.
+1. **Setup.** Complete the five steps under Settings. The last step shows your profile and matching dish counts before you save.
 2. **Week plan.** Get one suggestion per diet type for each meal, Monday to Sunday. Swap any recipe or regenerate the week.
 3. **Grocery list.** Ingredients for the week, grouped by aisle, with tick boxes and a copy button.
 4. **Cooking plan.** Recipes grouped by prep session, with serving counts and an order for the cooking steps.
@@ -16,9 +16,25 @@ Use the bottom bar to switch between **Plan**, **Recipes**, **Groceries**, **Coo
 
 Each recipe lists ingredients in grams and household measures, the method, times, nutrition per serving from USDA FoodData Central, and fridge, freezer and reheating instructions. Health tags are calculated from each recipe's nutrition.
 
+## Personalized meal planning
+
+1. **Basic Profile & Metrics** accepts cm or ft/in and optional weights in kg or lbs. BMI uses current weight in kg divided by height in meters squared. Comparing current and target weight sets a loss, gain or maintenance preference.
+2. **Health Focus** covers pregnancy by trimester, postpartum and breastfeeding, menopause, fasting duration and one meal a day. Pregnancy overrides fasting and weight goals on every planning path. If pregnancy is selected during an edit, the old plan pauses in that tab. Earlier health preferences are available in a separate expandable section.
+3. **Health Goals** combines all selected goals. Weight loss applies per-serving protein minimums and limits for fat, saturated fat and net carbohydrates. Weight gain requires protein, an unsaturated fat source and a minimum energy contribution. The cutoffs in [matching.js](health/matching.js) are planner heuristics. The bloating screen excludes several common triggers and is not a clinical elimination diet.
+4. **Which Meal Should We Plan?** includes smoothies, breakfast, lunch, dinner, snacks and a dedicated rotation of 16 soups. Select diets by meal, allergies and foods to avoid. Meal timing suggestions use the chosen fast length or group dishes into one sitting without reducing portions.
+5. **Preferred Cuisine** accepts multiple choices. Over half the non-staple ingredient weight must match one selected cuisine’s pantry list. The scoring favors matching recipe styles and varies cuisines where possible. Other matches at least one favorite ingredient. The weekly planner uses the 358 recipes with structured nutrition, storage and prep data. Empty slots remain open when the filters cannot be satisfied.
+
+The app keeps drafts in session storage and replaces the local profile when you create a plan. The weekly plan shows the profile, timing, recipe-specific reasons and daily totals for the servings selected. Daily totals can cover a partial day. Swaps and regeneration apply the same filters.
+
+### Adult nutrition references
+
+- [CDC pregnancy energy guidance](https://www.cdc.gov/maternal-infant-health/pregnancy-weight/index.html) gives typical daily increments of 0, 340 and 450 kcal across trimesters. [CDC breastfeeding guidance](https://www.cdc.gov/breastfeeding-special-circumstances/hcp/diet-micronutrients/maternal-diet.html) gives a range of 330–400 kcal above pre-pregnancy needs. The app uses the lower and upper estimates for the first and second six months respectively. It shows a daily energy estimate only if the user enters a maintenance baseline.
+- Health Canada’s [macronutrient](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html), [vitamin](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html) and [mineral](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html) tables inform the adult references. Weight scales the protein comparison. Micronutrient references vary by life stage. Food folate is an estimate, especially for fortified foods.
+- Prenatal matching emphasizes folate, iron and calcium in successive trimesters, while considering all three throughout. As a conservative rotation rule the planner leaves out seafood during pregnancy, since it cannot track servings eaten elsewhere. This is not a recommendation to avoid all fish. Food handling and individual medical needs still require care.
+
 ## New recipe collections
 
-[Browse the 160 additions](plan.html?new#recipes) or select **New recipes only** under Recipes. The Meal filter separates the 20 smoothies, 30 breakfasts, 30 lunch and dinner recipes, 50 takeaway-style dishes and 30 crunchy snacks. Takeaway dishes are also eligible for planned lunches and dinners. Add snacks under **Settings → Crunchy snacks**. Select **Goal → Omega-3 sources** to find ingredients such as flax, walnuts, chia and salmon. This filter identifies sources without estimating the amount of omega-3.
+[Browse the 160 additions](plan.html?new#recipes) or select **New recipes only** under Recipes. The Meal filter separates the 20 smoothies, 30 breakfasts, 30 lunch and dinner recipes, 50 takeaway-style dishes and 30 crunchy snacks. Takeaway dishes are also eligible for planned lunches and dinners. Add snacks under **Settings → Step 4 → Snacks**. Select **Goal → Omega-3 sources** to find ingredients such as flax, walnuts, chia and salmon. This filter identifies sources without estimating the amount of omega-3.
 
 Each [new recipe](health/world.js) links to its inspiration on Good Food or Skinnytaste. Portions, ingredients and methods are adapted for the app. Nutrition and allergy calculations use these versions. The 35 new ingredient records use [USDA FoodData Central SR Legacy](https://fdc.nal.usda.gov/download-datasets/) per 100 g, with FDC IDs in foods.js. Nutrition is estimated and varies by brand and preparation.
 
