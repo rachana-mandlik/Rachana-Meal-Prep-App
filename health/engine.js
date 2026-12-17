@@ -8,7 +8,7 @@ const pantryById = {
  legacyBarley:{name:'Pearl barley', dietary_tags:['vegan','vegetarian'], allergen_tags:['gluten']}
 }
 const nutrientLinks = {...pantryFoods,legacyMilk:'milk',legacyBarley:'barley'}
-const mealTypes = ['main', 'breakfast', 'smoothie']
+const mealTypes = ['main', 'breakfast', 'smoothie', 'snack']
 
 function healthNutrition(recipe) {
  const value = {}, missing = new Set()
@@ -71,7 +71,11 @@ function evaluateRecipe(recipe) {
  const nutrition = healthNutrition(recipe)
  const view = recipeView(recipe, nutrition)
  const tags = {}, why = []
- for (const [kind, defs] of [['condition', conditions], ['goal', goals], ['style', dietStyles]]) {
+ // Apply portion-specific rules to snacks instead of using full-meal targets.
+ const definitions = recipe.meal==='snack'
+  ? [['goal',{healthy:healthySnack}],['style',{glutenFree:dietStyles.glutenFree}]]
+  : [['condition',conditions],['goal',goals],['style',dietStyles]]
+ for (const [kind, defs] of definitions) {
   for (const [key, def] of Object.entries(defs)) {
    const t = checkTag(def, recipe, nutrition)
    if (t.status === 'fail') continue
@@ -138,17 +142,19 @@ function libraryProgress(list) {
  })
 }
 
-// Hard limits: diet type, allergies and foods to avoid.
-// Conditions and goals are preferences, so they do not exclude recipes here.
+// Check the food restrictions before evaluating nutritional and cuisine rules.
 const allergyGroups = {
  dairy:{label:'Dairy', tags:['dairy','milk']}, gluten:{label:'Gluten / wheat', tags:['gluten','wheat']},
  eggs:{label:'Eggs', tags:['eggs']}, fish:{label:'Fish', tags:['fish']}, shellfish:{label:'Shellfish', tags:['shellfish','crustaceans']},
  soy:{label:'Soy', tags:['soy']}, peanuts:{label:'Peanuts', tags:['peanuts']}, treeNuts:{label:'Tree nuts', tags:['tree_nuts','walnuts']},
  sesame:{label:'Sesame', tags:['sesame']}, mustard:{label:'Mustard', tags:['mustard']}
 }
-function fitsProfile(recipe, person, evaluation = evaluateRecipe(recipe)) {
+function fitsDiet(recipe, person, evaluation) {
  const blocked = person.allergies.flatMap(key => allergyGroups[key].tags)
- return evaluation.diets.includes(person.diet)
+ return (person.diet==='any' || evaluation.diets.includes(person.diet))
   && !evaluation.allergens.some(tag => blocked.includes(tag))
   && !recipe.ingredients.some(i => person.avoid.includes(i.id))
+}
+function fitsProfile(recipe, person, evaluation = evaluateRecipe(recipe)) {
+ return fitsDiet(recipe, person, evaluation) && (!person.focus || !!recipeMatch(recipe,person,evaluation))
 }

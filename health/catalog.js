@@ -1,7 +1,8 @@
 // Browse all sources without changing planner candidates or favorite IDs.
-const catalogSorts = ['protein','fiber','vitC','folate','iron','vitA','b6','b12']
+const catalogSorts = ['protein','fiber','calcium','vitC','folate','iron','vitA','b6','b12']
 const catalogLinks = Object.fromEntries(Object.entries(nutrientLinks).map(([id,k])=>[k,id]))
 function catalogCuisine(r) {
+ if (r.collection) return r.style
  const style = r.style || ''
  for (const [pattern,name] of [
   [/Indian|Punjabi|South Asian/,'Indian'],[/Greek|Mediterranean/,'Mediterranean'],
@@ -22,8 +23,13 @@ function catalogLegacy(r) {
 const catalog = [...healthRecipes,...recipes.map(catalogLegacy),...portions.flat().map(catalogLegacy)]
 const catalogById = Object.fromEntries(catalog.map(r=>[r.id,r]))
 const cuisines = [...new Set(catalog.map(catalogCuisine))].sort()
-function catalogRows(cuisine,key) {
+const categories = {soup:'Soups',smoothie:'Smoothies',breakfast:'Breakfast',main:'Lunch / Dinner',takeaway:'Takeaway style',snack:'Crunchy snacks'}
+function catalogRows(cuisine,key,category='',goal='',newOnly=false) {
  const value = r=>evaluated(r).nutrition.value[key] ?? -Infinity
- return catalog.filter(r=>!cuisine || catalogCuisine(r)===cuisine)
+ return catalog.filter(r=>!newOnly || r.collection)
+  // Takeaway dishes are planner mains, but have their own collection when browsing.
+  .filter(r=>!category || (category==='soup'?soupIds.has(r.id):(r.collection || r.meal)===category))
+  .filter(r=>!cuisine || catalogCuisine(r)===cuisine)
+  .filter(r=>!goal || (goal==='omega3' ? gramsIn(r,'omega3')>0 : evaluated(r).tags[goal]?.status==='earned'))
   .sort((a,b)=>(key && value(b)-value(a)) || a.title.localeCompare(b.title))
 }

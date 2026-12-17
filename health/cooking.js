@@ -45,8 +45,8 @@ function batchComponent(i, r) {
   if (!/hard-boiled|boil the eggs?/i.test(i.measure+' '+r.steps.join(' '))) return
   return [['eggs'],'Hard-boil in batches to fit the egg boiler. Cool and peel. Skip the boiling step in each recipe.',65]
  }
- if (food === 'prawns') return
- if (['beans','chickpeas','blackEyed','whiteBeans','butterBeans','lentils'].includes(food))
+ if (food === 'prawns' || food === 'salmon') return
+ if (['blackBeans','beans','chickpeas','blackEyed','whiteBeans','butterBeans','lentils'].includes(food))
   return [['burner','pressure'],'Cook separately following the pressure cooker guide for this pulse, including soaking, fill limits and release. Skip if using fully cooked beans or lentils.',95]
  if (['peas','greenBeans','corn','edamame','asparagus','drumstick','bitterGourd'].includes(food))
   return [['steamer'],'Steam until cooked through, following the pack instructions. Drain and weigh.',70]
