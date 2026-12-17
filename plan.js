@@ -32,36 +32,6 @@ function loadPlan() {
  if (usable) plan.picks.forEach((p,n)=>completeSmoothies(p,tracks[n]))
  refreshWeek()
 }
-// Illustrations reuse the library's bowl drawing (art.js). Foods it has no colour for borrow a similar one.
-const artAlias = {cabbage:'onion',kale:'spinach',blackBeans:'beans',brownRice:'rice',peach:'orange',lettuce:'spinach',
- cherry:'raspberry',blackberry:'blueberry',pear:'apple',plum:'beet',papaya:'mango',apricot:'orange',pomegranate:'raspberry',noodles:'pasta',
- cauliflower:'feta',watermelon:'strawberry',pita:'bread',tortilla:'bread',radish:'tomato',popcorn:'corn',celery:'cucumber',blueberries:'blueberry', redLentils:'lentils', blackEyed:'beans', whiteBeans:'butterBeans', edamame:'peas', chunks:'tofu',
- bitterGourd:'zucchini', drumstick:'greenBeans', greenChili:'greenBeans', besan:'besan', semolina:'couscous', wheatFlour:'bread', flax:'walnuts', sesame:'oats', sunflower:'pumpkin'}
-function artFor(r) {
- const items = {}
- for (const {id, g} of r.ingredients) { const key = pantryFoods[id]; if (key) items[artAlias[key] || key] = (items[artAlias[key] || key] || 0) + g }
- return {id:200 + parseInt(r.id.slice(1)), type:{smoothie:1, breakfast:2, main:3, snack:0}[r.meal], items}
-}
-function picture(r, cls) {
- const hero = cls === 'hero'
- const title = esc(r.title)
- const photo = recipePhotos[r.id]
- if (photo) return `<img src="${esc(photo.file)}" class="${cls}" width="480" height="320" loading="lazy" alt="${hero ? esc(photo.alt) : ''}">`
- if (r.original?.tile !== undefined) return `<span class="${cls} weekly-image">${mealPhoto(r.original)}</span>`
- if (illustratedDishes.has(r.id)) {
-  return `<img class="${cls} dish-image" src="photos/dishes/${r.id}.webp" width="300" height="300" decoding="async" loading="${hero?'eager':'lazy'}" alt="${hero?'Illustration of '+title:''}">`
- }
- return `<canvas width="600" height="390" class="${cls}" data-art="${r.id}" aria-hidden="true"></canvas>`
-}
-function pictureNote(r) {
- const photo=recipePhotos[r.id]
- if (photo) return `<p><small>A similar dish. Photo by <a href="${esc(photo.link)}" target="_blank" rel="noopener">${esc(photo.by)} on Pexels</a>.</small></p>`
- if (illustratedDishes.has(r.id)) return '<p class="picture-note"><small>AI-generated illustration. Follow the ingredient list for this recipe.</small></p>'
- return '<p class="picture-note"><small>Illustrative serving suggestion. Ingredients and presentation may vary.</small></p>'
-}
-function drawPictures(root) {
- for (const canvas of root.querySelectorAll('canvas[data-art]')) { illustrate(canvas, artFor(catalogById[canvas.dataset.art])); canvas.removeAttribute('data-art') }
-}
 let weekData
 function refreshWeek() {
  const days = plan.picks.map((picks,n) => weekFor(picks,tracks[n].meals))
@@ -202,12 +172,13 @@ function recipeDetail(r) {
  const why = [...e.why].sort((a, b) => chosen.includes(b.tag) - chosen.includes(a.tag))
  const fridge = !r.storage ? '' : r.storage.fridgeDays ? `Fridge: up to ${r.storage.fridgeDays} day${r.storage.fridgeDays > 1 ? 's' : ''} at 4 °C or colder.` : r.collection ? 'Serve as soon as the recipe is ready.' : 'Do not refrigerate for later.'
  return `<button type="button" id="close" aria-label="Close">×</button>
- ${picture(r, 'hero')}${pictureNote(r)}
+ ${picture(r, 'hero')}
  <h2>${esc(r.title)}</h2><p>${r.original?types[r.original.type]+' · '+r.original.time+' min active prep':esc(r.style)+' · '+r.time.prep+' min prep, '+r.time.cook+' min cooking'} · 1 serving</p>
  <div class="macros">${['kcal','protein','carbs','fat'].map(k=>row(k,k==='carbs'?'Carbs':null)).join('')}</div>
  <p>${Object.values(e.tags).map(t => `<span class="tag">${esc(t.label)}${t.status === 'earned' ? '' : ' (provisional)'}</span>`).join(' ')}</p>
  ${r.source ? `<p><small>Our adaptation · <a href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">Original on ${r.source.includes('skinnytaste.com/')?'Skinnytaste':'Good Food'}</a></small></p>` : ''}
  ${gramsIn(r,'omega3') ? `<p><b>Omega-3 sources</b> · ${r.ingredients.filter(i=>ingredientGroups.omega3.includes(i.id)).map(i=>esc(pantryById[i.id].name)).join(', ')}</p>` : ''}
+ <p class="picture-note"><small>AI-generated serving suggestion. Check the ingredients below for portions and allergens.</small></p>
  <h3>Ingredients</h3><ul>${r.ingredients.map(i => `<li>${esc(pantryById[i.id].name)}: ${i.g} g${i.state && i.state !== 'raw' ? ' ' + i.state : ''}${i.measure?' ('+esc(i.measure)+')':''}</li>`).join('')}</ul>
  <h3>Method</h3><ol>${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${r.note ? `<p>${esc(r.note)}</p>` : ''}
  ${r.storage?`<h3>Storage</h3><ul><li>${fridge}</li><li>${r.storage.freezeMonths ? `Freezer: up to ${r.storage.freezeMonths} months.` : 'Do not freeze.'}</li><li>${esc(r.storage.reheat)}</li>${r.storage.addFresh ? `<li>Add fresh: ${esc(r.storage.addFresh)}</li>` : ''}</ul>` : ''}
@@ -271,14 +242,13 @@ function navigate() {
  $('new-recipe').hidden = !library
  $('week-update').hidden = library && !!$('undo-week')
  if (!plan && !library) {
-  $('content').innerHTML = `<div class="welcome"><img src="photos/dishes/h039.webp" alt="">
+  $('content').innerHTML = `<div class="welcome"><img src="photos/dishes/h039.webp?v=2" alt="">
    <h2>Let’s plan your week</h2><p>Choose your meals and dietary preferences to get a weekly plan, grocery list and cooking steps.</p>
    <a class="cta" href="setup.html">Choose meals →</a></div>`
  } else render()
 }
 function render() {
  $('content').innerHTML = tabViews[tab]()
- drawPictures($('content'))
 }
 window.addEventListener('hashchange', () => {
  navigate()
@@ -310,11 +280,10 @@ $('content').addEventListener('click', e => {
   const offset=shown
   shown+=12
   $('catalog-results').innerHTML=catalogResults()
-  drawPictures($('catalog-results'))
   $('catalog-results').querySelectorAll('.catalog-title')[offset]?.focus()
   return
  }
- else if (d.recipe) { $('detail').innerHTML = recipeDetail(catalogById[d.recipe]); drawPictures($('detail')); $('detail').showModal(); return }
+ else if (d.recipe) { $('detail').innerHTML = recipeDetail(catalogById[d.recipe]); $('detail').showModal(); return }
  else if (d.meal) {
   if (!swapPick(plan.picks, +d.track, tracks[+d.track], d.meal, +d.index)) return alert('No other recipe fits these answers.')
   refreshWeek()
@@ -334,7 +303,6 @@ $('content').addEventListener('change', e => {
   sortKey=$('nutrient').value
   shown=12
   $('catalog-results').innerHTML=catalogResults()
-  drawPictures($('catalog-results'))
   return
  }
  const id = e.target.dataset.buy

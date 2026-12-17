@@ -28,7 +28,9 @@ Run `node --test tests/*.test.js` to check recipe data, nutrition, weekly rotati
 
 ## Pictures
 
-New collection cards use ingredient illustrations drawn in the browser. Other dish pictures are AI illustrations stored in [photos/dishes](photos/dishes). They suggest how a dish could be served. Use the written ingredient list for ingredients, allergens and portions.
+Every built-in recipe has its own AI-generated serving suggestion in [photos/dishes](photos/dishes). The WebP filename matches the stable catalog ID, including the `l` prefix on older recipes. Cards, weekly plans and recipe details use the same square image. Use the written recipe for ingredients, allergens and portions.
+
+The app caches dish images as you view them. Offline, a plate icon marks dishes whose images are unavailable. Photos added to My recipes stay in your browser.
 
 ## Fonts
 

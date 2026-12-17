@@ -31,12 +31,12 @@ function box(name, value, label, checked, meal = '') {
 const choices = (name, options, selected) => `<div class="choices">${Object.entries(options).map(([k, v]) =>
  box(name, k, v.label || v, selected.includes(k))).join('')}</div>`
 
-const mealArt = {smoothie:'h007', breakfast:'h006', lunch:'h039', dinner:'h001', snack:'h043'}
+const mealArt = {smoothie:'h007', breakfast:'h006', lunch:'h039', dinner:'h001', snack:'h330'}
 const views = [
  () => Object.entries(mealChoices).map(([meal, label]) => {
   const on = state.meals.includes(meal)
   return `<fieldset class="meal-choice" aria-label="${label}">
-  <label class="meal-toggle"><img src="photos/dishes/${mealArt[meal]}.webp" alt="">
+  <label class="meal-toggle"><img src="photos/dishes/${mealArt[meal]}.webp?v=2" alt="">
   ${label}<input type="checkbox" id="meals-all-${meal}" data-field="meals" value="${meal}"${on?' checked':''}></label>
   ${on && meal !== 'smoothie' ? `<h3>Diet types</h3><div class="choices">${Object.keys(dietTypes).filter(d=>meal!=='snack' || d!=='eggetarian').map(d => box('diets', d, dietTypes[d].label, state.diets[meal].includes(d), meal)).join('')}</div>` : ''}</fieldset>`
  }).join(''),

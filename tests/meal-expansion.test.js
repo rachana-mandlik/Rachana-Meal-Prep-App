@@ -88,3 +88,18 @@ test('regeneration, grocery totals and cooking sessions include only eligible re
   for(const session of sessions) sessionSteps([week],session)
  }
 })
+
+test('each built-in recipe has its own WebP image',()=>{
+ const {createHash} = require('node:crypto')
+ const dir = path.join(__dirname,'..','photos','dishes')
+ const images = new Set()
+ for (const recipe of catalog) {
+  const file = fs.readFileSync(path.join(dir,recipe.id+'.webp'))
+  assert.equal(file.toString('ascii',0,4),'RIFF',recipe.title)
+  assert.equal(file.toString('ascii',8,12),'WEBP',recipe.title)
+  assert.equal(file.readUInt32LE(4)+8,file.length,recipe.title)
+  const hash = createHash('sha256').update(file).digest('hex')
+  assert.ok(!images.has(hash),'Repeated image for '+recipe.title)
+  images.add(hash)
+ }
+})
