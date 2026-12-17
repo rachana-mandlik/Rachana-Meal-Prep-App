@@ -2,6 +2,10 @@
 
 A weekly meal-prep planner that runs in the browser with no build step and no account. Open [index.html](index.html), or install it to your phone's home screen. Answers, plans and favorites are saved only in your browser.
 
+## Getting around
+
+Use the bottom bar to switch between **Plan**, **Recipes**, **Groceries**, **Cook** and **Settings**. After completing setup, the home page opens the weekly plan with today selected. To update your answers, open Settings. Under Recipes, choose All recipes, My recipes or Favorites. Tap **+** to add a personal recipe.
+
 ## How it works
 
 1. **Setup.** Choose your meals and the diet types for each: vegan, vegetarian, eggetarian or non-vegetarian. Then choose any health conditions, goals, allergies and foods to avoid. The review step shows how many recipes fit.
@@ -26,7 +30,7 @@ Recipes are checked against nutrition rules only. They have not been reviewed by
 
 ## My recipes
 
-Open **My recipes** from setup or the weekly plan. Save a link with a title, write your own recipe or paste a caption and choose **Organize text**. English headings such as “Ingredients” and “Directions” separate the lists. Review the fields before saving. Add a collection name, servings, time, notes or a dish photo. Search your cookbook and open a recipe to check off ingredients while cooking.
+Open **Recipes → My recipes**. Save a link with a title, write your own recipe or paste a caption and choose **Organize text**. English headings such as “Ingredients” and “Directions” separate the lists. Review the fields before saving. Add a collection name, servings, time, notes or a dish photo. Search your cookbook and open a recipe to check off ingredients while cooking.
 
 **Import from link** requests the HTTPS page directly without cookies. It works when the site allows cross-origin requests and publishes Recipe JSON-LD. If the site blocks access, import a saved HTML page (up to 5 MB), paste the text or keep the link as a bookmark. The app does not download videos or extract their audio. Installed web apps on devices supporting Web Share Target can also receive links and text as editable drafts.
 

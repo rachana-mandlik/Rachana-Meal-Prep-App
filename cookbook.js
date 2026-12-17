@@ -82,7 +82,7 @@ function read(recipe) {
  if (recipe.photo) body.append(picture(recipe.photo))
  body.append(node('p',[recipe.collection,summary(recipe)].filter(Boolean).join(' · ')))
  if (source(recipe)) {
-  const a = node('a','Open '+source(recipe)+' ↗')
+  const a = node('a','Open '+source(recipe)+' →')
   a.href = recipe.source
   a.target = '_blank'
   a.rel = 'noopener noreferrer'
@@ -265,7 +265,4 @@ if (shared.has('url') || shared.has('text') || shared.has('title')) {
  edit(null,fields)
 } else if (location.hash==='#add') edit(null)
 if (location.search || location.hash) history.replaceState(null,'',location.href.split(/[?#]/)[0])
-if (location.protocol==='https:' && 'serviceWorker' in navigator) {
- navigator.serviceWorker.register('./sw.js').catch(console.warn)
-}
 })()
