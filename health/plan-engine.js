@@ -6,7 +6,9 @@ const rotationSize = {breakfast:3, smoothie:7, snack:7, soup:3}
 // Soups use main-course nutrition and storage rules. Reserve them for their
 // own slot when it is requested, avoiding duplicate lunches and dinners.
 const soupIds = new Set(['h020','h041','h143','h146','h165','h167','h169','h173','h181','h183','h184','h265','h268','h275','h291','h296'])
+for (const r of healthRecipes) if (r.slot==='soup') soupIds.add(r.id)
 function servesSlot(r,meal,track) {
+ if (meal==='lunch'||meal==='dinner') return r.slot ? r.slot===meal : r.meal==='main' && !soupIds.has(r.id)
  if (meal==='soup') return soupIds.has(r.id)
  return r.meal===meal && !(meal==='main' && track.meals.includes('soup') && soupIds.has(r.id))
 }
@@ -16,7 +18,7 @@ function evaluated(recipe) {
  if (!evaluations.has(recipe.id)) evaluations.set(recipe.id, evaluateRecipe(recipe))
  return evaluations.get(recipe.id)
 }
-const proteins = ['ing_salmon','ing_blackBeans','ing_tofu','ing_chicken','ing_shrimps_prawns','ing_canned_sardines','ing_canned_tuna','ing_eggs','ing_chickpeas','ing_lentils','ing_red_lentils',
+const proteins = ['ing_moong','ing_toor','ing_salmon','ing_blackBeans','ing_tofu','ing_chicken','ing_shrimps_prawns','ing_canned_sardines','ing_canned_tuna','ing_eggs','ing_chickpeas','ing_lentils','ing_red_lentils',
  'ing_kidney_beans','ing_white_beans','ing_white_butter_beans','ing_black_eyed_beans','ing_soya_chunks','ing_edamame']
 const mainProtein = r => r.ingredients.filter(i => proteins.includes(i.id)).sort((a, b) => b.g - a.g)[0]?.id
 
@@ -40,9 +42,9 @@ function mainCounts(meals) {
  const perDay = ['lunch','dinner'].filter(m => meals.includes(m)).length
  return sessions.map(s => Math.ceil(s.days.length * perDay / 2))
 }
-function neededPicks(meals) {
+function neededPicks(meals,split=true) {
  const mains = mainCounts(meals).reduce((a, b) => a + b, 0)
- return {main:mains, soup:meals.includes('soup') ? rotationSize.soup : 0, breakfast:meals.includes('breakfast') ? rotationSize.breakfast : 0, smoothie:meals.includes('smoothie') ? rotationSize.smoothie : 0, snack:meals.includes('snack') ? rotationSize.snack : 0}
+ return {...(split?{main:0,lunch:meals.includes('lunch')?4:0,dinner:meals.includes('dinner')?4:0}:{main:mains}), soup:meals.includes('soup') ? rotationSize.soup : 0, breakfast:meals.includes('breakfast') ? rotationSize.breakfast : 0, smoothie:meals.includes('smoothie') ? rotationSize.smoothie : 0, snack:meals.includes('snack') ? rotationSize.snack : 0}
 }
 // One track per chosen diet type, covering the meals where it was chosen.
 function trackList(profile) {
@@ -52,6 +54,7 @@ function trackList(profile) {
 // Pick only from recipes that fit each diet track.
 function choosePicks(profile, previous = [], history = []) {
  const recent = new Set(previous.flatMap(p => Object.values(p).flat()))
+ if (windowActive(profile)) return windowPicks(profile,recent)
  const taken = new Set()
  return trackList(profile).map(track => {
   const picks = {}
@@ -80,7 +83,7 @@ function choosePicks(profile, previous = [], history = []) {
     if (mainProtein(r)) used[mainProtein(r)] = (used[mainProtein(r)] || 0) + 1
    }
    // Shortest-keeping mains go first, into the Sunday session.
-   if (meal === 'main') chosen.sort((a, b) => recipeById[a].storage.fridgeDays - recipeById[b].storage.fridgeDays)
+   if (['main','lunch','dinner'].includes(meal)) chosen.sort((a, b) => recipeById[a].storage.fridgeDays - recipeById[b].storage.fridgeDays)
    picks[meal] = chosen
   }
   return picks
@@ -88,13 +91,26 @@ function choosePicks(profile, previous = [], history = []) {
 }
 // Top up plans from the three-smoothie rotation without replacing other meals.
 function completeSmoothies(picks, track) {
- if (!track.meals.includes('smoothie')) return
+ if (picks.window || !track.meals.includes('smoothie')) return
  const pool = candidates('smoothie',track).map(c=>c.r.id)
  picks.smoothie = [...new Set([...picks.smoothie.filter(id=>pool.includes(id)), ...pool])].slice(0,rotationSize.smoothie)
 }
 // The next candidate after the current pick that is not already on the plan.
 function swapPick(allPicks, trackIndex, track, meal, index) {
  const pool = candidates(meal, track).map(c => c.r.id), list = allPicks[trackIndex][meal]
+ if (allPicks[trackIndex].window) {
+  const d=index%7
+  const ids=allPicks.flatMap(p=>Object.values(p).flatMap(rows=>rows.filter((id,i)=>id && i%7===d)))
+  const targets=windowTargets(track)
+  const taken=new Set(allPicks.flatMap(p=>p[meal]||[]))
+  for (const id of pool) {
+   if (ids.includes(id) || (['snack','smoothie'].includes(meal) && taken.has(id))) continue
+   const next=ids.slice()
+   next[next.indexOf(list[index])]=id
+   if (windowPasses(windowTotals(next),targets)) { list[index]=id; return true }
+  }
+  return false
+ }
  const planned = new Set(allPicks.flatMap(p => p[meal] || []))
  const start = pool.indexOf(list[index])
  for (let step = 1; step <= pool.length; step++) {
@@ -105,6 +121,7 @@ function swapPick(allPicks, trackIndex, track, meal, index) {
 }
 // days[d] = [{slot, meal, index, id}] for one diet track. index points into picks[meal].
 function weekFor(picks, meals) {
+ if (picks.window) return windowWeek(picks,meals)
  const days = weekDays.map(() => [])
  const rotate = (slot, meal) => {
   if (!meals.includes(slot) || !picks[meal]?.length) return
@@ -120,6 +137,11 @@ function weekFor(picks, meals) {
    days[seen.size].push({slot,meal:slot,index,id})
    seen.add(id)
   }
+ }
+ if (picks.lunch || picks.dinner) {
+  rotate('lunch','lunch')
+  rotate('dinner','dinner')
+  return days
  }
  const counts = mainCounts(meals), total = picks.main?.length || 0
  let start = 0
@@ -147,7 +169,7 @@ function storageAdvice(recipe, day) {
 }
 
 // Approximate shopping conversions. Recipe weights are edible, trimmed weights.
-const cookedPerDry = {ing_blackBeans:2.4, ing_noodles:2.3, ing_brownRice:2.8, ing_lentils:2.5, ing_chickpeas:2.2, ing_kidney_beans:2.3, ing_white_beans:2.3, ing_white_butter_beans:2.3,
+const cookedPerDry = {ing_moong:2.5, ing_toor:2.5, ing_blackBeans:2.4, ing_noodles:2.3, ing_brownRice:2.8, ing_lentils:2.5, ing_chickpeas:2.2, ing_kidney_beans:2.3, ing_white_beans:2.3, ing_white_butter_beans:2.3,
  ing_black_eyed_beans:2.3, ing_quinoa:2.8, ing_dalia_bulgur:2.8, ing_buckwheat:2.7, ing_couscous:2.7, ing_rice:2.8, ing_penne_pasta:2.4, ing_spaghetti:2.4}
 const pieceGrams = {ing_onion:[110,'onion'], ing_tomatoes:[120,'tomato','tomatoes'], ing_bell_peppers:[150,'pepper'], ing_cucumber:[300,'cucumber'],
  ing_zucchini:[180,'zucchini','zucchini'], ing_carrots:[80,'carrot'], ing_potatoes:[150,'potato','potatoes'], ing_kiwi:[75,'kiwi'], ing_banana:[120,'banana'],

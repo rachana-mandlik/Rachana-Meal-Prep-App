@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/matching','health/profile','health/plan-engine','health/cooking']) {
+ 'health/kitchen','health/india','health/global','health/window','health/matching','health/profile','health/plan-engine','health/cooking']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }
@@ -76,12 +76,12 @@ test('postpartum references separate energy, weight and micronutrients',()=>{
   assert.ok(v.calcium>=105 && v.magnesium>=90 && v.fiber>=7)
  }
 })
-test('fasting windows and OMAD change timing without cutting servings',()=>{
+test('fasting windows and OMAD schedule only eligible courses',()=>{
  for (const fastHours of [8,12,16]) {
   const p=profile({firstMeal:'09:00',focus:['fasting'],fastHours})
   assert.equal(servingTime(p,'breakfast'),'09:00')
   assert.equal(servingTime(p,'dinner'),({8:'00:30',12:'20:30',16:'16:30'})[fastHours])
-  assert.deepEqual(dishes(p),dishes(profile({})))
+  assert.ok(dishes(p).length && dishes(p).every(r=>windowCourse(r,evaluated(r).nutrition.value)))
  }
  const p=profile({focus:['omad'],firstMeal:'17:15'})
  assert.ok(p.meals.every(k=>servingTime(p,k)==='17:15'))
@@ -161,4 +161,98 @@ test('soup planning, swaps, groceries and prep preserve strict filters',()=>{
  for (const session of sessions) sessionSteps([week],session)
  const none=profile({meals:['soup'],cuisines:['Other'],otherFoods:['ing_chicken'],avoid:['ing_chicken']})
  assert.equal(weekFor(choosePicks(none)[0],none.meals).flat().length,0)
+})
+
+test('each cuisine has a distinct pantry-majority collection and earns its focus coverage',()=>{
+ const rows=healthRecipes.filter(r=>r.bank)
+ assert.equal(rows.length,920)
+ for (const key of [r=>r.id,r=>r.title.toLowerCase(),r=>r.ingredients.map(i=>i.id).sort().join(',')])
+  assert.equal(new Set(rows.map(key)).size,rows.length)
+ for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
+  const local=rows.filter(r=>r.style===style)
+  const p=profile({cuisines:[style]})
+  for (const r of local) {
+   assert.ok(cuisineMatch(r,p)?.share>.5,r.id)
+   assert.ok(!r.steps.join(' ').match(/(?:Chop|Dice) \./),r.id)
+   assert.equal(cuisineMatch(r,profile({cuisines:[style==='Indian'?'American':'Indian']})),null)
+   if (style==='Indian') assert.ok(['Healthy Twist','Fusion'].includes(r.twist))
+   for(const k of ['protein','carbs','fat','kcal',...windowMicros]) assert.ok(Number.isFinite(evaluated(r).nutrition.value[k]),r.id+' '+k)
+  }
+  const counts=['breakfast','soup','lunch','dinner'].map(s=>local.filter(r=>r.slot===s).length)
+  assert.deepEqual(counts,style==='Indian'?[18,14,19,19]:[12,10,14,14],style)
+  for(const key of ['t1','t2','t3','postpartum','menopause','window','weightLoss','weightGain'])
+   assert.ok(local.filter(r=>focusKeys(r).includes(key)).length>=5,style+' '+key)
+ }
+})
+test('new lunches, dinners and soups are restricted to their actual slots',()=>{
+ const p=profile({})
+ for(const slot of ['lunch','dinner','soup']) {
+  const pool=dishes(p,slot).filter(r=>r.bank)
+  assert.ok(pool.length)
+  assert.ok(pool.every(r=>r.slot===slot))
+ }
+})
+test('combined fasting courses meet daily targets including after saving and swapping',()=>{
+ for (const fastHours of [8,12,16,0]) {
+  const p=profile({focus:[fastHours?'fasting':'omad'],fastHours,maintenanceKcal:2000,weightKg:68,
+   goals:fastHours===12?['weightLoss']:[],cuisines:['Indian','American','Mediterranean','Asian']})
+  assert.ok(profileComplete(p))
+  const targets=windowTargets(p)
+  assert.equal(targets.deficit,fastHours===12?160:0)
+  const picks=choosePicks(p)
+  assert.ok(validWindowWeek(JSON.parse(JSON.stringify(picks)),p))
+  const a=weekFor(picks[0],p.meals)[0][0]
+  swapPick(picks,0,track(p),a.meal,a.index)
+  const days=weekFor(picks[0],p.meals)
+  for (const day of days) {
+   assert.deepEqual(new Set(day.map(m=>m.slot)),new Set(p.meals))
+   assert.ok(day.every(m=>fitsProfile(recipeById[m.id],track(p))))
+   const v=windowTotals(day.map(m=>m.id))
+   assert.ok(windowPasses(v,targets))
+   for (const k of windowMicros) assert.ok(v[k]>=nutritionReference(p)[k])
+   assert.ok(v.kcal<=targets.maximum.kcal && v.kcal>=targets.minimum.kcal)
+   assert.ok(!windowPasses({...v,b12:0},targets))
+   assert.ok(!windowPasses({...v,iron:NaN},targets))
+  }
+  assert.ok(validWindowWeek(picks,p))
+  const groceries=groceryList([days]).flatMap(g=>g.items)
+  for(const item of groceries) assert.equal(item.grams,days.flat().flatMap(m=>recipeById[m.id].ingredients).filter(i=>i.id===item.id).reduce((s,i)=>s+i.g,0))
+  picks[0][a.meal][a.index]='invalid'
+  assert.equal(validWindowWeek(picks,p),false)
+ }
+})
+test('infeasible windows stay open and pregnancy suppresses the entire window policy',()=>{
+ const p=profile({focus:['omad']})
+ assert.ok(!profileComplete(p))
+ const impossible=profile({focus:['omad'],maintenanceKcal:2000,meals:['dinner'],diets:{dinner:['vegan']},cuisines:['Indian']})
+ assert.equal(weekFor(choosePicks(impossible)[0],impossible.meals).flat().length,0)
+ const prenatal=profile({focus:['pregnancy','omad','fasting'],trimester:2,goals:['weightLoss'],maintenanceKcal:2000})
+ assert.ok(profileComplete(prenatal))
+ assert.equal(windowTargets(prenatal),null)
+ assert.ok(prenatalConflict(prenatal))
+ assert.ok(!choosePicks(prenatal)[0].window)
+})
+test('OMAD with one meal type counts each serving and preserves dietary exclusions',()=>{
+ const p=profile({focus:['omad'],firstMeal:'18:30',maintenanceKcal:2000,meals:['dinner'],cuisines:['Indian'],allergies:['eggs','peanuts']})
+ const picks=choosePicks(p)
+ assert.ok(validWindowWeek(picks,p))
+ const week=weekFor(picks[0],p.meals)
+ for (const meals of week) {
+  assert.ok(meals.length>1)
+  for(const item of meals) {
+   assert.equal(item.slot,'dinner')
+   assert.equal(servingTime(p,item.slot),'18:30')
+   assert.ok(fitsProfile(recipeById[item.id],track(p)))
+  }
+ }
+ const menus=cookingList([week])
+ assert.equal(menus.flatMap(s=>s.recipes).reduce((s,r)=>s+r.n,0),week.flat().length)
+})
+test('energy reductions stay bounded and do not apply in recovery',()=>{
+ const p=profile({focus:['fasting'],fastHours:16,maintenanceKcal:4000,goals:['weightLoss']})
+ assert.equal(windowTargets(p).deficit,250)
+ assert.equal(windowTargets({...p,maintenanceKcal:1600}).minimum.kcal,1600)
+ assert.equal(windowTargets({...p,weightKg:45}).deficit,0)
+ assert.equal(windowTargets({...p,focus:['omad','postpartum']}).deficit,0)
+ assert.ok(!profileComplete({...p,maintenanceKcal:800}))
 })

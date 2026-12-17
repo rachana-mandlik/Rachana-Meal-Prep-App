@@ -37,7 +37,7 @@ const ingredientGroups = {
  calciumRich:['ing_tofu','ing_greek_yogurt','ing_paneer','ing_cheese_spread','ing_parmesan_flakes','ing_cream'],
  vitaminK:['ing_kale','ing_cabbage','ing_lettuce','ing_spinach','ing_parsley','ing_broccolini','ing_dill','ing_basil','ing_moringa_drumstick'],
  highPotassium:['ing_dates','ing_potatoes','ing_banana','ing_spinach','ing_avocado','ing_coconut_water','ing_white_beans','ing_white_butter_beans','ing_kidney_beans','ing_beetroot','ing_tomato_paste'],
- vegetables:['ing_cauliflower','ing_eggplant','ing_cabbage','ing_celery','ing_kale','ing_radish','ing_sweetPotato','ing_lettuce','ing_asparagus','ing_beetroot','ing_bell_peppers','ing_bitter_gourd','ing_broccolini','ing_carrots','ing_cucumber','ing_french_beans','ing_green_peas','ing_moringa_drumstick','ing_mushrooms','ing_onion','ing_spinach','ing_sweet_corn','ing_tomatoes','ing_zucchini','ing_jalapeno','ing_green_chilies'],
+ vegetables:['ing_methi','ing_ashGourd','ing_lauki','ing_gavar','ing_tindora','ing_turai','ing_suran','ing_okra','ing_amaranth','ing_taro','ing_squash','ing_bok','ing_shiitake','ing_cauliflower','ing_eggplant','ing_cabbage','ing_celery','ing_kale','ing_radish','ing_sweetPotato','ing_lettuce','ing_asparagus','ing_beetroot','ing_bell_peppers','ing_bitter_gourd','ing_broccolini','ing_carrots','ing_cucumber','ing_french_beans','ing_green_peas','ing_moringa_drumstick','ing_mushrooms','ing_onion','ing_spinach','ing_sweet_corn','ing_tomatoes','ing_zucchini','ing_jalapeno','ing_green_chilies'],
  fruit:['ing_mango','ing_peach','ing_pear','ing_strawberry','ing_raspberry','ing_blackberry','ing_cherry','ing_orange','ing_watermelon','ing_papaya','ing_pomegranate','ing_apricot','ing_plum','ing_dates','ing_apples','ing_avocado','ing_banana','ing_blueberries','ing_kiwi','ing_pineapple','ing_unripe_mango_kairi','ing_lemon','ing_lime'],
  // Seasonings too small to change the tracked nutrients. Counted as zero only up to negligibleMaxG per recipe,
  // and disclosed on the recipe card. Their sodium is not counted, so keep them small.
@@ -47,6 +47,7 @@ const negligibleMaxG = 6 // per recipe, water excluded
 
 // State of the food each foods.js record describes. A recipe ingredient must be weighed in the same state.
 const recordStates = {
+ jowar:'dry',bajra:'dry',ragi:'dry',moong:'cooked',toor:'cooked',taro:'cooked',
  salmon:'cooked',brownRice:'cooked',blackBeans:'cooked',noodles:'cooked',psyllium:'dry',
  lentils:'cooked',chickpeas:'cooked',quinoa:'cooked',bulgur:'cooked',buckwheat:'cooked',couscous:'cooked',barley:'cooked',
  peas:'cooked',corn:'cooked',asparagus:'cooked',mushrooms:'cooked',beans:'cooked',butterBeans:'cooked',greenBeans:'cooked',

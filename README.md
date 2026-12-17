@@ -9,20 +9,20 @@ Use the bottom bar to switch between **Plan**, **Recipes**, **Groceries**, **Coo
 ## How it works
 
 1. **Setup.** Complete the five steps under Settings. The last step shows your profile and matching dish counts before you save.
-2. **Week plan.** Get one suggestion per diet type for each meal, Monday to Sunday. Swap any recipe or regenerate the week.
+2. **Week plan.** Get a Monday to Sunday menu, including multiple courses when needed for an eating window. Swap any recipe or regenerate the week.
 3. **Grocery list.** Ingredients for the week, grouped by aisle, with tick boxes and a copy button.
 4. **Cooking plan.** Recipes grouped by prep session, with serving counts and an order for the cooking steps.
 5. **All recipes and Favorites.** Browse every recipe, filter by cuisine, sort by nutrients, and save favorites.
 
-Each recipe lists ingredients in grams and household measures, the method, times, nutrition per serving from USDA FoodData Central, and fridge, freezer and reheating instructions. Health tags are calculated from each recipe's nutrition.
+Each recipe lists ingredients in grams and household measures, the method, times, nutrition per serving from USDA FoodData Central and Indian Food Composition Tables, and fridge, freezer and reheating instructions. Health tags are calculated from each recipe's nutrition.
 
 ## Personalized meal planning
 
 1. **Basic Profile & Metrics** accepts cm or ft/in and optional weights in kg or lbs. BMI uses current weight in kg divided by height in meters squared. Comparing current and target weight sets a loss, gain or maintenance preference.
 2. **Health Focus** covers pregnancy by trimester, postpartum and breastfeeding, menopause, fasting duration and one meal a day. Pregnancy overrides fasting and weight goals on every planning path. If pregnancy is selected during an edit, the old plan pauses in that tab. Earlier health preferences are available in a separate expandable section.
 3. **Health Goals** combines all selected goals. Weight loss applies per-serving protein minimums and limits for fat, saturated fat and net carbohydrates. Weight gain requires protein, an unsaturated fat source and a minimum energy contribution. The cutoffs in [matching.js](health/matching.js) are planner heuristics. The bloating screen excludes several common triggers and is not a clinical elimination diet.
-4. **Which Meal Should We Plan?** includes smoothies, breakfast, lunch, dinner, snacks and a dedicated rotation of 16 soups. Select diets by meal, allergies and foods to avoid. Meal timing suggestions use the chosen fast length or group dishes into one sitting without reducing portions.
-5. **Preferred Cuisine** accepts multiple choices. Over half the non-staple ingredient weight must match one selected cuisine’s pantry list. The scoring favors matching recipe styles and varies cuisines where possible. Other matches at least one favorite ingredient. The weekly planner uses the 358 recipes with structured nutrition, storage and prep data. Empty slots remain open when the filters cannot be satisfied.
+4. **Which Meal Should We Plan?** includes smoothies, breakfast, lunch, dinner, snacks and a dedicated rotation of 200 soups. Select diets by meal, allergies and foods to avoid. Meal timing suggestions use the chosen fast length or group dishes into one sitting without reducing portions.
+5. **Preferred Cuisine** accepts multiple choices. Over half the non-staple ingredient weight must match one selected cuisine’s pantry list. The scoring favors matching recipe styles and varies cuisines where possible. Other matches at least one favorite ingredient. The weekly planner uses the 1,278 recipes with structured nutrition, storage and prep data. Empty slots remain open when the filters cannot be satisfied.
 
 The app keeps drafts in session storage and replaces the local profile when you create a plan. The weekly plan shows the profile, timing, recipe-specific reasons and daily totals for the servings selected. Daily totals can cover a partial day. Swaps and regeneration apply the same filters.
 
@@ -32,9 +32,23 @@ The app keeps drafts in session storage and replaces the local profile when you 
 - Health Canada’s [macronutrient](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html), [vitamin](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html) and [mineral](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html) tables inform the adult references. Weight scales the protein comparison. Micronutrient references vary by life stage. Food folate is an estimate, especially for fortified foods.
 - Prenatal matching emphasizes folate, iron and calcium in successive trimesters, while considering all three throughout. As a conservative rotation rule the planner leaves out seafood during pregnancy, since it cannot track servings eaten elsewhere. This is not a recommendation to avoid all fish. Food handling and individual medical needs still require care.
 
-## New recipe collections
+## Eating windows
 
-[Browse the 160 additions](plan.html?new#recipes) or select **New recipes only** under Recipes. The Meal filter separates the 20 smoothies, 30 breakfasts, 30 lunch and dinner recipes, 50 takeaway-style dishes and 30 crunchy snacks. Takeaway dishes are also eligible for planned lunches and dinners. Add snacks under **Settings → Step 4 → Snacks**. Select **Goal → Omega-3 sources** to find ingredients such as flax, walnuts, chia and salmon. This filter identifies sources without estimating the amount of omega-3.
+Intermittent fasting (8, 12 or 16 hours fasted) and OMAD require an adult maintenance estimate from a clinician. Use one diet per meal type so that all courses make up one daily total. Each OMAD course is served at the same time. Multiple servings count individually in cooking instructions, groceries and nutrient estimates. The planner verifies saved menus and only offers swaps that preserve daily targets. Pregnancy disables this path, including any calorie reduction.
+
+The [window planner](health/window.js) screens courses for a complete protein source or a pulse and grain combination, an unsaturated fat source, complex carbohydrates, fiber and micronutrients. It searches combinations of up to six servings, with at most two of a dish and one of a smoothie or snack. Each populated day checks protein, carbohydrate, fat, saturated fat, fiber, iron, calcium, magnesium, potassium, folate, vitamins B6, B12 and C, sodium, added sugar and energy. Vitamin C and produce are indicators of antioxidant-rich foods. The database does not quantify all antioxidants or essential fatty acids. Cooking losses, bioavailability, brands and unmeasured seasonings introduce uncertainty.
+
+The app uses an adult planning range of ±5% around maintenance. The weight-loss example uses an 8% reduction capped at 250 kcal, a narrower ±2% tolerance and a 1,600 kcal floor. It skips the reduction during postpartum recovery and when a known current BMI is below 18.5. Protein uses the highest of the life-stage reference, 15% of energy and 1 g/kg if known, raised to 20% and 1.2 g/kg for loss. These are product assumptions requiring professional review. They do not establish that fasting, OMAD or a particular deficit is appropriate. Large portions, recovery, nursing, medications, age and individual requirements need clinical assessment. Whole-day matches can be unavailable, especially with very narrow filters or no dietary source of B12. The search is bounded. An open day means the planner found no combination passing every check.
+
+## Cuisine collection
+
+[Browse the 920 new recipes](plan.html?bank#recipes). The [Indian collection](health/india.js) includes 18 breakfasts, 14 soups, 19 lunches and 19 dinners. The [17 other kitchens](health/global.js) each pair ten local vegetable preparations with distinct mains, grains, pulses and techniques to create 12 breakfasts, 10 soups, 14 lunches and 14 dinners. These are original recipe variations. They have not been individually kitchen-tested. Health filters and goal tags are calculated from the ingredients and portions. Each recipe in this collection must also pass its own cuisine’s ingredient majority when planning. The earlier collections remain available.
+
+[Indian Food Composition Tables 2017](https://www.nin.res.in/ebooks.html) records use the identifiers in foods.js via @ifct2017/compositions 2.0.9 ([license](health/IFCT-LICENSE.txt)). We convert kilojoules to kilocalories and add fiber to available carbohydrate for compatibility. Flour and pulse substitutions are estimates. Cooked moringa pods have a different nutrient profile from leaves. The existing conservative pregnancy screen retains its exclusions for moringa and bitter gourd. Lactation suggestions emphasize nutrient intake and hydration without assuming any particular food increases milk supply.
+
+## Online recipe adaptations
+
+[Browse the 160 additions](plan.html?new#recipes) or select **Online adaptations** under Recipes. The Meal filter separates the 20 smoothies, 30 breakfasts, 30 lunch and dinner recipes, 50 takeaway-style dishes and 30 crunchy snacks. Takeaway dishes are also eligible for planned lunches and dinners. Add snacks under **Settings → Step 4 → Snacks**. Select **Goal → Omega-3 sources** to find ingredients such as flax, walnuts, chia and salmon. This filter identifies sources without estimating the amount of omega-3.
 
 Each [new recipe](health/world.js) links to its inspiration on Good Food or Skinnytaste. Portions, ingredients and methods are adapted for the app. Nutrition and allergy calculations use these versions. The 35 new ingredient records use [USDA FoodData Central SR Legacy](https://fdc.nal.usda.gov/download-datasets/) per 100 g, with FDC IDs in foods.js. Nutrition is estimated and varies by brand and preparation.
 

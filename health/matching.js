@@ -1,28 +1,28 @@
 // Only keys with nutrition records in pantryFoods can occur in a planned dish.
 // Match each cuisine separately, by weight of the non-staple ingredients.
 const cuisineFoods = {
- American:'potato onion garlic tomato paste egg chicken wheatFlour corn popcorn pepper celery carrot lettuce mushrooms apple bread',
- Asian:'rice brownRice soy garlic ginger sesame tofu cabbage carrot noodles chicken mushrooms broccoli pepper egg honey lime',
- Caribbean:'rice brownRice beans blackBeans coconut greenChili jalapeno garlic onion lime sweetPotato chicken tomato paste pepper mango ginger',
- Chinese:'rice brownRice soy garlic ginger cabbage tofu noodles egg mushrooms chicken carrot broccoli sesame',
- European:'potato onion garlic carrot celery wheatFlour egg cabbage mushrooms parmesan chicken tomato paste bread pepper apple peas',
- French:'garlic onion carrot celery mushrooms wheatFlour egg parmesan potato tomato paste greenBeans parsley chicken bread',
- Indian:'rice brownRice lentils redLentils chickpeas besan onion tomato paste garlic ginger yogurt potato spinach cauliflower wheatFlour greenChili peas eggplant lemon lime ghee',
- Italian:'tomato paste garlic onion pasta rice brownRice basil parmesan pepper eggplant zucchini mushrooms spinach lemon whiteBeans bread',
- Japanese:'rice brownRice soy tofu ginger egg cabbage mushrooms edamame noodles sesame sweetPotato cucumber chicken',
- Korean:'rice brownRice soy garlic ginger tofu cabbage mushrooms zucchini carrot spinach egg sesame noodles',
- Mediterranean:'chickpeas besan lentils redLentils tomato paste cucumber eggplant zucchini garlic onion lemon yogurt parsley mint basil dill pepper spinach pita bread almonds',
- Mexican:'corn popcorn tortilla blackBeans rice brownRice tomato paste onion garlic lime avocado jalapeno greenChili chicken pepper zucchini sweetPotato radish',
- 'Middle Eastern':'chickpeas besan lentils redLentils rice brownRice bulgur couscous tomato paste cucumber eggplant yogurt lemon garlic parsley mint onion pepper dates walnuts pita zucchini',
- 'North African':'couscous chickpeas lentils redLentils tomato paste onion garlic carrot lemon dates apricot parsley chicken sweetPotato eggplant zucchini pepper almonds pita',
+ American:'cheddar potato onion garlic tomato paste egg chicken wheatFlour corn popcorn pepper celery carrot lettuce mushrooms apple bread',
+ Asian:'scallion bok shiitake rice brownRice soy garlic ginger sesame tofu cabbage carrot noodles chicken mushrooms broccoli pepper egg honey lime',
+ Caribbean:'plantain thyme okra cilantro scallion rice brownRice beans blackBeans coconut greenChili jalapeno garlic onion lime sweetPotato chicken tomato paste pepper mango ginger',
+ Chinese:'scallion bok shiitake rice brownRice soy garlic ginger cabbage tofu noodles egg mushrooms chicken carrot broccoli sesame',
+ European:'cheddar ricotta mozzarella potato onion garlic carrot celery wheatFlour egg cabbage mushrooms parmesan chicken tomato paste bread pepper apple peas',
+ French:'thyme mustard cheddar garlic onion carrot celery mushrooms wheatFlour egg parmesan potato tomato paste greenBeans parsley chicken bread',
+ Indian:'jowar bajra ragi methi ashGourd lauki gavar tindora turai suran curryLeaf moong toor okra amaranth taro squash plantain cilantro cabbage pepper carrot drumstick greenBeans bitterGourd radish beet rice brownRice lentils redLentils chickpeas besan onion tomato paste garlic ginger yogurt potato spinach cauliflower wheatFlour greenChili peas eggplant lemon lime ghee',
+ Italian:'ricotta mozzarella tomato paste garlic onion pasta rice brownRice basil parmesan pepper eggplant zucchini mushrooms spinach lemon whiteBeans bread',
+ Japanese:'miso scallion radish shiitake rice brownRice soy tofu ginger egg cabbage mushrooms edamame noodles sesame sweetPotato cucumber chicken',
+ Korean:'scallion shiitake rice brownRice soy garlic ginger tofu cabbage mushrooms zucchini carrot spinach egg sesame noodles',
+ Mediterranean:'feta olives chickpeas besan lentils redLentils tomato paste cucumber eggplant zucchini garlic onion lemon yogurt parsley mint basil dill pepper spinach pita bread almonds',
+ Mexican:'cheddar cilantro corn popcorn tortilla blackBeans rice brownRice tomato paste onion garlic lime avocado jalapeno greenChili chicken pepper zucchini sweetPotato radish',
+ 'Middle Eastern':'tahini feta chickpeas besan lentils redLentils rice brownRice bulgur couscous tomato paste cucumber eggplant yogurt lemon garlic parsley mint onion pepper dates walnuts pita zucchini',
+ 'North African':'olives cilantro couscous chickpeas lentils redLentils tomato paste onion garlic carrot lemon dates apricot parsley chicken sweetPotato eggplant zucchini pepper almonds pita',
  Other:'',
- Spanish:'rice brownRice tomato paste garlic onion pepper potato chickpeas lemon parsley egg prawns salmon tuna sardines chicken eggplant zucchini greenBeans almonds bread',
- Thai:'rice brownRice coconut lime ginger garlic greenChili basil noodles tofu chicken prawns pepper eggplant peanuts',
- Turkish:'tomato paste eggplant zucchini pepper onion garlic yogurt bulgur lentils redLentils lemon parsley mint rice brownRice chickpeas cucumber pita walnuts pomegranate spinach chicken',
- 'West African':'rice brownRice sweetPotato tomato paste onion garlic ginger greenChili peanuts spinach blackEyed pepper eggplant cabbage lime chicken tuna salmon sardines'
+ Spanish:'olives rice brownRice tomato paste garlic onion pepper potato chickpeas lemon parsley egg prawns salmon tuna sardines chicken eggplant zucchini greenBeans almonds bread',
+ Thai:'cilantro rice brownRice coconut lime ginger garlic greenChili basil noodles tofu chicken prawns pepper eggplant peanuts',
+ Turkish:'feta tomato paste eggplant zucchini pepper onion garlic yogurt bulgur lentils redLentils lemon parsley mint rice brownRice chickpeas cucumber pita walnuts pomegranate spinach chicken',
+ 'West African':'plantain okra cilantro thyme rice brownRice sweetPotato tomato paste onion garlic ginger greenChili peanuts spinach blackEyed pepper eggplant cabbage lime chicken tuna salmon sardines'
 }
 const cuisineSets = Object.fromEntries(Object.entries(cuisineFoods).map(([k,v])=>[k,new Set(v.split(' '))]))
-const staples = new Set(['salt','oliveOil','ghee','cumin','paprika','cinnamon','cardamom','milk'])
+const staples = new Set(['salt','oliveOil','ghee','cumin','paprika','cinnamon','cardamom','milk','milkLow'])
 function cuisineMatch(r,p) {
  if (!p.cuisines.length) return null
  const items = r.ingredients.filter(i=>!ingredientGroups.negligible.includes(i.id) && !staples.has(nutrientLinks[i.id]))
@@ -30,6 +30,7 @@ function cuisineMatch(r,p) {
  const total = grams(items)
  let best = null
  for (const name of p.cuisines) {
+  if (r.bank && name!=='Other' && name!==r.style) continue
   const match = items.filter(i=>name==='Other' ? p.otherFoods.includes(i.id) : cuisineSets[name].has(nutrientLinks[i.id]))
   const share = grams(match)/total
   if (!(name==='Other' ? match.length : share>.5)) continue
@@ -130,6 +131,13 @@ function focusText(p) {
  }
  if (p.focus.includes('menopause')) lines.push('Prioritize calcium, magnesium and fiber, with soy, seeds or unsaturated fats where available.')
  if (p.goals.includes('bloating')) lines.push('Bloating triggers vary. Add your own triggers to foods to avoid.')
+ const targets=windowTargets(p)
+ if (targets) {
+  lines.push('We check the combined courses against your daily energy, protein, fat, carbohydrate, fiber and micronutrient targets.')
+  if (targets.deficit) lines.push('Weight loss uses an estimated '+targets.deficit+' kcal reduction from maintenance. Confirm this target with your clinician.')
+  else if (planPolicy(p).track==='weightLoss') lines.push('No energy reduction applied. Discuss an appropriate target with your clinician.')
+ }
+ if (p.focus.includes('postpartum')) lines.push('Include fluids with each meal. No single food reliably increases milk production.')
  return [...lines,scheduleText(p)].filter(Boolean)
 }
 
@@ -142,7 +150,7 @@ const portionRules = {
  snack:     {protein:9,fat:8,carbs:18,gain:180,healthyFat:3,fiber:3,calcium:75,magnesium:35,vitC:8}
 }
 const fatFoods = new Set('oliveOil avocado salmon sardines walnuts peanuts almonds flax sesame pumpkin chia sunflower tofu edamame'.split(' '))
-const commonTriggers = new Set('onion garlic cabbage cauliflower beans blackBeans whiteBeans butterBeans chickpeas redLentils lentils apple pear'.split(' '))
+const commonTriggers = new Set('onion garlic cabbage cauliflower beans blackBeans whiteBeans butterBeans chickpeas redLentils lentils moong toor apple pear'.split(' '))
 function prenatalSuitable(r) {
  // Conservative menu for a repeating rotation. Avoid counting fish portions
  // across multiple diet tracks, and exclude dishes needing special handling.
@@ -158,6 +166,11 @@ function recipeMatch(r,p,e) {
  const fats = r.ingredients.filter(i=>fatFoods.has(food(i)))
  const reasons = []
  let score = cuisine?.score || 0
+ if (windowActive(p)) {
+  if (!windowCourse(r,v)) return null
+  reasons.push('Protein, unsaturated fat and slow-digesting carbohydrates for the eating window')
+  score+=Math.min(3,v.fiber/5+v.protein/35)
+ }
  if (track==='weightLoss') {
   if (!(v.protein>=t.protein && v.netCarbs<=t.carbs && v.fat<=t.fat && v.satFat<=3)) return null
   score += v.protein/t.protein - v.netCarbs/t.carbs - v.fat/t.fat
@@ -172,11 +185,13 @@ function recipeMatch(r,p,e) {
   if (prenatal && (!prenatalSuitable(r) || !p.trimester)) return null
   if (nursing && r.ingredients.some(i=>food(i)==='tuna')) return null
   if (e.tags.healthy?.status!=='earned') return null
+  if (!prenatal && r.bank && !recoveryCourse(r,v)) return null
   const ref = nutritionReference(p)
   const nutrient = prenatal ? ['','folate','iron','calcium'][p.trimester] : 'calcium'
   const min = r.meal==='snack' ? .025 : .05
   if (![v.iron,v.folate,v.calcium].every(Number.isFinite)) return null
   if (!(v[nutrient]>=ref[nutrient]*min && v.protein>=t.protein*.7)) return null
+  if (prenatal && r.bank && (v.folate<90 || v.iron<2 || v.calcium<100 || v.sodium>650 || r.ingredients.some(i=>['ing_chili_flakes','ing_jalapeno','ing_green_chilies'].includes(i.id)))) return null
   const protein = ref.protein || 50
   score += 6*Math.min(1,v[nutrient]/ref[nutrient]) + 6*Math.min(.5,v.protein/protein)
     + Math.min(1,v.iron/ref.iron) + Math.min(1,v.folate/ref.folate) + Math.min(1,v.calcium/ref.calcium)
@@ -186,6 +201,7 @@ function recipeMatch(r,p,e) {
  }
  if (p.focus.includes('menopause')) {
   if (!(v.calcium>=t.calcium*.7 && v.magnesium>=t.magnesium && v.fiber>=t.fiber)) return null
+  if (r.bank && !plantFat(r)) return null
   score += (gramsIn(r,'soy') || gramsIn(r,'omega3') ? 3 : 0) + (fats.length?1:0) + v.calcium/t.calcium
   reasons.push(`Menopause · ${v.calcium} mg calcium, ${v.magnesium} mg magnesium and ${v.fiber} g fiber`)
  }
