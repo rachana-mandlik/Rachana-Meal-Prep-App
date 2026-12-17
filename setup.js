@@ -31,14 +31,14 @@ function box(name, value, label, checked, meal = '') {
 const choices = (name, options, selected) => `<div class="choices">${Object.entries(options).map(([k, v]) =>
  box(name, k, v.label || v, selected.includes(k))).join('')}</div>`
 
-const mealArt = {smoothie:'h007', breakfast:'h006', lunch:'h039', dinner:'h001'}
+const mealArt = {smoothie:'h007', breakfast:'h006', lunch:'h039', dinner:'h001', snack:'h043'}
 const views = [
  () => Object.entries(mealChoices).map(([meal, label]) => {
   const on = state.meals.includes(meal)
   return `<fieldset class="meal-choice" aria-label="${label}">
   <label class="meal-toggle"><img src="photos/dishes/${mealArt[meal]}.webp" alt="">
   ${label}<input type="checkbox" id="meals-all-${meal}" data-field="meals" value="${meal}"${on?' checked':''}></label>
-  ${on && meal !== 'smoothie' ? `<h3>Diet types</h3><div class="choices">${Object.keys(dietTypes).map(d => box('diets', d, dietTypes[d].label, state.diets[meal].includes(d), meal)).join('')}</div>` : ''}</fieldset>`
+  ${on && meal !== 'smoothie' ? `<h3>Diet types</h3><div class="choices">${Object.keys(dietTypes).filter(d=>meal!=='snack' || d!=='eggetarian').map(d => box('diets', d, dietTypes[d].label, state.diets[meal].includes(d), meal)).join('')}</div>` : ''}</fieldset>`
  }).join(''),
  () => choices('conditions', conditions, state.conditions),
  () => choices('goals', goals, state.goals),
@@ -70,7 +70,7 @@ function review() {
   const helpful = fit.filter(r => state.conditions.some(k => evaluate(r).tags[k]?.status === 'earned'))
   const label = type === 'main' ? ['lunch','dinner'].filter(m => track.meals.includes(m)).map(m => mealChoices[m]).join(' and ') : mealChoices[type]
   const heading = type === 'smoothie' ? label : `${dietTypes[track.diet].label} · ${label}`
-  return `<li><b>${heading}:</b> ${fit.length} recipes fit${state.conditions.length ? `, ${helpful.length} support at least one chosen condition` : ''}${fit.length < need ? ' <span class="short">Too few for a varied week. Recipes will repeat.</span>' : ''}</li>`
+  return `<li><b>${heading}:</b> ${fit.length} recipes fit${state.conditions.length && type!=='snack' ? `, ${helpful.length} support at least one chosen condition` : ''}${fit.length < need ? (['smoothie','snack'].includes(type) ? ' <span class="short">Some days will stay open to avoid repeats.</span>' : ' <span class="short">Too few for a varied week. Recipes will repeat.</span>') : ''}</li>`
  }).join('')).join('')
  const warnings = []
  if (state.allergies.includes('gluten')) warnings.push('Oats can contain traces of gluten. Buy certified gluten-free oats if needed.')

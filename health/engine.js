@@ -8,7 +8,7 @@ const pantryById = {
  legacyBarley:{name:'Pearl barley', dietary_tags:['vegan','vegetarian'], allergen_tags:['gluten']}
 }
 const nutrientLinks = {...pantryFoods,legacyMilk:'milk',legacyBarley:'barley'}
-const mealTypes = ['main', 'breakfast', 'smoothie']
+const mealTypes = ['main', 'breakfast', 'smoothie', 'snack']
 
 function healthNutrition(recipe) {
  const value = {}, missing = new Set()
@@ -71,7 +71,11 @@ function evaluateRecipe(recipe) {
  const nutrition = healthNutrition(recipe)
  const view = recipeView(recipe, nutrition)
  const tags = {}, why = []
- for (const [kind, defs] of [['condition', conditions], ['goal', goals], ['style', dietStyles]]) {
+ // Apply portion-specific rules to snacks instead of using full-meal targets.
+ const definitions = recipe.meal==='snack'
+  ? [['goal',{healthy:healthySnack}],['style',{glutenFree:dietStyles.glutenFree}]]
+  : [['condition',conditions],['goal',goals],['style',dietStyles]]
+ for (const [kind, defs] of definitions) {
   for (const [key, def] of Object.entries(defs)) {
    const t = checkTag(def, recipe, nutrition)
    if (t.status === 'fail') continue

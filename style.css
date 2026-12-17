@@ -214,3 +214,6 @@ legend{padding-inline:6px}
  .meal-choice .choices{grid-template-columns:1fr}
  .macros{grid-template-columns:repeat(2,1fr);font-size:14px}
 }
+.new-only{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:750;margin:0 0 12px;cursor:pointer}
+.new-only input{margin:0;width:19px;height:19px}
+@media(min-width:780px){.catalog-filters{grid-template-columns:repeat(4,minmax(0,1fr))}}

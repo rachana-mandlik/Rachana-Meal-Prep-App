@@ -1,6 +1,6 @@
 // The saved household answers, shared by the setup and plan pages.
 const profileKey = 'rachanaMealPrepProfile'
-const mealChoices = {smoothie:'Smoothies', breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner'}
+const mealChoices = {smoothie:'Smoothies', breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner', snack:'Crunchy snacks'}
 // The vegetarian pool includes vegan smoothies. Respect existing vegan-only saves.
 function smoothieDiet(previous) {
  return previous.includes('vegan') && !previous.includes('vegetarian') ? 'vegan' : 'vegetarian'

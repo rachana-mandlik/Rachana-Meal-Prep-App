@@ -16,9 +16,19 @@ Use the bottom bar to switch between **Plan**, **Recipes**, **Groceries**, **Coo
 
 Each recipe lists ingredients in grams and household measures, the method, times, nutrition per serving from USDA FoodData Central, and fridge, freezer and reheating instructions. Health tags are calculated from each recipe's nutrition.
 
+## New recipe collections
+
+[Browse the 160 additions](plan.html?new#recipes) or select **New recipes only** under Recipes. The Meal filter separates the 20 smoothies, 30 breakfasts, 30 lunch and dinner recipes, 50 takeaway-style dishes and 30 crunchy snacks. Takeaway dishes are also eligible for planned lunches and dinners. Add snacks under **Settings → Crunchy snacks**. Select **Goal → Omega-3 sources** to find ingredients such as flax, walnuts, chia and salmon. This filter identifies sources without estimating the amount of omega-3.
+
+Each [new recipe](health/world.js) links to its inspiration on Good Food or Skinnytaste. Portions, ingredients and methods are adapted for the app. Nutrition and allergy calculations use these versions. The 35 new ingredient records use [USDA FoodData Central SR Legacy](https://fdc.nal.usda.gov/download-datasets/) per 100 g, with FDC IDs in foods.js. Nutrition is estimated and varies by brand and preparation.
+
+Smoothies use seven distinct picks. When fewer match, remaining days stay open. Old three-pick plans keep their eligible smoothies and gain additional picks without resetting other meals. Snack portions use separate criteria in health/rules.js, including at least 3 g fiber, 4 g protein and 50 g produce, with limits of 300 kcal, 3 g saturated fat and 300 mg sodium and no added sugar. They are excluded from condition scoring.
+
+Run `node --test tests/*.test.js` to check recipe data, nutrition, weekly rotation, grocery totals and imports.
+
 ## Pictures
 
-Dish pictures are AI illustrations stored in [photos/dishes](photos/dishes). They suggest how a dish could be served. Use the written ingredient list for ingredients, allergens and portions.
+New collection cards use ingredient illustrations drawn in the browser. Other dish pictures are AI illustrations stored in [photos/dishes](photos/dishes). They suggest how a dish could be served. Use the written ingredient list for ingredients, allergens and portions.
 
 ## Fonts
 
