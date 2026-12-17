@@ -1,27 +1,23 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Rachana's Meal Prep">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; worker-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="application-name" content="Rachana's Meal Prep">
 <meta name="description" content="Your weekly meal plan and grocery list in Rachana's Meal Prep.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ffe9d4">
+<meta name="theme-color" content="#f8f9f6">
 <title>Your week · Rachana's Meal Prep</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
-<header><nav><strong><span>Rachana's Meal Prep</span></strong><span class="links"><a class="book-link" href="cookbook.html">My recipes</a><a href="index.html">Edit answers</a></span></nav></header>
 <main class="plan">
-<div class="week-heading"><h1>Your week</h1><button type="button" class="cta" id="regenerate" hidden>Regenerate</button></div>
+<header><p class="eyebrow">Rachana’s meal prep</p>
+<h1 id="title" tabindex="-1">Weekly plan</h1>
+<a class="add" id="new-recipe" href="cookbook.html#add" aria-label="Add recipe" hidden>+</a><button type="button" class="refresh" id="regenerate" aria-label="Regenerate week" title="Regenerate week" hidden>
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-14-4m-2 6a8 8 0 0 0 14 4"/></svg></button></header>
+<nav id="groups" aria-label="Recipe collections" hidden></nav>
 <div id="week-update" role="status"></div>
-<div id="tabs" role="tablist">
-<button type="button" role="tab" id="tab-week" aria-controls="content" data-tab="week">Week plan</button>
-<button type="button" role="tab" id="tab-grocery" aria-controls="content" data-tab="grocery">Grocery list</button>
-<button type="button" role="tab" id="tab-cooking" aria-controls="content" data-tab="cooking">Cooking plan</button>
-<button type="button" role="tab" id="tab-recipes" aria-controls="content" data-tab="recipes">All recipes</button>
-<button type="button" role="tab" id="tab-favorites" aria-controls="content" data-tab="favorites">Favorites</button>
-</div>
-<div id="content" role="tabpanel"></div>
+<div id="content"></div>
 <p><small>General information, not medical advice. Nutrition values are estimates from USDA FoodData Central and vary by brand. Daily totals cover planned meals only and are not calorie targets.</small></p>
 <noscript><p>This page needs JavaScript.</p></noscript>
 </main>
 <dialog id="detail"></dialog>
-<script src="foods.js"></script><script src="ingredients.js"></script><script src="health/rules.js"></script><script src="health/engine.js"></script><script src="health/recipes.js"></script><script src="health/profile.js"></script><script src="health/plan-engine.js"></script><script src="health/cooking.js"></script><script src="art.js"></script><script src="health/photos.js"></script><script src="recipes.js"></script><script src="library.js"></script><script src="week.js"></script><script src="health/catalog.js"></script><script src="plan.js"></script></body></html>
+<script src="navigation.js"></script><script src="foods.js"></script><script src="ingredients.js"></script><script src="health/rules.js"></script><script src="health/engine.js"></script><script src="health/recipes.js"></script><script src="health/profile.js"></script><script src="health/plan-engine.js"></script><script src="health/cooking.js"></script><script src="art.js"></script><script src="health/photos.js"></script><script src="recipes.js"></script><script src="library.js"></script><script src="week.js"></script><script src="health/catalog.js"></script><script src="plan.js"></script></body></html>

@@ -1,7 +1,7 @@
 // Setup screens for the household plan. Answers are saved only in this browser.
 (() => {
 const steps = [
- {title:'Which meals do you need?', hint:'Choose your meals. For breakfast, lunch and dinner, select one or more diet types.'},
+ {title:'Which meals should we plan?', hint:'Choose meals for your week, then select the diets to include.'},
  {title:'Health conditions', hint:'Choose all that apply, or leave empty if none.'},
  {title:'Goals', hint:'Choose all that apply.'},
  {title:'Allergies and foods to avoid', hint:'Recipes containing these are left out.'},
@@ -10,7 +10,11 @@ const steps = [
 
 let state
 try { state = cleanProfile(JSON.parse(localStorage.getItem(profileKey))) } catch { state = cleanProfile() }
-// Open at the first question without clearing previous answers.
+// Returning households start on the plan. Settings always opens the editor.
+if (!location.pathname.endsWith('/setup.html') && state.step===steps.length-1 && profileComplete(state)) {
+ location.replace('plan.html')
+ return
+}
 state.step = 0
 function save() { try { localStorage.setItem(profileKey, JSON.stringify(state)) } catch {} }
 
@@ -27,10 +31,13 @@ function box(name, value, label, checked, meal = '') {
 const choices = (name, options, selected) => `<div class="choices">${Object.entries(options).map(([k, v]) =>
  box(name, k, v.label || v, selected.includes(k))).join('')}</div>`
 
+const mealArt = {smoothie:'h007', breakfast:'h006', lunch:'h039', dinner:'h001'}
 const views = [
  () => Object.entries(mealChoices).map(([meal, label]) => {
   const on = state.meals.includes(meal)
-  return `<fieldset><legend>${label}</legend><div class="choices">${box('meals', meal, 'Include ' + label.toLowerCase(), on)}</div>
+  return `<fieldset class="meal-choice" aria-label="${label}">
+  <label class="meal-toggle"><img src="photos/dishes/${mealArt[meal]}.webp" alt="">
+  ${label}<input type="checkbox" id="meals-all-${meal}" data-field="meals" value="${meal}"${on?' checked':''}></label>
   ${on && meal !== 'smoothie' ? `<h3>Diet types</h3><div class="choices">${Object.keys(dietTypes).map(d => box('diets', d, dietTypes[d].label, state.diets[meal].includes(d), meal)).join('')}</div>` : ''}</fieldset>`
  }).join(''),
  () => choices('conditions', conditions, state.conditions),
@@ -84,6 +91,7 @@ function render(focusHeading) {
  const blocked = steps.findIndex((_, i) => i < state.step && problem(i))
  if (blocked >= 0) state.step = blocked
  $('progress').textContent = `Step ${state.step + 1} of ${steps.length}`
+ $('steps').value = state.step + 1
  $('heading').textContent = steps[state.step].title
  $('hint').textContent = steps[state.step].hint
  $('step').innerHTML = views[state.step]()
@@ -116,7 +124,3 @@ $('restart').onclick = () => {
 }
 render()
 })()
-
-if (typeof location !== 'undefined' && location.protocol === 'https:' && 'serviceWorker' in navigator) {
- navigator.serviceWorker.register('./sw.js').catch(console.warn)
-}

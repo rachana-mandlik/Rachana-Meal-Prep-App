@@ -7,7 +7,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const read = key => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
 const profile = cleanProfile(read(profileKey))
 
-let tab = 'week', day = 0, plan = null
+let tab = 'week', day = (new Date().getDay()+6)%7, plan = null
 const tracks = trackList(profile)
 const signature = JSON.stringify([2, {...profile, step:0}])
 function save() { try { localStorage.setItem(planKey, JSON.stringify(plan)) } catch {} }
@@ -81,12 +81,13 @@ function mealCard(meal, track) {
  const r = recipeById[meal.id], e = evaluated(r), v = e.nutrition.value
  const matched = [...profile.conditions, ...profile.goals].filter(k => e.tags[k])
  return `<article class="meal">
- ${picture(r, 'thumb')}
+ <button type="button" class="dish-link" data-recipe="${r.id}" aria-label="Open ${esc(r.title)}">${picture(r, 'thumb')}</button>
  <div class="meal-info">
  <div class="meal-meta"><span class="tag">${dietTypes[tracks[track].diet].label}</span>
- <small class="storage">${storageAdvice(r, day)}</small></div>
- <button type="button" class="open" data-recipe="${r.id}">${esc(r.title)} ›</button>
- <small>${r.time.prep + r.time.cook} min · ${Math.round(v.kcal)} kcal · ${Math.round(v.protein)} g protein · ${Math.round(v.fiber)} g fiber</small>
+ </div>
+ <button type="button" class="open" data-recipe="${r.id}">${esc(r.title)}</button>
+ <small>${r.time.prep + r.time.cook} min · ${Math.round(v.kcal)} kcal · ${Math.round(v.protein)} g protein</small>
+ <small class="storage">${storageAdvice(r, day)} · ${Math.round(v.fiber)} g fiber</small>
  ${matched.length ? `<small>Supports: ${esc(matched.map(k => e.tags[k].label).join(', '))}</small>` : ''}
  </div>
  <div class="meal-actions">${heart(r)}
@@ -103,9 +104,15 @@ function weekView() {
   }).join('')
   return cards ? `<h3>${slotLabels[slot]}</h3><div class="meals">${cards}</div>` : ''
  }).join('')
- return `<div class="chips days">${weekDays.map((name, d) => `<button type="button" data-day="${d}" aria-pressed="${d === day}" aria-label="${name}">${name.slice(0, 3)}</button>`).join('')}</div>
- <h2>${weekDays[day]}</h2>
- ${missing.length ? `<p class="short">No recipe fits: ${missing.join(', ')}. <a href="index.html">Change your answers</a>.</p>` : ''}
+ const total = all.flat(2).length
+ const shopping = weekData.groceries.flatMap(g=>g.items)
+ return `<div class="overview">
+ <a href="#cooking"><small>Cooking plan →</small><b>${count(total,'meal')}</b></a>
+ <a href="#grocery"><small>Grocery list →</small><b>${shopping.filter(i=>plan.bought.includes(i.id)).length} / ${shopping.length} items</b></a>
+ </div>
+ <div class="chips days">${weekDays.map((name, d) => `<button type="button" data-day="${d}" aria-pressed="${d === day}" aria-label="${name}">${name.slice(0, 3)}</button>`).join('')}</div>
+ <h2 class="day-heading">${weekDays[day]}</h2>
+ ${missing.length ? `<p class="short">No recipe fits: ${missing.join(', ')}. <a href="setup.html">Change your answers</a>.</p>` : ''}
  ${slots}
  ${all.map((days, n) => days[day].length ? dayTotals(days[day], tracks[n].diet) : '').join('')}
  <p><small>Swapping a recipe changes every day it appears. A swap is not re-ordered for storage, so check the storage note.</small></p>`
@@ -159,18 +166,23 @@ function cookingSession({produce,advance,later,rounds},s) {
 }
 function cookingView() {
  const body = sessions.map((s,i)=>cookingSession(weekData.cooking[i],s)).join('')
- return '<h2>Cooking plan</h2>' + (body ? `<p>Jobs in each step can run together. Start the next job when its equipment and ingredients are ready. Skip bases you already have cooked. Split large batches to fit your equipment.</p>${body}` : '<p>No batch cooking needed.</p>') +
+ return (body ? `<p>Jobs in each step can run together. Start the next job when its equipment and ingredients are ready. Skip bases you already have cooked. Split large batches to fit your equipment.</p>${body}` : '<p>No batch cooking needed.</p>') +
  (profile.meals.includes('smoothie')?'<p>Blend smoothies fresh each day.</p>':'')
 }
 function groceryText() {
  return "Rachana's Meal Prep · grocery list\n" + weekData.groceries.map(g => `\n${g.aisle}\n` + g.items.map(i =>
   `- ${i.name}: ${i.amount}${i.staple ? ' (pantry staple, check first)' : ''}`).join('\n')).join('\n')
 }
+function checkedCount(items) {
+ return items.filter(i=>plan.bought.includes(i.id)).length+' / '+items.length+' done'
+}
 function groceryView() {
  const list = weekData.groceries
- if (!list.length) return '<p>No groceries yet. <a href="index.html">Change your answers</a> so that some recipes fit.</p>'
- return `<p>Monday to Sunday, for one serving of each suggested recipe${tracks.length > 1 ? ', across all your diet types' : ''}. Amounts are approximate. Buy a little extra produce to allow for trimming. Canned beans can replace dry ones: use the cooked weight, rinsed.</p>
- <div class="chips"><button type="button" id="copy">Copy list</button><button type="button" id="clear">Untick all</button><span id="copied" role="status"></span></div>
+ if (!list.length) return '<p>No groceries yet. <a href="setup.html">Change your answers</a> so that some recipes fit.</p>'
+ const items = list.flatMap(g=>g.items)
+ return `<div class="chips shopping"><strong id="checked" role="status">${checkedCount(items)}</strong>
+ <button type="button" id="copy">Copy list</button><button type="button" id="clear">Untick all</button></div><span id="copied" role="status"></span>
+ <details><summary>About this list</summary><p>Monday to Sunday, for one serving of each suggested recipe${tracks.length > 1 ? ', across all your diet types' : ''}. Amounts are approximate. Buy a little extra produce to allow for trimming. Canned beans can replace dry ones: use the cooked weight, rinsed.</p></details>
  ${list.map(g => `<fieldset><legend>${esc(g.aisle)}</legend><ul class="shop">${g.items.map(i =>
   `<li><label for="buy-${i.id}"><input type="checkbox" id="buy-${i.id}" data-buy="${i.id}"${plan.bought.includes(i.id) ? ' checked' : ''}>
   <span>${esc(i.name)}${i.staple ? ' <small>check you have</small>' : ''}</span><b>${esc(i.amount)}</b></label></li>`).join('')}</ul></fieldset>`).join('')}`
@@ -178,18 +190,19 @@ function groceryView() {
 
 function recipeDetail(r) {
  const e = evaluated(r)
- const row = k => { const n = healthNutrients[k]; return `<div><small>${n.label}</small>${e.nutrition.missing.has(k) ? 'No data' : `${e.nutrition.value[k]} ${n.unit}`}</div>` }
+ const row = (k, label) => { const n = healthNutrients[k]; return `<div><small>${label || n.label}</small>${e.nutrition.missing.has(k) ? 'No data' : `${e.nutrition.value[k]} ${n.unit}`}</div>` }
  const chosen = [...profile.conditions, ...profile.goals]
  const why = [...e.why].sort((a, b) => chosen.includes(b.tag) - chosen.includes(a.tag))
  const fridge = !r.storage ? '' : r.storage.fridgeDays ? `Fridge: up to ${r.storage.fridgeDays} day${r.storage.fridgeDays > 1 ? 's' : ''} at 4 °C or colder.` : 'Do not refrigerate for later.'
  return `<button type="button" id="close" aria-label="Close">×</button>
  ${picture(r, 'hero')}${pictureNote(r)}
  <h2>${esc(r.title)}</h2><p>${r.original?types[r.original.type]+' · '+r.original.time+' min active prep':esc(r.style)+' · '+r.time.prep+' min prep, '+r.time.cook+' min cooking'} · 1 serving</p>
+ <div class="macros">${['kcal','protein','carbs','fat'].map(k=>row(k,k==='carbs'?'Carbs':null)).join('')}</div>
  <p>${Object.values(e.tags).map(t => `<span class="tag">${esc(t.label)}${t.status === 'earned' ? '' : ' (provisional)'}</span>`).join(' ')}</p>
  <h3>Ingredients</h3><ul>${r.ingredients.map(i => `<li>${esc(pantryById[i.id].name)}: ${i.g} g${i.state && i.state !== 'raw' ? ' ' + i.state : ''}${i.measure?' ('+esc(i.measure)+')':''}</li>`).join('')}</ul>
  <h3>Method</h3><ol>${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${r.note ? `<p>${esc(r.note)}</p>` : ''}
  ${r.storage?`<h3>Storage</h3><ul><li>${fridge}</li><li>${r.storage.freezeMonths ? `Freezer: up to ${r.storage.freezeMonths} months.` : 'Do not freeze.'}</li><li>${esc(r.storage.reheat)}</li>${r.storage.addFresh ? `<li>Add fresh: ${esc(r.storage.addFresh)}</li>` : ''}</ul>` : ''}
- <h3>Nutrition per serving</h3><div class="stats">${['kcal','protein','fiber','carbs','fat','satFat','iron','folate','vitA','vitC','b6','b12','magnesium','calcium','potassium','sodium','selenium','zinc'].map(row).join('')}</div>
+ <h3>Nutrition per serving</h3><div class="stats">${['kcal','protein','fiber','carbs','fat','satFat','iron','folate','vitA','vitC','b6','b12','magnesium','calcium','potassium','sodium','selenium','zinc'].map(k=>row(k)).join('')}</div>
  <h3>Why it helps</h3>${why.map(w => `<p><b>${esc(w.label)}.</b> ${esc(w.summary)} ${esc(w.points.join('. '))}.</p>`).join('') || '<p>No condition or goal rules are met.</p>'}
  ${e.allergens.length ? `<p><b>Contains:</b> ${esc(e.allergens.join(', ').replace(/_/g, ' '))}. Check package labels.</p>` : ''}
  ${[...e.proxies, ...(e.estimated.length ? ['Not counted in nutrition: ' + e.estimated.join(', ') + '.'] : [])].map(t => `<p><small>${esc(t)}</small></p>`).join('')}`
@@ -205,41 +218,57 @@ function catalogResults() {
  const savedOnly=tab==='favorites'
  const rows=savedOnly?catalogRows('','').filter(r=>favorites.has(r.id)):catalogRows(cuisine,sortKey)
  const limit=savedOnly?rows.length:shown
- if(savedOnly&&!rows.length) return '<p>Tap the ♡ on a recipe in Week plan or All recipes to save it here.</p>'
+ if(savedOnly&&!rows.length) return '<p>Tap the ♡ on a recipe in Plan or All recipes to save it here.</p>'
  return `<p role="status">Showing ${Math.min(limit,rows.length)} of ${rows.length} recipes · per serving</p>
  <div class="catalog-grid">${rows.slice(0,limit).map(r=>{
   const e=evaluated(r), v=e.nutrition.value
   const metrics=[...new Set([sortKey,'protein','fiber'])].filter(Boolean)
   const excluded=profile.avoid.some(id=>r.ingredients.some(i=>i.id===id)) || profile.allergies.some(a=>allergyGroups[a].tags.some(t=>e.allergens.includes(t)))
-  return `<div class="catalog-card"><div class="heart-row"><small>${esc(catalogCuisine(r))} · ${r.original?types[r.original.type]:r.meal==='main'?'Lunch / Dinner':mealChoices[r.meal]}</small>${heart(r)}</div>
-  <button type="button" class="open catalog-title" data-recipe="${r.id}">${picture(r,'catalog-photo')}<span>${esc(r.title)} ›</span></button>
+  return `<div class="catalog-card">${heart(r)}
+  <button type="button" class="catalog-title" data-recipe="${r.id}">${picture(r,'catalog-photo')}
+  <small>${esc(catalogCuisine(r))} · ${r.original?types[r.original.type]:r.meal==='main'?'Lunch / Dinner':mealChoices[r.meal]}</small><span>${esc(r.title)}</span></button>
   ${excluded?'<strong class="short">Matches an allergy or food you avoid</strong>':''}
   <div class="catalog-values">${metrics.map(k=>`<span>${healthNutrients[k].label} <b>${v[k]===undefined?'No data':v[k]+' '+healthNutrients[k].unit}</b></span>`).join('')}</div>
-  ${tagGroup(e,'condition','Health conditions')}${tagGroup(e,'goal','Goals')}</div>`
+  <details><summary>Health tags</summary>${tagGroup(e,'condition','Health conditions')}${tagGroup(e,'goal','Goals')}</details></div>`
  }).join('')}</div>
  ${rows.length>limit?'<button type="button" class="cta" id="more-recipes">Show more recipes</button>':''}`
 }
 function catalogView() {
- return `<h2>All recipes</h2><a class="setup-link" href="cookbook.html#add">+ Save a recipe from a link or text</a><p>Browse the full collection across all diets. Tags reflect recipe nutrition rules. Provisional tags have incomplete data.</p>
+ return `
  <div class="catalog-filters"><label>Cuisine<select id="cuisine"><option value="">All cuisines</option>
  ${cuisines.map(c=>`<option${c===cuisine?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
- <label>Sort by<select id="nutrient"><option value="">Name · A–Z</option>
- ${catalogSorts.map(k=>`<option value="${k}"${k===sortKey?' selected':''}>${healthNutrients[k].label} · High to low</option>`).join('')}</select></label></div>
- <div id="catalog-results">${catalogResults()}</div>`
+ <label>Sort by<select id="nutrient"><option value="">Name A–Z</option>
+ ${catalogSorts.map(k=>`<option value="${k}"${k===sortKey?' selected':''}>${healthNutrients[k].label} ↓</option>`).join('')}</select></label></div>
+ <div id="catalog-results">${catalogResults()}</div>
+ <p><small>Includes all diets. Health tags reflect nutrition rules. Provisional tags have incomplete data.</small></p>`
 }
 
-const tabViews = {week:weekView, grocery:groceryView, cooking:cookingView, recipes:catalogView, favorites:()=>'<h2>Favorites</h2><a class="setup-link" href="cookbook.html">Open my personal recipes →</a>'+catalogResults()}
+const tabViews = {week:weekView, grocery:groceryView, cooking:cookingView, recipes:catalogView, favorites:catalogResults}
+const titles = {week:'Weekly plan', grocery:'Grocery list', cooking:'Cooking plan', recipes:'Recipes', favorites:'Favorites'}
+function navigate() {
+ const key = location.hash.slice(1)
+ tab = Object.hasOwn(tabViews,key) ? key : 'week'
+ const library = tab==='recipes' || tab==='favorites'
+ $('title').textContent = titles[tab]
+ document.title = titles[tab] + ' · Rachana’s Meal Prep'
+ $('regenerate').hidden = !plan || tab!=='week'
+ $('new-recipe').hidden = !library
+ $('week-update').hidden = library && !!$('undo-week')
+ if (!plan && !library) {
+  $('content').innerHTML = `<div class="welcome"><img src="photos/dishes/h039.webp" alt="">
+   <h2>Let’s plan your week</h2><p>Choose your meals and dietary preferences to get a weekly plan, grocery list and cooking steps.</p>
+   <a class="cta" href="setup.html">Choose meals →</a></div>`
+ } else render()
+}
 function render() {
- $('content').setAttribute('aria-labelledby', 'tab-' + tab)
- for (const name of Object.keys(tabViews)) $('tab-' + name).setAttribute('aria-selected', String(name === tab))
- if (!profileComplete(profile) && tab !== 'recipes' && tab !== 'favorites') {
-  $('content').innerHTML = '<p>Answer a few questions first, then your week appears here.</p><p><a class="cta" href="index.html">Start setup →</a></p>'
-  return
- }
  $('content').innerHTML = tabViews[tab]()
  drawPictures($('content'))
 }
-$('tabs').addEventListener('click', e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; render() } })
+window.addEventListener('hashchange', () => {
+ navigate()
+ scrollTo(0,0)
+ $('title').focus({preventScroll:true})
+})
 $('content').addEventListener('click', e => {
  const d = e.target.closest?.('[data-recipe]')?.dataset || e.target.dataset
  if (d.heart) {
@@ -255,13 +284,18 @@ $('content').addEventListener('click', e => {
   }
   return
  }
- if (d.day !== undefined) day = +d.day
+ if (d.day !== undefined) {
+  day = +d.day
+  render()
+  $('content').querySelector(`[data-day="${day}"]`).focus({preventScroll:true})
+  return
+ }
  else if (e.target.id==='more-recipes') {
   const offset=shown
   shown+=12
   $('catalog-results').innerHTML=catalogResults()
   drawPictures($('catalog-results'))
-  $('catalog-results').querySelectorAll('.open')[offset]?.focus()
+  $('catalog-results').querySelectorAll('.catalog-title')[offset]?.focus()
   return
  }
  else if (d.recipe) { $('detail').innerHTML = recipeDetail(catalogById[d.recipe]); drawPictures($('detail')); $('detail').showModal(); return }
@@ -287,13 +321,13 @@ $('content').addEventListener('change', e => {
  const id = e.target.dataset.buy
  if (!id) return
  plan.bought = e.target.checked ? [...plan.bought, id] : plan.bought.filter(x => x !== id)
+ $('checked').textContent = checkedCount(weekData.groceries.flatMap(g=>g.items))
  save()
 })
 $('detail').addEventListener('click', e => { if (e.target.id === 'close' || e.target === $('detail')) $('detail').close() })
 if (profileComplete(profile)) {
  loadPlan()
  const button = $('regenerate')
- button.hidden = false
  button.onclick = () => {
   const previous = plan
   const current = new Set(plan.picks.flatMap(p=>Object.values(p).flat()))
@@ -304,7 +338,6 @@ if (profileComplete(profile)) {
    return
   }
   plan = {signature, picks, history, bought:[]}
-  if (tab !== 'grocery' && tab !== 'cooking') tab = 'week'
   day = 0
   refreshWeek()
   render()
@@ -318,5 +351,5 @@ if (profileComplete(profile)) {
   }
  }
 }
-render()
+navigate()
 })()

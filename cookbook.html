@@ -2,17 +2,18 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ffe9d4">
+<meta name="theme-color" content="#f8f9f6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="cookbook.css">
 <title>My recipes · Rachana's Meal Prep</title>
-</head><body>
-<header><nav><strong>Rachana's Meal Prep</strong><a class="book-link" href="plan.html">Your week →</a></nav></header>
+</head><body data-page="personal">
 <main class="plan">
-<div class="week-heading"><h1>My recipes</h1><button class="cta" id="add">+ Add recipe</button></div>
+<header><p class="eyebrow">Rachana’s meal prep</p><h1>My recipes</h1>
+<button class="add" id="add" aria-label="Add recipe">+</button></header>
+<nav id="groups" aria-label="Recipe collections"></nav>
 <p id="status" role="status"></p>
 <div id="empty" hidden>
  <div class="stack" aria-hidden="true"><img src="photos/dishes/h001.webp" alt=""><img src="photos/dishes/h006.webp" alt=""><img src="photos/dishes/h005.webp" alt=""></div>
@@ -68,5 +69,5 @@
  <div id="details"></div>
  <button id="delete">Delete recipe</button><p role="alert" id="delete-error"></p>
 </dialog>
-<script src="recipe-import.js"></script><script src="cookbook.js"></script>
+<script src="navigation.js"></script><script src="recipe-import.js"></script><script src="cookbook.js"></script>
 </body></html>
