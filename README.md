@@ -23,3 +23,13 @@ Fraunces, Fredoka and Nunito are included under the SIL Open Font License. See t
 ## Note
 
 Recipes are checked against nutrition rules only. They have not been reviewed by a dietitian, and the app is not medical advice. Review individual nutrition needs with a qualified dietitian.
+
+## My recipes
+
+Open **My recipes** from setup or the weekly plan. Save a link with a title, write your own recipe or paste a caption and choose **Organize text**. English headings such as “Ingredients” and “Directions” separate the lists. Review the fields before saving. Add a collection name, servings, time, notes or a dish photo. Search your cookbook and open a recipe to check off ingredients while cooking.
+
+**Import from link** requests the HTTPS page directly without cookies. It works when the site allows cross-origin requests and publishes Recipe JSON-LD. If the site blocks access, import a saved HTML page (up to 5 MB), paste the text or keep the link as a bookmark. The app does not download videos or extract their audio. Installed web apps on devices supporting Web Share Target can also receive links and text as editable drafts.
+
+Saved recipes and photos use IndexedDB in the current browser. Clearing site data removes them. They have no verified ingredient IDs or nutrition, so they stay outside automatic meal planning, grocery lists and allergy checks.
+
+Run parser checks with `node --test tests/recipe-import.test.js`.
