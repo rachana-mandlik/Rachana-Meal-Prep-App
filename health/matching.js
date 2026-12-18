@@ -130,6 +130,7 @@ function focusText(p) {
    'Needs vary with activity, recovery and feeding. Confirm your needs with your clinician.')
  }
  if (p.focus.includes('menopause')) lines.push('Prioritize calcium, magnesium and fiber, with soy, seeds or unsaturated fats where available.')
+ if (p.conditions.includes('anemia')) lines.push('The anemia filter pairs iron with vitamin C and checks folate. Ask your clinician about the cause of anemia and any treatment you need.')
  if (p.goals.includes('bloating')) lines.push('Bloating triggers vary. Add your own triggers to foods to avoid.')
  const targets=windowTargets(p)
  if (targets) {
@@ -160,11 +161,16 @@ function prenatalSuitable(r) {
 function recipeMatch(r,p,e) {
  const cuisine = cuisineMatch(r,p)
  if (p.cuisines.length && !cuisine) return null
+ // Only earned tags qualify. Incomplete nutrient data cannot satisfy a focus.
+ if (p.conditions?.some(key=>e.tags[key]?.status!=='earned')) return null
  const {track,prenatal,goals:requested,nursing} = planPolicy(p)
  const v = e.nutrition.value, t = portionRules[r.meal]
  const food = i=>nutrientLinks[i.id]
  const fats = r.ingredients.filter(i=>fatFoods.has(food(i)))
  const reasons = []
+ if (p.conditions?.includes('thyroid')) reasons.push(v.selenium+' µg selenium for normal thyroid function')
+ if (p.conditions?.includes('anemia')) reasons.push(v.iron+' mg iron with '+v.vitC+' mg vitamin C for plant iron absorption')
+ if (p.conditions?.includes('insulinResistance')) reasons.push(v.fiber+' g fiber with '+v.netCarbs+' g net carbs and no added sugar')
  let score = cuisine?.score || 0
  if (windowActive(p)) {
   if (!windowCourse(r,v)) return null
@@ -209,7 +215,7 @@ function recipeMatch(r,p,e) {
   switch (goal) {
    case 'bloating':
     if (r.ingredients.some(i=>commonTriggers.has(food(i)))) return null
-    reasons.push('Leaves out common triggers such as onion, garlic and beans')
+    reasons.push('Omits onion, garlic and cauliflower. Bloating triggers vary.')
     break
    case 'gut':
     if (!(v.fiber>=t.fiber)) return null

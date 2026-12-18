@@ -26,7 +26,7 @@ const mainProtein = r => r.ingredients.filter(i => proteins.includes(i.id)).sort
 function scoreRecipe(recipe, person, match) {
  const {tags} = evaluated(recipe)
  const worth = (keys, points) => keys.reduce((s, k) => s + (tags[k] ? (tags[k].status === 'earned' ? points : points / 4) : 0), 0)
- return match.score + worth(person.conditions, 3) + worth(planPolicy(person).goals, 2) + (tags.healthy ? .5 : 0)
+ return match.score + worth(planPolicy(person).goals, 2) + (tags.healthy ? .5 : 0)
 }
 function candidates(meal, person) {
  const rows=[]
@@ -89,11 +89,18 @@ function choosePicks(profile, previous = [], history = []) {
   return picks
  })
 }
-// Top up plans from the three-smoothie rotation without replacing other meals.
-function completeSmoothies(picks, track) {
- if (picks.window || !track.meals.includes('smoothie')) return
- const pool = candidates('smoothie',track).map(c=>c.r.id)
- picks.smoothie = [...new Set([...picks.smoothie.filter(id=>pool.includes(id)), ...pool])].slice(0,rotationSize.smoothie)
+// When the library grows, keep eligible saved choices in their original
+// order and fill previously empty days with distinct dishes.
+function completeDailyPicks(picks,track) {
+ if (picks.window) return
+ // Older plans share one main rotation. Keep those IDs together until
+ // the next regeneration, when lunch and dinner get separate rotations.
+ for (const [meal,count] of Object.entries(neededPicks(track.meals))) {
+  if (!count || !Array.isArray(picks[meal])) continue
+  const pool=new Set(candidates(meal,track).map(c=>c.r.id))
+  const kept=picks[meal].filter(id=>pool.has(id))
+  picks[meal]=[...new Set([...kept,...pool])].slice(0,count)
+ }
 }
 // The next candidate after the current pick that is not already on the plan.
 function swapPick(allPicks, trackIndex, track, meal, index) {

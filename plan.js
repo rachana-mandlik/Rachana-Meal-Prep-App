@@ -31,7 +31,14 @@ function loadPlan() {
   } catch { /* Invalid signatures fall back to a fresh plan. */ }
  }
  if (Array.isArray(saved?.picks)) for (const pick of saved.picks) {
-  if (pick && typeof pick==='object') { pick.snack ??= []; pick.soup ??= [] }
+  if (pick && typeof pick==='object' && !pick.window) {
+   pick.snack ??= []
+   pick.soup ??= []
+   if (pick.main?.length===0) {
+    pick.lunch ??= []
+    pick.dinner ??= []
+   }
+  }
  }
  const usable = saved && saved.signature===signature && Array.isArray(saved.picks) && saved.picks.length===tracks.length
   && (windowActive(profile)?validWindowWeek(saved.picks,profile):
@@ -42,7 +49,7 @@ function loadPlan() {
    return ids.every(id=>valid.has(id))
   })))
  plan = usable ? {...saved, bought:Array.isArray(saved.bought) ? saved.bought : []} : {signature, picks:choosePicks(profile), bought:[]}
- if (usable) plan.picks.forEach((p,n)=>completeSmoothies(p,tracks[n]))
+ if (usable) plan.picks.forEach((p,n)=>completeDailyPicks(p,tracks[n]))
  refreshWeek()
 }
 let weekData
@@ -104,7 +111,7 @@ function highlights(r,e) {
   const names=cuisine.match.slice().sort((a,b)=>b.g-a.g).slice(0,3).map(i=>pantryById[i.id].name.toLowerCase())
   lines.push((cuisine.name==='Other'?'Favorite':cuisine.name)+' ingredients · '+names.join(', '))
  }
- if (contribution(top)>0) lines.push('Main source of '+healthNutrients[key].label.toLowerCase()+' · '+pantryById[top.id].name)
+ if (contribution(top)>0) lines.push('Main source of '+healthNutrients[key].label.replace(/^./,c=>c.toLowerCase())+' · '+pantryById[top.id].name)
  return `<div class="meal-reason">${[...lines,...reasons].map(esc).join('<br>')}</div>`
 }
 const visibleTag=t=>!pregnant(profile) || !['Weight loss','Weight gain','Low fat'].includes(t.label)
@@ -116,6 +123,10 @@ function heart(r) {
  const on=favorites.has(r.id)
  return `<button type="button" class="favorite-btn" data-heart="${r.id}" aria-pressed="${on}" aria-label="Favorite ${esc(r.title)}">${on?'♥':'♡'}</button>`
 }
+function dishTitle(r) {
+ const prefix=catalogCuisine(r)+' · '
+ return esc(r.title.startsWith(prefix)?r.title.slice(prefix.length):r.title)
+}
 function mealCard(meal, track, portions=1) {
  const r = recipeById[meal.id], e = evaluated(r), v = e.nutrition.value
  const matched = [...profile.conditions, ...planPolicy(profile).goals].filter(k => e.tags[k])
@@ -124,13 +135,13 @@ function mealCard(meal, track, portions=1) {
  <div class="meal-info">
  <div class="meal-meta"><span class="tag">${planDiets[tracks[track].diet].label}</span>
  </div>
- <button type="button" class="open" data-recipe="${r.id}">${esc(r.title)}</button>
+ <button type="button" class="open" data-recipe="${r.id}">${dishTitle(r)}</button>
  <small>${esc(catalogCuisine(r))} · ${slotLabels[meal.slot]}${r.twist?' · '+r.twist:''}</small>
  ${portions>1?'<strong>2 servings · nutrition below per serving</strong>':''}
  <small>${r.time.prep + r.time.cook} min · ${Math.round(v.kcal)} kcal · ${Math.round(v.protein)} g protein · ${Math.round(v.carbs)} g carbs · ${Math.round(v.fat)} g fat</small>
  <small class="storage">${storageAdvice(r, day)} · ${Math.round(v.fiber)} g fiber</small>
- ${profile.schema===2?highlights(r,e):''}
- ${matched.length ? `<small>Supports: ${esc(matched.map(k => e.tags[k].label).join(', '))}</small>` : ''}
+ ${profile.schema===2?'<details class="meal-match"><summary>Why this matches</summary>'+highlights(r,e)+'</details>':''}
+ ${profile.schema===1 && matched.length ? `<small>Supports: ${esc(matched.map(k => e.tags[k].label).join(', '))}</small>` : ''}
  </div>
  <div class="meal-actions">${heart(r)}
  <button type="button" class="swap" data-meal="${meal.meal}" data-index="${meal.index}" data-track="${track}" aria-label="Swap ${esc(r.title)}">Swap recipe</button></div></article>`
@@ -165,6 +176,7 @@ function weekView() {
  <a href="#cooking"><small>Cooking plan →</small><b>${count(total,windowActive(profile)?'serving':'meal')}</b></a>
  <a href="#grocery"><small>Grocery list →</small><b>${shopping.filter(i=>plan.bought.includes(i.id)).length} / ${shopping.length} items</b></a>
  </div>
+ <a class="browse-matches" href="plan.html?matches#recipes">Browse all recipes that match my plan →</a>
  <div class="chips days">${weekDays.map((name, d) => `<button type="button" data-day="${d}" aria-pressed="${d === day}" aria-label="${name}">${name.slice(0, 3)}</button>`).join('')}</div>
  <h2 class="day-heading">${weekDays[day]}</h2>
  ${windowActive(profile)?coverageView(today):''}
@@ -250,18 +262,28 @@ function courseName(r) {
 function allowedFocus(key) {
  return !pregnant(profile) || !['weightLoss','weightGain','window'].includes(key)
 }
-function focusBadges(r) {
+function focusBadges(r,matched=false) {
  const keys=focusKeys(r).filter(allowedFocus)
+ const tags=labels=>labels.map(label=>`<span class="tag">${esc(label)}</span>`).join(' ')
+ if (matched) {
+  const chosen=profile.conditions.map(key=>conditions[key].label)
+  for (const key of keys) {
+   if (profile.goals.includes(key) || profile.focus.includes(key) ||
+    (pregnant(profile) && key==='t'+profile.trimester) || (key==='window' && windowActive(profile)) ||
+    key===planPolicy(profile).track) chosen.push(planningGoals[key] || focusFilters[key])
+  }
+  if (chosen.length) return tags(chosen)
+ }
  const trimester=keys.filter(k=>k.startsWith('t')).map(k=>k[1])
  const labels=keys.filter(k=>!k.startsWith('t')).map(k=>focusFilters[k])
  if (trimester.length) labels.unshift('Pregnancy · Trimester '+trimester.join(', '))
- return labels.map(label=>`<span class="tag">${esc(label)}</span>`).join(' ')
+ return tags(labels)
 }
-function recipeReason(r,e,planned) {
+function recipeReason(r,e,matches) {
  const policy=planPolicy(profile)
  const choices=[]
  const add=(k,purpose)=>choices.push([k,purpose])
- if (planned) {
+ if (matches) {
   if (policy.prenatal) {
    const nutrient=['','folate','iron','calcium'][profile.trimester]
    add(nutrient,'help meet trimester '+profile.trimester+' needs')
@@ -270,6 +292,8 @@ function recipeReason(r,e,planned) {
   else if (windowActive(profile)) add('protein','help meet your daily target within the eating window')
   else if (policy.track==='weightLoss') add('protein','help preserve muscle while reducing energy intake')
   else if (policy.track==='weightGain') add('protein','support muscle growth')
+  if (profile.conditions.includes('anemia')) add('iron','support red blood cell formation')
+  if (profile.conditions.includes('insulinResistance')) add('fiber','slow carbohydrate digestion')
   if (profile.goals.includes('bone')) add('calcium','support bone strength')
   if (profile.goals.includes('gut')) add('fiber','support regular digestion')
   if (profile.goals.includes('skinHair')) add('vitC','support collagen formation')
@@ -279,6 +303,7 @@ function recipeReason(r,e,planned) {
  add('fiber','support digestion')
  add('vitC','support normal immune function')
  const lines=[],used=new Set()
+ let previousIngredient
  for (const [k,purpose] of choices) {
   if (used.has(k)||!(e.nutrition.value[k]>0)) continue
   const amount=i=>(foods[nutrientLinks[i.id]]?.[healthNutrients[k].col]||0)*i.g
@@ -286,16 +311,23 @@ function recipeReason(r,e,planned) {
   if (amount(top)<=0) continue
   const n=healthNutrients[k]
   const label=k==='vitC'?'vitamin C':n.label.toLowerCase()
-  lines.push(esc(pantryById[top.id].name)+' provides '+label+' to '+purpose+'.')
+  if (previousIngredient===top.id) lines[0]=lines[0].slice(0,-1)+', and its '+label+' can '+purpose+'.'
+  else {
+   const source=esc(pantryById[top.id].name.replace(/^./,c=>c.toLowerCase()))
+   lines.push('The '+label+' in '+source+' can '+purpose+'.')
+  }
+  previousIngredient=top.id
   used.add(k)
-  if (lines.length===2) break
+  if (used.size===2) break
  }
  return lines.join(' ')
 }
 function recipeDetail(r) {
  const e = evaluated(r)
  const planned=!!plan?.picks.some(p=>Object.values(p).flat().includes(r.id))
+ const matches=planned || (tab==='recipes' && matchOnly)
  const approved=cuisineSets[catalogCuisine(r)]
+ const thyroidNote=profile.conditions.includes('thyroid') && e.warnings.find(w=>w.medication==='levothyroxine')
  const excluded=profile.avoid.some(id=>r.ingredients.some(i=>i.id===id)) || profile.allergies.some(a=>allergyGroups[a].tags.some(t=>e.allergens.includes(t)))
  const eligible=!excluded && (!pregnant(profile)||prenatalSuitable(r))
  const row = (k, label) => { const n = healthNutrients[k]; return `<div><small>${label || n.label}</small>${e.nutrition.missing.has(k) ? 'No data' : `${e.nutrition.value[k]} ${n.unit}`}</div>` }
@@ -304,16 +336,17 @@ function recipeDetail(r) {
  const fridge = !r.storage ? '' : r.storage.fridgeDays ? `Fridge: up to ${r.storage.fridgeDays} day${r.storage.fridgeDays > 1 ? 's' : ''} at 4 °C or colder.` : r.collection ? 'Serve as soon as the recipe is ready.' : 'Do not refrigerate for later.'
  return `<button type="button" id="close" aria-label="Close">×</button>
  ${picture(r, 'hero')}
- <h2>${esc(r.title)}</h2><p>${esc(catalogCuisine(r))} · ${courseName(r)}${r.twist?' · '+r.twist:''} · ${r.original?r.original.time+' min active prep':r.time.prep+' min prep, '+r.time.cook+' min cooking'} · 1 serving</p>
+ <h2>${dishTitle(r)}</h2><p>${esc(catalogCuisine(r))} · ${courseName(r)}${r.twist?' · '+r.twist:''} · ${r.original?r.original.time+' min active prep':r.time.prep+' min prep, '+r.time.cook+' min cooking'} · 1 serving</p>
  ${pregnant(profile)?`<p class="short">${prenatalSuitable(r)?prenatalPrep:'Outside the prenatal plan. Check with your care team before using this recipe.'}</p>`:''}
  ${excluded?'<p class="short" role="alert">Contains an allergen or ingredient you avoid.</p>':''}
+ ${thyroidNote?`<p><small>${esc(thyroidNote.warning)}</small></p>`:''}
  <h3>${eligible?'Why This Works For You':'Ingredient highlights'}</h3>
- <p>${recipeReason(r,e,planned)}</p>
- ${planned && profile.schema===2 && profile.goals.length>1?highlights(r,e):''}
- ${windowActive(profile) && planned?'<p>One course of your eating window. See the combined daily estimates in Plan.</p>':''}
+ <p>${recipeReason(r,e,matches)}</p>
+ ${matches && profile.schema===2 && (profile.conditions.length || profile.goals.length>1)?highlights(r,e):''}
+ ${windowActive(profile) && matches?'<p>This dish can be one course in your eating window. See the combined daily estimates in Plan.</p>':''}
  <h3>Health Focus &amp; goals</h3>
- <p>${focusBadges(r)}</p>
- ${!planned && !pregnant(profile) && focusKeys(r).includes('window')?'<p><small>IF / OMAD refers to one course. The planner checks the daily targets for all courses together.</small></p>':''}
+ <p>${focusBadges(r,matches)}</p>
+ ${!matches && !pregnant(profile) && focusKeys(r).includes('window')?'<p><small>IF / OMAD refers to one course. The planner checks the daily targets for all courses together.</small></p>':''}
  <h3>Estimated macros</h3>
  <div class="macros">${['kcal','protein','carbs','fat'].map(k=>row(k,k==='carbs'?'Carbs':null)).join('')}</div>
  <p>${Object.values(e.tags).filter(visibleTag).map(t => `<span class="tag">${esc(t.label)}${t.status === 'earned' ? '' : ' (provisional)'}</span>`).join(' ')}</p>
@@ -329,8 +362,11 @@ function recipeDetail(r) {
  ${[...e.proxies, ...(e.estimated.length ? ['Not counted in nutrition: ' + e.estimated.join(', ') + '.'] : [])].map(t => `<p><small>${esc(t)}</small></p>`).join('')}`
 }
 
-let bankOnly=new URLSearchParams(location.search).has('bank'), focusFilter=''
-let cuisine='', category='', goal='', newOnly=new URLSearchParams(location.search).has('new'), sortKey='protein', shown=12
+const query=new URLSearchParams(location.search)
+let matchOnly=false, focusFilter=''
+let collection=Object.keys(catalogCollections).find(k=>query.has(k))||''
+let dietFilter=Object.hasOwn(dietTypes,query.get('diet'))?query.get('diet'):''
+let cuisine='', category='', goal='', sortKey='protein', shown=12
 function tagGroup(e,kind,label) {
  const tags=Object.values(e.tags).filter(visibleTag).filter(t=>t.kind===kind)
  return `<div class="catalog-tags ${kind}"><strong>${label}</strong>
@@ -338,8 +374,10 @@ function tagGroup(e,kind,label) {
 }
 function catalogResults() {
  const savedOnly=tab==='favorites'
- const rows=savedOnly?catalogRows('','').filter(r=>favorites.has(r.id)):catalogRows(cuisine,sortKey,category,goal,newOnly,bankOnly,focusFilter)
- if (!savedOnly && !rows.length) return '<p role="status">No matches. Try another meal, cuisine or goal.</p>'
+ const rows=savedOnly?catalogRows('','').filter(r=>favorites.has(r.id)):catalogRows(cuisine,sortKey,category,goal,{
+  collection,diet:dietFilter,focus:focusFilter,profile:matchOnly?profile:null
+ })
+ if (!savedOnly && !rows.length) return '<p role="status">No matches. Try another collection, diet or meal.</p>'
  const limit=savedOnly?rows.length:shown
  if(savedOnly&&!rows.length) return '<p>Tap the ♡ on a recipe in Plan or All recipes to save it here.</p>'
  return `<p role="status">Showing ${Math.min(limit,rows.length)} of ${rows.length} recipes · per serving</p>
@@ -349,30 +387,36 @@ function catalogResults() {
   const excluded=profile.avoid.some(id=>r.ingredients.some(i=>i.id===id)) || profile.allergies.some(a=>allergyGroups[a].tags.some(t=>e.allergens.includes(t)))
   return `<div class="catalog-card">${heart(r)}
   <button type="button" class="catalog-title" data-recipe="${r.id}">${picture(r,'catalog-photo')}
-  <small>${esc(catalogCuisine(r))} · ${r.collection==='takeaway'?'Takeaway style':courseName(r)}${r.twist?' · '+r.twist:''}</small><span>${esc(r.title)}</span></button>
+  <small>${esc(catalogCuisine(r))} · ${r.collection==='takeaway'?'Takeaway style':courseName(r)}${r.twist?' · '+r.twist:''}</small><span>${dishTitle(r)}</span></button>
   ${excluded?'<strong class="short">Matches an allergy or food you avoid</strong>':''}
   <div class="catalog-values">${metrics.map(k=>`<span>${healthNutrients[k].label} <b>${v[k]===undefined?'No data':v[k]+' '+healthNutrients[k].unit}</b></span>`).join('')}</div>
   <details><summary>Health tags</summary>${focusBadges(r)}${tagGroup(e,'condition','Health Focus')}${tagGroup(e,'goal','Goals')}</details></div>`
  }).join('')}</div>
  ${rows.length>limit?'<button type="button" class="cta" id="more-recipes">Show more recipes</button>':''}`
 }
+const catalogFocuses=Object.entries(focusFilters).filter(([k])=>!Object.hasOwn(planningGoals,k))
+ .concat(Object.entries(conditions).map(([k,v])=>[k,v.label]))
+const catalogGoals={...planningGoals,...Object.fromEntries(Object.entries(goals).map(([k,v])=>[k,v.label])),omega3:'Omega-3 sources'}
 function catalogView() {
  return `
- <label class="new-only"><input type="checkbox" id="bank-only"${bankOnly?' checked':''}> Cuisine collection · ${healthRecipes.filter(r=>r.bank).length} recipes</label>
- <label class="new-only"><input type="checkbox" id="new-only" ${newOnly?' checked':''}> Online adaptations · ${healthRecipes.filter(r=>r.collection).length} additions</label>
+ ${plan?`<label class="new-only match-only"><input type="checkbox" id="match-only"${matchOnly?' checked':''}> Match my Health Focus, goals and meal preferences</label>`:''}
  <div class="catalog-filters">
+ <label class="collection-filter">Collection<select id="collection"><option value="">All collections</option>
+ ${Object.entries(catalogCollections).map(([id,group])=>`<option value="${id}"${collection===id?' selected':''}>${group.label} · ${healthRecipes.filter(group.includes).length}</option>`).join('')}</select></label>
+ <label>Diet<select id="diet-filter"><option value="">All diets</option>
+ ${Object.entries(dietTypes).map(([id,d])=>`<option value="${id}"${dietFilter===id?' selected':''}>${esc(d.label)}</option>`).join('')}</select></label>
  <label>Meal<select id="category"><option value="">All meals</option>
  ${Object.entries(categories).map(([id,label])=>`<option value="${id}"${category===id?' selected':''}>${label}</option>`).join('')}</select></label>
  <label>Health Focus<select id="focus-filter"><option value="">All focuses</option>
- ${Object.entries(focusFilters).filter(([k])=>allowedFocus(k)).map(([k,label])=>`<option value="${k}"${focusFilter===k?' selected':''}>${esc(label)}</option>`).join('')}</select></label>
+ ${catalogFocuses.filter(([k])=>allowedFocus(k)).map(([k,label])=>`<option value="${k}"${focusFilter===k?' selected':''}>${esc(label)}</option>`).join('')}</select></label>
  <label>Goal<select id="goal"><option value="">All goals</option>
- ${Object.entries({...goals,omega3:{label:'Omega-3 sources'}}).filter(([,g])=>visibleTag(g)).map(([id,g])=>`<option value="${id}"${goal===id?' selected':''}>${esc(g.label)}</option>`).join('')}</select></label>
+ ${Object.entries(catalogGoals).filter(([k])=>allowedFocus(k)).map(([id,label])=>`<option value="${id}"${goal===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>
  <label>Cuisine<select id="cuisine"><option value="">All cuisines</option>
  ${cuisines.map(c=>`<option${c===cuisine?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
  <label>Sort by<select id="nutrient"><option value="">Name A–Z</option>
  ${catalogSorts.map(k=>`<option value="${k}"${k===sortKey?' selected':''}>${healthNutrients[k].label} ↓</option>`).join('')}</select></label></div>
  <div id="catalog-results">${catalogResults()}</div>
- <p><small>Includes all diets. Health tags reflect nutrition rules. Provisional tags have incomplete data.</small></p>`
+ <p><small>Health tags reflect the app’s nutrient criteria for one serving. Provisional tags have incomplete data.</small></p>`
 }
 
 const tabViews = {week:weekView, grocery:groceryView, cooking:cookingView, recipes:catalogView, favorites:catalogResults}
@@ -387,8 +431,7 @@ function navigate() {
  $('new-recipe').hidden = !library
  $('week-update').hidden = library && !!$('undo-week')
  if (pendingPrenatal && !library) {
-  $('content').innerHTML = (prenatalConflict(profile)?`<div role="alert" class="health-notice">${prenatalNotice}</div>`:'')+
-   '<div class="welcome"><h2>Finish your prenatal preferences</h2><p>Your previous plan is paused until you finish setup.</p><a class="cta" href="setup.html">Continue setup →</a></div>'
+  $('content').innerHTML = '<div class="welcome"><h2>Finish your prenatal preferences</h2><p>Your previous plan is paused until you finish setup.</p><a class="cta" href="setup.html">Continue setup →</a></div>'
  } else if (!plan && !library) {
   $('content').innerHTML = `<div class="welcome"><img src="photos/dishes/h039.webp?v=2" alt="">
    <h2>Let’s plan your week</h2><p>Choose your meals and dietary preferences to get a weekly plan, grocery list and cooking steps.</p>
@@ -396,9 +439,8 @@ function navigate() {
  } else render()
 }
 function render() {
- const notice=prenatalConflict(profile)?`<div role="alert" class="health-notice">${prenatalNotice}</div>`:''
  const prep=tab==='cooking' && pregnant(profile)?`<p>${prenatalPrep}</p>`:''
- $('content').innerHTML = notice+prep+tabViews[tab]()
+ $('content').innerHTML = prep+tabViews[tab]()
 }
 window.addEventListener('hashchange', () => {
  navigate()
@@ -445,13 +487,12 @@ $('content').addEventListener('click', e => {
  render()
 })
 $('content').addEventListener('change', e => {
- if (['cuisine','nutrient','category','goal','new-only','bank-only','focus-filter'].includes(e.target.id)) {
+ if (['cuisine','nutrient','category','goal','collection','diet-filter','focus-filter','match-only'].includes(e.target.id)) {
   category=$('category').value
   goal=$('goal').value
-  if (e.target.checked && e.target.id==='new-only') $('bank-only').checked=false
-  if (e.target.checked && e.target.id==='bank-only') $('new-only').checked=false
-  newOnly=$('new-only').checked
-  bankOnly=$('bank-only').checked
+  collection=$('collection').value
+  dietFilter=$('diet-filter').value
+  matchOnly=!!$('match-only')?.checked
   focusFilter=$('focus-filter').value
   cuisine=$('cuisine').value
   sortKey=$('nutrient').value
@@ -468,6 +509,7 @@ $('content').addEventListener('change', e => {
 $('detail').addEventListener('click', e => { if (e.target.id === 'close' || e.target === $('detail')) $('detail').close() })
 if (!pendingPrenatal && profileComplete(profile)) {
  loadPlan()
+ matchOnly=query.has('matches')
  const button = $('regenerate')
  button.onclick = () => {
   const previous = plan

@@ -64,20 +64,20 @@ const recordStates = {
 //  {group:'salty', maxG:10}    total grams from the group at most this much
 //  {group:'vegetables', minG:150}
 const conditions = {
- thyroid:{label:'Hypothyroidism', summary:'Provides protein and foods that supply selenium, iodine or zinc, which the thyroid uses.',
+ thyroid:{label:'Manage Hypothyroidism', summary:'Provides protein and foods that supply selenium, iodine or zinc, which the thyroid uses.',
   rules:[
    {anyOf:'thyroidNutrients', why:'Includes eggs, fish, dairy, poultry or seeds, which supply selenium, iodine or zinc'},
    {n:'protein', min:{main:25,breakfast:18,smoothie:15}, why:'{v} g protein helps keep you full'},
    {n:'fiber', min:{main:7,breakfast:5,smoothie:5}, why:'{v} g fiber supports regular digestion, which hypothyroidism can slow'},
    {n:'selenium', min:{main:20,breakfast:15,smoothie:10}, why:'{v} µg selenium'}
   ]},
- anemia:{label:'Anemia (iron deficiency)', summary:'Combines iron with vitamin C, which improves absorption of iron from plant foods, plus folate.',
+ anemia:{label:'Manage Anemia', summary:'Pairs iron with vitamin C to aid plant iron absorption and provides folate. This filter addresses iron intake. Anemia can have other causes.',
   rules:[
    {n:'iron', min:{main:4,breakfast:3,smoothie:3}, why:'{v} mg iron'},
    {n:'vitC', min:{main:25,breakfast:25,smoothie:30}, why:'{v} mg vitamin C in the same meal helps absorb plant iron'},
    {n:'folate', min:{main:100,breakfast:80,smoothie:60}, why:'{v} µg folate, needed to make red blood cells'}
   ]},
- insulinResistance:{label:'Insulin resistance', summary:'High fiber and protein with moderate carbohydrate, so the meal digests steadily.',
+ insulinResistance:{label:'Manage insulin resistance', summary:'High fiber and protein with moderate carbohydrate, so the meal digests steadily.',
   rules:[
    {n:'fiber', min:{main:10,breakfast:8,smoothie:7}, why:'{v} g fiber slows how quickly the carbohydrate is absorbed'},
    {n:'protein', min:{main:25,breakfast:20,smoothie:18}, why:'{v} g protein'},
@@ -86,7 +86,7 @@ const conditions = {
    {group:'refinedStarch', maxG:0, why:'No refined grains'},
    {n:'satFat', max:5, why:'{v} g saturated fat'}
   ]},
- diabetes:{label:'Pre-diabetes / diabetes', summary:'Moderate, steady carbohydrate from whole foods, with fiber and protein.',
+ diabetes:{label:'Manage pre-diabetes/diabetes', summary:'Moderate, steady carbohydrate from whole foods, with fiber and protein.',
   rules:[
    {n:'fiber', min:{main:8,breakfast:6,smoothie:6}, why:'{v} g fiber'},
    {n:'protein', min:{main:20,breakfast:15,smoothie:15}, why:'{v} g protein'},
@@ -94,7 +94,7 @@ const conditions = {
    {n:'addedSugar', max:0, why:'No added sugar'},
    {group:'refinedStarch', maxG:60, why:'Little or no refined grain'}
   ]},
- bloodPressure:{label:'High blood pressure', summary:'Lower in sodium and saturated fat, rich in vegetables and potassium, in the style of the DASH diet.',
+ bloodPressure:{label:'Manage high blood pressure', summary:'Lower in sodium and saturated fat, rich in vegetables and potassium, in the style of the DASH diet.',
   rules:[
    {n:'sodium', max:{main:600,breakfast:450,smoothie:200}, why:'{v} mg sodium'},
    {n:'potassium', min:{main:700,breakfast:500,smoothie:500}, why:'{v} mg potassium'},
@@ -109,7 +109,7 @@ const conditions = {
    {anyOf:'solubleFiber', why:'Includes oats, legumes, flax, chia, apple or avocado for soluble fiber'},
    {n:'fiber', min:{main:8,breakfast:6,smoothie:6}, why:'{v} g fiber'}
   ]},
- constipation:{label:'Constipation', summary:'High in fiber. Drink water through the day and increase fiber gradually.',
+ constipation:{label:'Manage constipation', summary:'High in fiber. Drink water through the day and increase fiber gradually.',
   rules:[
    {n:'fiber', min:{main:10,breakfast:8,smoothie:7}, why:'{v} g fiber'},
    {group:'vegetables', minG:{main:100,breakfast:0,smoothie:0}, why:'Includes vegetables'}
@@ -176,7 +176,7 @@ const dietStyles = {
 // Reference warnings for recipe evaluation. Setup does not collect medications.
 const medications = {
  levothyroxine:{label:'Thyroid medicine (levothyroxine)', when:r=>r.any('soy'),
-  warning:'Contains soy, which can reduce absorption of thyroid medicine. Ask about spacing it from this meal.'},
+  warning:'If you take levothyroxine, ask your pharmacist about timing. The soy in this dish can affect how much medicine you absorb.'},
  levothyroxineTiming:{label:'Thyroid medicine (levothyroxine)', when:()=>true, planOnly:true,
   warning:'Calcium-rich, high-fiber and soy foods, and iron supplements, can reduce absorption. Take it as prescribed, usually on an empty stomach, and ask about spacing it from meals.'},
  warfarin:{label:'Warfarin', when:r=>r.any('vitaminK'),
@@ -196,7 +196,7 @@ const conflicts = [
 
 // Maximum storage by recipe kind (FoodSafety.gov cold storage chart: cooked leftovers 3–4 days).
 const healthySnack = {
- summary:'A small serving with produce, fiber and protein and no added sugar.',
+ label:'Balanced snack', summary:'A small serving with produce, fiber and protein and no added sugar.',
  rules:[
   {n:'kcal',max:300,why:'{v} kcal per snack'},
   {n:'fiber',min:3,why:'{v} g fiber'},
@@ -208,6 +208,28 @@ const healthySnack = {
  ]
 }
 const storageLimits = {snack:{fridgeDays:1,freezeMonths:0},main:{fridgeDays:4,freezeMonths:3}, breakfast:{fridgeDays:4,freezeMonths:3}, smoothie:{fridgeDays:1,freezeMonths:3}}
+
+// Per-snack criteria for the same condition screens. A smaller portion has
+// its own nutrient thresholds, while exclusions such as added sugar stay fixed.
+const snackThresholds = {
+ thyroid:{protein:10,fiber:4,selenium:6},
+ anemia:{iron:2,vitC:15,folate:50},
+ insulinResistance:{fiber:4,protein:10,netCarbs:18,satFat:3},
+ diabetes:{fiber:4,protein:9,netCarbs:20},
+ bloodPressure:{sodium:300,potassium:300,satFat:3,vegetables:50},
+ cholesterol:{satFat:3,fiber:4},
+ constipation:{fiber:4,vegetables:40}
+}
+const snackConditions=Object.fromEntries(Object.entries(conditions).map(([key,def])=>{
+ const limits=snackThresholds[key]
+ const rules=def.rules.map(rule=>{
+  const limit=limits[rule.n||rule.group]
+  if (limit===undefined) return rule
+  const field=rule.group?'minG':rule.min===undefined?'max':'min'
+  return {...rule,[field]:limit}
+ })
+ return [key,{...def,rules}]
+}))
 
 // Minimum recipes per tag for the library. meals limits which meal types count.
 const libraryTargets = [
