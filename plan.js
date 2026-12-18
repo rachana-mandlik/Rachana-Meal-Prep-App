@@ -42,7 +42,7 @@ function loadPlan() {
    return ids.every(id=>valid.has(id))
   })))
  plan = usable ? {...saved, bought:Array.isArray(saved.bought) ? saved.bought : []} : {signature, picks:choosePicks(profile), bought:[]}
- if (usable) plan.picks.forEach((p,n)=>completeSmoothies(p,tracks[n]))
+ if (usable) plan.picks.forEach((p,n)=>completeDailyPicks(p,tracks[n]))
  refreshWeek()
 }
 let weekData
@@ -351,9 +351,11 @@ function recipeDetail(r) {
  ${[...e.proxies, ...(e.estimated.length ? ['Not counted in nutrition: ' + e.estimated.join(', ') + '.'] : [])].map(t => `<p><small>${esc(t)}</small></p>`).join('')}`
 }
 
-let matchOnly=false
-let bankOnly=new URLSearchParams(location.search).has('bank'), focusFilter=''
-let cuisine='', category='', goal='', newOnly=new URLSearchParams(location.search).has('new'), sortKey='protein', shown=12
+const query=new URLSearchParams(location.search)
+let matchOnly=false, focusFilter=''
+let collection=Object.keys(catalogCollections).find(k=>query.has(k))||''
+let dietFilter=Object.hasOwn(dietTypes,query.get('diet'))?query.get('diet'):''
+let cuisine='', category='', goal='', sortKey='protein', shown=12
 function tagGroup(e,kind,label) {
  const tags=Object.values(e.tags).filter(visibleTag).filter(t=>t.kind===kind)
  return `<div class="catalog-tags ${kind}"><strong>${label}</strong>
@@ -361,8 +363,10 @@ function tagGroup(e,kind,label) {
 }
 function catalogResults() {
  const savedOnly=tab==='favorites'
- const rows=savedOnly?catalogRows('','').filter(r=>favorites.has(r.id)):catalogRows(cuisine,sortKey,category,goal,newOnly,bankOnly,focusFilter,matchOnly ? profile : null)
- if (!savedOnly && !rows.length) return '<p role="status">No matches. Try another meal, cuisine or goal.</p>'
+ const rows=savedOnly?catalogRows('','').filter(r=>favorites.has(r.id)):catalogRows(cuisine,sortKey,category,goal,{
+  collection,diet:dietFilter,focus:focusFilter,profile:matchOnly?profile:null
+ })
+ if (!savedOnly && !rows.length) return '<p role="status">No matches. Try another collection, diet or meal.</p>'
  const limit=savedOnly?rows.length:shown
  if(savedOnly&&!rows.length) return '<p>Tap the ♡ on a recipe in Plan or All recipes to save it here.</p>'
  return `<p role="status">Showing ${Math.min(limit,rows.length)} of ${rows.length} recipes · per serving</p>
@@ -385,9 +389,11 @@ const catalogGoals={...planningGoals,...Object.fromEntries(Object.entries(goals)
 function catalogView() {
  return `
  ${plan?`<label class="new-only match-only"><input type="checkbox" id="match-only"${matchOnly?' checked':''}> Match my Health Focus, goals and meal preferences</label>`:''}
- <label class="new-only"><input type="checkbox" id="bank-only" ${bankOnly?' checked':''}> Cuisine collection · ${healthRecipes.filter(r=>r.bank).length} recipes</label>
- <label class="new-only"><input type="checkbox" id="new-only" ${newOnly?' checked':''}> Online adaptations · ${healthRecipes.filter(r=>r.collection).length} additions</label>
  <div class="catalog-filters">
+ <label class="collection-filter">Collection<select id="collection"><option value="">All collections</option>
+ ${Object.entries(catalogCollections).map(([id,group])=>`<option value="${id}"${collection===id?' selected':''}>${group.label} · ${healthRecipes.filter(group.includes).length}</option>`).join('')}</select></label>
+ <label>Diet<select id="diet-filter"><option value="">All diets</option>
+ ${Object.entries(dietTypes).map(([id,d])=>`<option value="${id}"${dietFilter===id?' selected':''}>${esc(d.label)}</option>`).join('')}</select></label>
  <label>Meal<select id="category"><option value="">All meals</option>
  ${Object.entries(categories).map(([id,label])=>`<option value="${id}"${category===id?' selected':''}>${label}</option>`).join('')}</select></label>
  <label>Health Focus<select id="focus-filter"><option value="">All focuses</option>
@@ -472,14 +478,12 @@ $('content').addEventListener('click', e => {
  render()
 })
 $('content').addEventListener('change', e => {
- if (['cuisine','nutrient','category','goal','new-only','bank-only','focus-filter','match-only'].includes(e.target.id)) {
+ if (['cuisine','nutrient','category','goal','collection','diet-filter','focus-filter','match-only'].includes(e.target.id)) {
   category=$('category').value
   goal=$('goal').value
-  if (e.target.checked && e.target.id==='new-only') $('bank-only').checked=false
-  if (e.target.checked && e.target.id==='bank-only') $('new-only').checked=false
-  newOnly=$('new-only').checked
+  collection=$('collection').value
+  dietFilter=$('diet-filter').value
   matchOnly=!!$('match-only')?.checked
-  bankOnly=$('bank-only').checked
   focusFilter=$('focus-filter').value
   cuisine=$('cuisine').value
   sortKey=$('nutrient').value
@@ -496,7 +500,7 @@ $('content').addEventListener('change', e => {
 $('detail').addEventListener('click', e => { if (e.target.id === 'close' || e.target === $('detail')) $('detail').close() })
 if (!pendingPrenatal && profileComplete(profile)) {
  loadPlan()
- matchOnly=new URLSearchParams(location.search).has('matches')
+ matchOnly=query.has('matches')
  const button = $('regenerate')
  button.onclick = () => {
   const previous = plan

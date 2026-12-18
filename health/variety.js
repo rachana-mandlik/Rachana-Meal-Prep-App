@@ -1,7 +1,7 @@
 // Each kitchen supplies ten local produce combinations, two foundations for
 // blended drinks and a signature finish. Weights are edible grams. Row order
 // is part of the stored recipe ID, so new combinations should be appended.
-;(() => {
+const regionalRecipes = (() => {
  const kitchens = [
  ['US','American','paprika2','carrot160 celery50','tomato165 pepper60',`
 Sweet corn & tomato|corn60 tomato125 pepper95
@@ -368,4 +368,5 @@ Tomato rice|brownRice60 tomato145 spinach85`]
    }
   }
  }
+ return {kitchens,drinkSteps,dishName}
 })()

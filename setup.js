@@ -18,7 +18,6 @@ if (!location.pathname.endsWith('/setup.html') && !draft && saved.step===4 && pr
 }
 let state=draft ? cleanProfile(draft) : {...saved,step:0}
 state.schema=2
-if (state.diets.smoothie.includes('vegetarian')) state.diets.smoothie=['any']
 function saveDraft() { try {sessionStorage.setItem(draftKey,JSON.stringify(state))} catch {} }
 function box(name,value,label,meal='') {
  const id=[name,meal||'all',value.replaceAll(' ','-')].join('-')
@@ -90,7 +89,7 @@ const mealArt={smoothie:'h007',breakfast:'h006',lunch:'h039',dinner:'h001',snack
 function mealsView() {
  return (windowActive(state)?'<p>Choose one diet per meal. We can combine several courses to meet the daily targets.</p>':'')+Object.entries(mealChoices).map(([m,label])=>{
   const selected=state.meals.includes(m)
-  const diets=m==='smoothie'?['any','vegan']:Object.keys(planDiets).filter(d=>!(m==='snack'&&d==='eggetarian'))
+  const diets=m==='smoothie'?['any','vegetarian','vegan']:Object.keys(planDiets).filter(d=>!(m==='snack'&&d==='eggetarian'))
   return `<fieldset class="meal-choice" aria-label="${label}">
   <label class="meal-toggle"><img src="photos/dishes/${mealArt[m]}.webp?v=2" alt="">
   ${label}<input type="checkbox" id="meals-all-${m}" data-field="meals" value="${m}"${selected?' checked':''}></label>

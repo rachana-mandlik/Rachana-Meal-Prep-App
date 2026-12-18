@@ -40,7 +40,8 @@ function cleanProfile(saved) {
  }
  if (state.meals.includes('smoothie')) {
   const veganOnly=state.diets.smoothie.includes('vegan') && !state.diets.smoothie.includes('vegetarian')
-  state.diets.smoothie=[veganOnly?'vegan':state.schema===1?'vegetarian':'any']
+  const vegetarian=state.schema===1 || state.diets.smoothie.includes('vegetarian')
+  state.diets.smoothie=[veganOnly?'vegan':vegetarian?'vegetarian':'any']
  }
  if (!state.cuisines.includes('Other')) state.otherFoods=[]
  return state

@@ -89,11 +89,16 @@ function choosePicks(profile, previous = [], history = []) {
   return picks
  })
 }
-// Top up plans from the three-smoothie rotation without replacing other meals.
-function completeSmoothies(picks, track) {
- if (picks.window || !track.meals.includes('smoothie')) return
- const pool = candidates('smoothie',track).map(c=>c.r.id)
- picks.smoothie = [...new Set([...picks.smoothie.filter(id=>pool.includes(id)), ...pool])].slice(0,rotationSize.smoothie)
+// When the library grows, keep eligible saved choices in their original
+// order and fill previously empty days with distinct dishes.
+function completeDailyPicks(picks,track) {
+ if (picks.window) return
+ for (const meal of ['smoothie','snack']) {
+  if (!track.meals.includes(meal)) continue
+  const pool=new Set(candidates(meal,track).map(c=>c.r.id))
+  const kept=(picks[meal] || []).filter(id=>pool.has(id))
+  picks[meal]=[...new Set([...kept,...pool])].slice(0,rotationSize[meal])
+ }
 }
 // The next candidate after the current pick that is not already on the plan.
 function swapPick(allPicks, trackIndex, track, meal, index) {

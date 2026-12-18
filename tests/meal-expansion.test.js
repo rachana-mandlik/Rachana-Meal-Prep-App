@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Load the same classic scripts as plan.html, without the DOM.
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
+ 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }
@@ -22,7 +22,7 @@ test('distinct source-linked additions, catalog coverage and healthy servings',(
  assert.equal(new Set(catalog.map(r=>r.id)).size,catalog.length)
  assert.equal(new Set(pantry.ingredients.map(p=>p.ingredient_id)).size,pantry.ingredients.length)
  for (const [collection,count] of Object.entries(expected)) {
-  assert.equal(catalogRows('','protein',collection,'healthy',true).length,count)
+  assert.equal(catalogRows('','protein',collection,'healthy',{collection:'new'}).length,count)
  }
  for (const r of healthRecipes) assert.deepEqual(validateRecipe(r),[])
  for (const r of additions) {
@@ -43,8 +43,8 @@ test('breakfast nutrient coverage and all six smoothie goals',()=>{
  for (const [key,min] of Object.entries({vitC:40,vitA:200,iron:4,calcium:250,folate:120,fiber:8})) {
   assert.ok(breakfasts.filter(r=>evaluated(r).nutrition.value[key]>=min).length>=5,key)
  }
- assert.ok(catalogRows('','calcium','breakfast','omega3',true).length>=10)
- for (const goal of Object.keys(goals)) assert.ok(catalogRows('','', 'smoothie',goal,true).length,goal)
+ assert.ok(catalogRows('','calcium','breakfast','omega3',{collection:'new'}).length>=10)
+ for (const goal of Object.keys(goals)) assert.ok(catalogRows('','', 'smoothie',goal,{collection:'new'}).length,goal)
 })
 
 test('smoothies never wrap, even in old, duplicate or restricted plans',()=>{
@@ -56,7 +56,7 @@ test('smoothies never wrap, even in old, duplicate or restricted plans',()=>{
  assert.equal(new Set(ids).size,7)
  const old={smoothie:[ids[0],ids[0],ids[2]],main:picks[0].main}
  assert.equal(weekFor(old,['smoothie']).flat().length,2)
- completeSmoothies(old,track)
+ completeDailyPicks(old,track)
  assert.equal(new Set(old.smoothie).size,7)
  assert.deepEqual(old.smoothie.slice(0,2),[ids[0],ids[2]])
  assert.deepEqual(old.main,picks[0].main)
@@ -105,15 +105,15 @@ test('each built-in recipe has its own WebP image',()=>{
 })
 
 test('cuisine collection combines slot, nutrient and focus filters independently',()=>{
- assert.equal(catalogRows('','protein','','',false,true).length,2000)
+ assert.equal(catalogRows('','protein','','',{collection:'bank'}).length,3080)
  for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
   for (const slot of ['lunch','dinner','soup','breakfast']) {
-   const rows=catalogRows(style,'protein',slot,'',false,true)
+   const rows=catalogRows(style,'protein',slot,'',{collection:'bank'})
    assert.ok(rows.length>=10)
    assert.ok(rows.every(r=>r.style===style && r.slot===slot))
   }
   for (const focus of ['t1','t2','t3','weightLoss','weightGain','postpartum','menopause','window']) {
-   const choices=catalogRows(style,'calcium','','',false,true,focus)
+   const choices=catalogRows(style,'calcium','','',{collection:'bank',focus})
    assert.ok(choices.length>=5,style+' '+focus)
    assert.ok(choices.every(r=>focusKeys(r).includes(focus)))
   }
@@ -133,47 +133,64 @@ test('the main Health Focus list uses the saved condition keys and the new label
  assert.equal(Object.fromEntries(summaryRows(previous))['Health Focus'],Object.values(labels).join(', '))
 })
 
-const focusEdition=healthRecipes.filter(r=>r.id.startsWith('f'))
 const fiveFilters=style=>cleanProfile({sex:'female',heightCm:168,cuisines:[style],
  conditions:['anemia','insulinResistance'],goals:['bloating','skinHair','protein'],
  meals:['breakfast','lunch','dinner','soup','snack','smoothie']})
 
-test('all 108 cuisine and meal combinations have ten new matches with all five preferences',()=>{
- assert.equal(focusEdition.length,1080)
- const original=healthRecipes.filter(r=>!r.id.startsWith('f'))
- const titles=new Set(original.map(r=>r.title.toLowerCase()))
- const signature=r=>r.ingredients.map(i=>i.id).sort().join(',')
- const ingredientSets=new Set(original.map(signature))
- for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
-  const profile=fiveFilters(style)
-  const track=trackList(profile)[0]
-  for (const slot of profile.meals) {
-   const group=style+' '+slot
-   const offered=candidates(slot,track).map(c=>c.r)
-   assert.ok(offered.length>=10,group)
-   assert.ok(offered.every(r=>track.conditions.every(k=>evaluated(r).tags[k]?.status==='earned')), group)
-   const matching=catalogRows(style,'protein',slot,'',false,false,'',profile)
-   const recipes=focusEdition.filter(r=>r.style===style && r.slot===slot)
-   assert.equal(recipes.length,10,group)
-   for (const r of recipes) {
-    assert.ok(offered.includes(r)&&matching.includes(r),r.id)
-    assert.ok(profile.goals.every(goal=>focusKeys(r).includes(goal)),r.id)
-    assert.ok(cuisineMatch(r,profile)?.share>.5,r.id)
-    assert.ok(!titles.has(r.title.toLowerCase()),r.title)
-    assert.ok(!ingredientSets.has(signature(r)),r.id)
-    titles.add(r.title.toLowerCase())
-    ingredientSets.add(signature(r))
-    const {nutrition,tags}=evaluated(r),v=nutrition.value
-    for(const k of ['anemia','insulinResistance','healthy']) assert.equal(tags[k]?.status,'earned',r.id+' '+k)
-    assert.ok(v.protein>=portionRules[r.meal].protein && v.vitC>=portionRules[r.meal].vitC,r.id)
-    assert.ok(!r.ingredients.some(i=>commonTriggers.has(nutrientLinks[i.id])),r.id)
-    assert.ok(v.iron>=({main:4,breakfast:3,smoothie:3,snack:2})[r.meal],r.id)
-    assert.equal(v.addedSugar,0,r.id)
-    assert.ok(!r.steps.join(' ').match(/Chop \.|undefined/),r.id)
+const allVegetarian=style=>cleanProfile({...fiveFilters(style),
+ diets:Object.fromEntries(Object.keys(mealChoices).map(meal=>[meal,['vegetarian']]))})
+
+for (const [prefix,diet,profileFor] of [['f','any',fiveFilters],['v','vegetarian',allVegetarian]]) {
+ test('ten distinct additions per meal and cuisine with all five filters and diet '+diet,()=>{
+  const focusEdition=healthRecipes.filter(r=>r.id.startsWith(prefix))
+  assert.equal(focusEdition.length,1080)
+  const original=healthRecipes.filter(r=>!r.id.startsWith(prefix))
+  const titles=new Set(original.map(r=>r.title.toLowerCase()))
+  const signature=r=>r.ingredients.map(i=>i.id).sort().join(',')
+  const ingredientSets=new Set(original.map(signature))
+  for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
+   const profile=profileFor(style)
+   assert.ok(profileComplete(profile))
+   const tracks=trackList(profile)
+   assert.equal(tracks.length,1)
+   const [track]=tracks
+   assert.equal(track.diet,diet)
+   assert.deepEqual(track.meals,profile.meals)
+   for (const slot of profile.meals) {
+    const group=style+' '+slot
+    const offered=candidates(slot,track).map(c=>c.r)
+    assert.ok(offered.length>=10,group)
+    if (diet==='vegetarian') {
+     for (const r of offered) {
+      assert.ok(r.ingredients.every(i=>i.id!=='ing_eggs' && pantryById[i.id].dietary_tags.includes('vegetarian')),r.id)
+     }
+    }
+    assert.ok(offered.every(r=>track.conditions.every(k=>evaluated(r).tags[k]?.status==='earned')), group)
+    const matching=catalogRows(style,'protein',slot,'',{profile})
+    const recipes=focusEdition.filter(r=>r.style===style && r.slot===slot)
+    assert.equal(recipes.length,10,group)
+    for (const r of recipes) {
+     assert.ok(offered.includes(r)&&matching.includes(r),r.id)
+     if (r.ingredients.some(i=>i.id==='ing_soya_chunks') && prefix==='v')
+      assert.match(r.steps.join(' '),/rehydrate/i,r.id)
+     assert.ok(profile.goals.every(goal=>focusKeys(r).includes(goal)),r.id)
+     assert.ok(cuisineMatch(r,profile)?.share>.5,r.id)
+     assert.ok(!titles.has(r.title.toLowerCase()),r.title)
+     assert.ok(!ingredientSets.has(signature(r)),r.id)
+     titles.add(r.title.toLowerCase())
+     ingredientSets.add(signature(r))
+     const {nutrition,tags}=evaluated(r),v=nutrition.value
+     for(const k of ['anemia','insulinResistance','healthy']) assert.equal(tags[k]?.status,'earned',r.id+' '+k)
+     assert.ok(v.protein>=portionRules[r.meal].protein && v.vitC>=portionRules[r.meal].vitC,r.id)
+     assert.ok(!r.ingredients.some(i=>commonTriggers.has(nutrientLinks[i.id])),r.id)
+     assert.ok(v.iron>=({main:4,breakfast:3,smoothie:3,snack:2})[r.meal],r.id)
+     assert.equal(v.addedSugar,0,r.id)
+     assert.ok(!r.steps.join(' ').match(/Chop \.|undefined/),r.id)
+    }
    }
   }
- }
-})
+ })
+}
 
 test('the same conditions apply to display, saved answers, swaps, groceries and regeneration',()=>{
  const p=fiveFilters('Indian')
@@ -198,10 +215,59 @@ test('the same conditions apply to display, saved answers, swaps, groceries and 
   assert.ok(filtered.length && filtered.every(r=>focusKeys(r).includes(goal)),goal)
  }
  for(const k of Object.keys(conditions)) {
-  const filtered=catalogRows('','protein','','',false,false,k)
+  const filtered=catalogRows('','protein','','',{focus:k})
   assert.ok(filtered.length && filtered.every(r=>evaluated(r).tags[k]?.status==='earned'),k)
  }
  const allergies={...p,allergies:['soy','eggs','dairy']}
  const eligible=matchingRecipeIds(allergies)
  for (const id of eligible) assert.ok(fitsProfile(recipeById[id],trackList(allergies)[0]))
+})
+
+test('vegetarian recipes stay discoverable without a plan and with saved meal preferences',()=>{
+ const rows=catalogRows('','protein','','',{collection:'vegetarian'})
+ assert.equal(rows.length,1080)
+ const vegetarian=catalogRows('','protein','','',{diet:'vegetarian'})
+ assert.ok(vegetarian.length>rows.length)
+ assert.ok(vegetarian.every(r=>evaluated(r).diets.includes('vegetarian')))
+ for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
+  const profile=allVegetarian(style)
+  assert.deepEqual(cleanProfile(JSON.parse(JSON.stringify(profile))).diets,profile.diets)
+  for (const slot of profile.meals) {
+   const dishes=catalogRows(style,'protein',slot,'skinHair',{
+    profile,diet:'vegetarian',collection:'vegetarian',focus:'insulinResistance'
+   })
+   assert.equal(dishes.length,10,style+' '+slot)
+   assert.ok(dishes.every(r=>r.style===style && r.slot===slot && r.id.startsWith('v')))
+  }
+ }
+})
+
+test('vegetarian plans fill earlier snack gaps, keep choices and honor additional exclusions',()=>{
+ const p=allVegetarian('Indian')
+ const track=trackList(p)[0]
+ const picks=choosePicks(p)
+ const saved=picks[0]
+ const prefix=saved.snack.slice(0,4)
+ saved.snack=prefix.slice()
+ const before=JSON.parse(JSON.stringify(saved))
+ completeDailyPicks(saved,track)
+ assert.deepEqual(saved.snack.slice(0,4),prefix)
+ assert.equal(new Set(saved.snack).size,7)
+ assert.deepEqual({...saved,snack:prefix},before)
+ for (const slot of p.meals) assert.ok(swapPick(picks,0,track,slot,0))
+ for (const weekPicks of [picks,choosePicks(p,picks)]) {
+  const days=weekFor(weekPicks[0],p.meals)
+  assert.ok(days.every(day=>day.length===6))
+  for (const dish of days.flat()) assert.ok(fitsProfile(recipeById[dish.id],track))
+  for (const slot of ['snack','smoothie']) assert.equal(new Set(weekPicks[0][slot]).size,7)
+  const groceries=groceryList([days]).flatMap(g=>g.items)
+  assert.ok(groceries.length>0)
+  assert.ok(groceries.every(i=>i.id!=='ing_eggs' && pantryById[i.id].dietary_tags.includes('vegetarian')))
+  for(const session of sessions) sessionSteps([days],session)
+ }
+ for(const allergy of ['soy','dairy','gluten','treeNuts','sesame']) {
+  const filtered=catalogRows('Indian','protein','','',{profile:{...p,allergies:[allergy]},collection:'vegetarian'})
+  assert.ok(filtered.length>0 && filtered.length<60,allergy)
+  assert.ok(filtered.every(r=>!evaluated(r).allergens.some(t=>allergyGroups[allergy].tags.includes(t))))
+ }
 })

@@ -35,10 +35,18 @@ function matchesGoal(r,goal) {
  if (Object.hasOwn(planningGoals,goal)) return focusKeys(r).includes(goal)
  return evaluated(r).tags[goal]?.status==='earned'
 }
-function catalogRows(cuisine,key,category='',goal='',newOnly=false,bankOnly=false,focus='',profile=null) {
+const catalogCollections={
+ bank:{label:'Cuisine collection',includes:r=>r.bank},
+ vegetarian:{label:'New vegetarian recipes',includes:r=>r.edition==='vegetarian'},
+ new:{label:'Online adaptations',includes:r=>r.collection}
+}
+function catalogRows(cuisine,key,category='',goal='',filters={}) {
+ const {collection,profile,focus,diet}=filters
  const value = r=>evaluated(r).nutrition.value[key] ?? -Infinity
  const matches=profile ? matchingRecipeIds(profile,category) : null
- return catalog.filter(r=>!matches||matches.has(r.id)).filter(r=>(!newOnly || r.collection) && (!bankOnly || r.bank))
+ return catalog.filter(r=>!matches||matches.has(r.id))
+  .filter(r=>!collection || catalogCollections[collection].includes(r))
+  .filter(r=>!diet || evaluated(r).diets.includes(diet))
   // Takeaway dishes are planner mains, but have their own collection when browsing.
   .filter(r=>matchesCategory(r,category))
   .filter(r=>!cuisine || catalogCuisine(r)===cuisine)

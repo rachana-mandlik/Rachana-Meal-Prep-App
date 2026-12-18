@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/window','health/matching','health/profile','health/plan-engine','health/cooking']) {
+ 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/window','health/matching','health/profile','health/plan-engine','health/cooking']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }
@@ -165,7 +165,7 @@ test('soup planning, swaps, groceries and prep preserve strict filters',()=>{
 
 test('each cuisine has a distinct pantry-majority collection and earns its focus coverage',()=>{
  const rows=healthRecipes.filter(r=>r.bank)
- assert.equal(rows.length,2000)
+ assert.equal(rows.length,3080)
  for (const key of [r=>r.id,r=>r.title.toLowerCase(),r=>r.ingredients.map(i=>i.id).sort().join(',')])
   assert.equal(new Set(rows.map(key)).size,rows.length)
  for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
@@ -187,7 +187,7 @@ test('each cuisine has a distinct pantry-majority collection and earns its focus
    }
   }
   const counts=['breakfast','soup','lunch','dinner','smoothie','snack'].map(s=>local.filter(r=>r.slot===s).length)
-  assert.deepEqual(counts,style==='Indian'?[28,24,29,29,10,10]:[22,20,24,24,10,10],style)
+  assert.deepEqual(counts,style==='Indian'?[38,34,39,39,20,20]:[32,30,34,34,20,20],style)
   for(const key of ['t1','t2','t3','postpartum','menopause','window','weightLoss','weightGain'])
    assert.ok(local.filter(r=>focusKeys(r).includes(key)).length>=5,style+' '+key)
  }
