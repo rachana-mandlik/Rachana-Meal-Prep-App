@@ -96,7 +96,7 @@ function evaluateRecipe(recipe) {
 // Returns a list of problems with the recipe's format and data. Empty means valid.
 function validateRecipe(r) {
  const e = [], say = m => e.push(`${r.id || '?'} ${r.title || ''}: ${m}`)
- if (!/^(?:h\d{3}|w[A-Z]{2}[bsld]?\d{2}|[fvp][A-Z]{2}[bsldxm]\d{2})$/.test(r.id)) say('invalid permanent recipe id')
+ if (!/^(?:h\d{3}|w[A-Z]{2}[bsld]?\d{2}|[fvpg][A-Z]{2}[bsldxm]\d{2})$/.test(r.id)) say('invalid permanent recipe id')
  for (const f of ['title', 'style', 'inspiration']) if (typeof r[f] !== 'string' || !r[f]) say('missing ' + f)
  if (!mealTypes.includes(r.meal)) say('meal must be ' + mealTypes.join(', '))
  const t = r.time || {}

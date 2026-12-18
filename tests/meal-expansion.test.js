@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Load the same classic scripts as plan.html, without the DOM.
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/prenatal','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
+ 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/prenatal','health/lean','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }
@@ -105,7 +105,7 @@ test('each built-in recipe has its own WebP image',()=>{
 })
 
 test('cuisine collection combines slot, nutrient and focus filters independently',()=>{
- assert.equal(catalogRows('','protein','','',{collection:'bank'}).length,4160)
+ assert.equal(catalogRows('','protein','','',{collection:'bank'}).length,4834)
  for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
   for (const slot of ['lunch','dinner','soup','breakfast']) {
    const rows=catalogRows(style,'protein',slot,'',{collection:'bank'})
@@ -349,4 +349,69 @@ test('mixed diets get complete prenatal weeks and saved sparse slots refill with
    assert.ok(filtered.every(r=>!evaluated(r).allergens.some(t=>allergyGroups[allergy].tags.includes(t))))
   }
  }
+})
+
+const sevenGoals=style=>cleanProfile({...allVegetarian(style),
+ goals:['weightLoss','bloating','gut','skinHair','bone','protein','wellbeing']})
+
+test('vegetarian weight loss with all six complementary goals offers ten choices per cuisine and slot',()=>{
+ const expected={breakfast:3,lunch:4,dinner:5,soup:6,snack:4,smoothie:10}
+ const additions=catalogRows('','protein','','',{collection:'lean'})
+ assert.equal(additions.length,674)
+ for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
+  const profile=sevenGoals(style)
+  assert.ok(profileComplete(profile))
+  const [track]=trackList(profile)
+  assert.equal(planPolicy(track).track,'weightLoss')
+  for (const [slot,count] of Object.entries(expected)) {
+   const group=style+' '+slot
+   const offered=candidates(slot,track).map(c=>c.r)
+   assert.ok(offered.length>=10,group)
+   const combined={...track,conditions:['thyroid','anemia','insulinResistance']}
+   assert.ok(candidates(slot,combined).length>=10,group+' with three additional conditions')
+   const matching=catalogRows(style,'protein',slot,'weightLoss',{profile,collection:'lean',diet:'vegetarian'})
+   assert.ok(matching.length>=count,group)
+   assert.equal(matching.length,additions.filter(r=>r.style===style && r.slot===slot).length,group)
+   for (const r of matching) {
+    assert.ok(offered.includes(r) && r.slot===slot,r.id)
+    assert.deepEqual(validateRecipe(r),[])
+    const e=evaluated(r),v=e.nutrition.value,t=portionRules[r.meal]
+    assert.ok(cuisineMatch(r,track)?.share>.5,r.id)
+    assert.ok(e.diets.includes('vegetarian') && !r.ingredients.some(i=>i.id==='ing_eggs'),r.id)
+    assert.ok(profile.goals.every(g=>focusKeys(r).includes(g)),r.id)
+    assert.ok(v.protein>=t.protein && v.fat<=t.fat && v.satFat<=3 && v.netCarbs<=t.carbs,r.id)
+    assert.ok(v.fiber>=t.fiber && v.calcium>=t.calcium && v.magnesium>=t.magnesium,r.id)
+    assert.ok(v.b6>=(slot==='snack'?.1:.25) && v.vitC>=t.vitC,r.id)
+    assert.ok(!r.ingredients.some(i=>commonTriggers.has(nutrientLinks[i.id])),r.id)
+    assert.ok(!r.steps.join(' ').match(/Chop \.|undefined/),r.id)
+   }
+  }
+  const picks=choosePicks(profile)
+  const days=weekFor(picks[0],track.meals)
+  assert.ok(days.every(day=>day.length===6),style)
+  for(const slot of ['snack','smoothie']) assert.equal(new Set(picks[0][slot]).size,7,style)
+  for(const slot of track.meals) assert.ok(swapPick(picks,0,track,slot,0),style+' '+slot)
+  assert.ok(weekFor(picks[0],track.meals).flat().every(m=>fitsProfile(recipeById[m.id],track)),style)
+ }
+})
+
+test('high-protein vegetarian recipes respect individual food exclusions and swaps',()=>{
+ const p={...sevenGoals('Indian'),cuisines:Object.keys(cuisineFoods).filter(k=>k!=='Other')}
+ const rows=catalogRows('','protein','','',{profile:p,collection:'lean'})
+ assert.equal(rows.length,674)
+ for (const allergy of ['soy','dairy','gluten','sesame']) {
+  const filtered=catalogRows('','protein','','',{profile:{...p,allergies:[allergy]},collection:'lean'})
+  assert.ok(filtered.length>0 && filtered.length<rows.length,allergy)
+  assert.ok(filtered.every(r=>!evaluated(r).allergens.some(t=>allergyGroups[allergy].tags.includes(t))))
+ }
+ const noYogurt={...p,avoid:['ing_greek_yogurt']}
+ const picks=choosePicks(noYogurt)
+ const track=trackList(noYogurt)[0]
+ for (const slot of track.meals) {
+  if (picks[0][slot].length) swapPick(picks,0,track,slot,0)
+ }
+ const days=weekFor(picks[0],track.meals)
+ assert.ok(days.flat().length>0)
+ const groceries=groceryList([days]).flatMap(g=>g.items)
+ assert.ok(groceries.every(i=>i.id!=='ing_greek_yogurt' && i.id!=='ing_eggs' && pantryById[i.id].dietary_tags.includes('vegetarian')))
 })

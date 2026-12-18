@@ -69,6 +69,9 @@ const kitchenBank = (() => {
    s.push('Whisk '+list(batter)+' with the measured water until smooth. Rest for 10 minutes. '+veg+'Cook the chopped filling'+start+' for '+cook+' minutes until tender.'+stir+flavor+' Set aside.')
    const pan=has('oliveOil')?'Brush a hot nonstick pan with the remaining oil. ':'Heat a clean nonstick pan over medium heat. '
    s.push(pan+(type==='pancake'?'Finely dice a spoonful of the filling and fold it into the batter. Cook small rounds for 3–4 minutes per side until set throughout. Spoon the rest on top.':'Spread a ladle of batter thinly and cook until crisp, about 3 minutes. Flip and cook through. Repeat, then roll up with a little filling. Serve the rest alongside.'))
+  } else if (type==='parcel') {
+   s.push(veg+'Toss with the seasoned oil. Fold into a loose parcel of baking parchment, crimping the edges shut. Bake on a tray at 200 °C for 20–25 minutes until tender.')
+   s.push('Open the parcel away from your face to release steam. Tip the contents and juices into a pan.'+stir+flavor)
   } else if (type==='tray') {
    const coat=has('oliveOil')?'Toss with the '+(spices.length?'seasoned ':'')+'oil':'Spread on a lined baking tray and brush with the warmed aromatics'
    s.push(veg+coat+' and roast at 210 °C for 20–25 minutes, turning halfway, until tender. Add delicate leaves during the last 2 minutes.'+stir+flavor)
@@ -107,7 +110,7 @@ const kitchenBank = (() => {
    if (slot!=='smoothie') steps.unshift('Wash the produce well under running water.')
    else if (keys.includes('milkLow') || keys.includes('yogurt')) steps.unshift('Use pasteurized dairy.')
   }
-  const cook=(keys.includes('chunks')?10:0)+(custom?.startsWith('Roast')?20:0)+(keys.includes('bajra')?40:0)+(keys.includes('suran')?30:0)+(type==='tray'||keys.some(k=>flour.includes(k))?28:soup||keys.some(k=>['sweetPotato','plantain','squash','gavar'].includes(k))?24:16)
+  const cook=(keys.includes('chunks')?10:0)+(custom?.startsWith('Roast')?20:0)+(keys.includes('bajra')?40:0)+(keys.includes('suran')?30:0)+(type==='tray'||type==='parcel'||keys.some(k=>flour.includes(k))?28:soup||keys.some(k=>['sweetPotato','plantain','squash','gavar'].includes(k))?24:16)
   healthRecipes.push({id,title,style,slot,bank:true,edition:options.edition,twist,meal:['breakfast','smoothie','snack'].includes(slot)?slot:'main',ingredients,steps,
    time:options.time||{prep:12,cook},targets:options.targets||[],inspiration:'Original kitchen collection',storage:options.storage||{
    fridgeDays:keys.some(k=>['rice','brownRice'].includes(k))?1:2,freezeMonths:0,

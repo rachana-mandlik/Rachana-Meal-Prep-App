@@ -37,6 +37,7 @@ function matchesGoal(r,goal) {
 }
 const catalogCollections={
  bank:{label:'Cuisine collection',includes:r=>r.bank},
+ lean:{label:'High-protein vegetarian recipes',includes:r=>r.edition==='lean'},
  prenatal:{label:'Prenatal vegetarian recipes',includes:r=>r.edition==='prenatal'},
  vegetarian:{label:'New vegetarian recipes',includes:r=>r.edition==='vegetarian'},
  new:{label:'Online adaptations',includes:r=>r.collection}
