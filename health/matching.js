@@ -168,6 +168,7 @@ function recipeMatch(r,p,e) {
  const food = i=>nutrientLinks[i.id]
  const fats = r.ingredients.filter(i=>fatFoods.has(food(i)))
  const reasons = []
+ if (p.conditions?.includes('thyroid')) reasons.push(v.selenium+' µg selenium for normal thyroid function')
  if (p.conditions?.includes('anemia')) reasons.push(v.iron+' mg iron with '+v.vitC+' mg vitamin C for plant iron absorption')
  if (p.conditions?.includes('insulinResistance')) reasons.push(v.fiber+' g fiber with '+v.netCarbs+' g net carbs and no added sugar')
  let score = cuisine?.score || 0

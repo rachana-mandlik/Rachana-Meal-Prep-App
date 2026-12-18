@@ -93,11 +93,13 @@ function choosePicks(profile, previous = [], history = []) {
 // order and fill previously empty days with distinct dishes.
 function completeDailyPicks(picks,track) {
  if (picks.window) return
- for (const meal of ['smoothie','snack']) {
-  if (!track.meals.includes(meal)) continue
+ // Older plans share one main rotation. Keep those IDs together until
+ // the next regeneration, when lunch and dinner get separate rotations.
+ for (const [meal,count] of Object.entries(neededPicks(track.meals))) {
+  if (!count || !Array.isArray(picks[meal])) continue
   const pool=new Set(candidates(meal,track).map(c=>c.r.id))
-  const kept=(picks[meal] || []).filter(id=>pool.has(id))
-  picks[meal]=[...new Set([...kept,...pool])].slice(0,rotationSize[meal])
+  const kept=picks[meal].filter(id=>pool.has(id))
+  picks[meal]=[...new Set([...kept,...pool])].slice(0,count)
  }
 }
 // The next candidate after the current pick that is not already on the plan.

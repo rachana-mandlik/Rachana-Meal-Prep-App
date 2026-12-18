@@ -31,7 +31,14 @@ function loadPlan() {
   } catch { /* Invalid signatures fall back to a fresh plan. */ }
  }
  if (Array.isArray(saved?.picks)) for (const pick of saved.picks) {
-  if (pick && typeof pick==='object') { pick.snack ??= []; pick.soup ??= [] }
+  if (pick && typeof pick==='object' && !pick.window) {
+   pick.snack ??= []
+   pick.soup ??= []
+   if (pick.main?.length===0) {
+    pick.lunch ??= []
+    pick.dinner ??= []
+   }
+  }
  }
  const usable = saved && saved.signature===signature && Array.isArray(saved.picks) && saved.picks.length===tracks.length
   && (windowActive(profile)?validWindowWeek(saved.picks,profile):
@@ -304,9 +311,11 @@ function recipeReason(r,e,matches) {
   if (amount(top)<=0) continue
   const n=healthNutrients[k]
   const label=k==='vitC'?'vitamin C':n.label.toLowerCase()
-  const benefit=label+' to '+purpose
-  if (previousIngredient===top.id) lines[0]=lines[0].slice(0,-1)+' and '+benefit+'.'
-  else lines.push(esc(pantryById[top.id].name)+' provides '+benefit+'.')
+  if (previousIngredient===top.id) lines[0]=lines[0].slice(0,-1)+', and its '+label+' can '+purpose+'.'
+  else {
+   const source=esc(pantryById[top.id].name.replace(/^./,c=>c.toLowerCase()))
+   lines.push('The '+label+' in '+source+' can '+purpose+'.')
+  }
   previousIngredient=top.id
   used.add(k)
   if (used.size===2) break
@@ -318,6 +327,7 @@ function recipeDetail(r) {
  const planned=!!plan?.picks.some(p=>Object.values(p).flat().includes(r.id))
  const matches=planned || (tab==='recipes' && matchOnly)
  const approved=cuisineSets[catalogCuisine(r)]
+ const thyroidNote=profile.conditions.includes('thyroid') && e.warnings.find(w=>w.medication==='levothyroxine')
  const excluded=profile.avoid.some(id=>r.ingredients.some(i=>i.id===id)) || profile.allergies.some(a=>allergyGroups[a].tags.some(t=>e.allergens.includes(t)))
  const eligible=!excluded && (!pregnant(profile)||prenatalSuitable(r))
  const row = (k, label) => { const n = healthNutrients[k]; return `<div><small>${label || n.label}</small>${e.nutrition.missing.has(k) ? 'No data' : `${e.nutrition.value[k]} ${n.unit}`}</div>` }
@@ -329,6 +339,7 @@ function recipeDetail(r) {
  <h2>${dishTitle(r)}</h2><p>${esc(catalogCuisine(r))} · ${courseName(r)}${r.twist?' · '+r.twist:''} · ${r.original?r.original.time+' min active prep':r.time.prep+' min prep, '+r.time.cook+' min cooking'} · 1 serving</p>
  ${pregnant(profile)?`<p class="short">${prenatalSuitable(r)?prenatalPrep:'Outside the prenatal plan. Check with your care team before using this recipe.'}</p>`:''}
  ${excluded?'<p class="short" role="alert">Contains an allergen or ingredient you avoid.</p>':''}
+ ${thyroidNote?`<p><small>${esc(thyroidNote.warning)}</small></p>`:''}
  <h3>${eligible?'Why This Works For You':'Ingredient highlights'}</h3>
  <p>${recipeReason(r,e,matches)}</p>
  ${matches && profile.schema===2 && (profile.conditions.length || profile.goals.length>1)?highlights(r,e):''}

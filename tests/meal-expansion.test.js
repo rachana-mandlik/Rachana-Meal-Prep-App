@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Load the same classic scripts as plan.html, without the DOM.
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
+ 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/prenatal','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }
@@ -105,7 +105,7 @@ test('each built-in recipe has its own WebP image',()=>{
 })
 
 test('cuisine collection combines slot, nutrient and focus filters independently',()=>{
- assert.equal(catalogRows('','protein','','',{collection:'bank'}).length,3080)
+ assert.equal(catalogRows('','protein','','',{collection:'bank'}).length,4160)
  for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
   for (const slot of ['lunch','dinner','soup','breakfast']) {
    const rows=catalogRows(style,'protein',slot,'',{collection:'bank'})
@@ -269,5 +269,84 @@ test('vegetarian plans fill earlier snack gaps, keep choices and honor additiona
   const filtered=catalogRows('Indian','protein','','',{profile:{...p,allergies:[allergy]},collection:'vegetarian'})
   assert.ok(filtered.length>0 && filtered.length<60,allergy)
   assert.ok(filtered.every(r=>!evaluated(r).allergens.some(t=>allergyGroups[allergy].tags.includes(t))))
+ }
+})
+
+const prenatalProfile=style=>cleanProfile({...allVegetarian(style),
+ weightKg:70,targetKg:62,focus:['pregnancy'],trimester:2,
+ conditions:['thyroid','anemia','insulinResistance'],
+ goals:['bloating','gut','skinHair','bone']})
+
+test('ten new egg-free dishes per slot and cuisine pass the combined prenatal filters',()=>{
+ const rows=catalogRows('','protein','','',{collection:'prenatal'})
+ assert.equal(rows.length,1080)
+ for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
+  const profile=prenatalProfile(style)
+  assert.ok(profileComplete(profile) && prenatalConflict(profile))
+  assert.equal(planPolicy(profile).track,'prenatal')
+  const track=trackList(profile)[0]
+  for (const slot of profile.meals) {
+   const group=style+' '+slot
+   const offered=new Set(candidates(slot,track).map(c=>c.r.id))
+   const matches=catalogRows(style,'iron',slot,'bone',{profile,focus:'t2',diet:'vegetarian',collection:'prenatal'})
+   assert.equal(matches.length,10,group)
+   for (const r of matches) {
+    assert.ok(offered.has(r.id) && r.slot===slot && r.style===style,r.id)
+    assert.ok(prenatalSuitable(r) && cuisineMatch(r,track)?.share>.5,r.id)
+    assert.match(r.steps.join(' '),/wash|rinse/i,r.id)
+    if (r.ingredients.some(i=>['yogurt','milkLow','cheddar','ricotta','mozzarella','feta'].includes(pantryFoods[i.id]))) {
+     assert.match(r.steps.join(' '),/pasteurized/i,r.id)
+    }
+    assert.deepEqual(validateRecipe(r),[])
+    const e=evaluated(r)
+    assert.ok(e.diets.includes('vegetarian') && !r.ingredients.some(i=>i.id==='ing_eggs'),r.id)
+    if (gramsIn(r,'soy')) assert.ok(e.warnings.some(w=>w.medication==='levothyroxine'),r.id)
+    for (const key of [...track.conditions,'healthy']) assert.equal(e.tags[key]?.status,'earned',r.id+' '+key)
+    for (const trimester of [1,2,3]) {
+     const match=recipeMatch(r,{...track,trimester,goals:[...track.goals,'protein','wellbeing']},e)
+     assert.ok(match,r.id)
+     assert.match(match.reasons.join(' '),/selenium/)
+    }
+    if (r.ingredients.some(i=>i.id==='ing_soya_chunks')) assert.match(r.steps.join(' '),/rehydrate/i)
+   }
+  }
+ }
+})
+
+test('mixed diets get complete prenatal weeks and saved sparse slots refill without losing choices',()=>{
+ for (const style of ['Thai','Turkish','European','Mediterranean','Indian']) {
+  const base=prenatalProfile(style)
+  const p=cleanProfile({...base,diets:{...base.diets,smoothie:['any']}})
+  const tracks=trackList(p)
+  assert.equal(tracks.length,2)
+  const picks=choosePicks(p)
+  const weeks=tracks.map((track,n)=>{
+   const saved=picks[n]
+   const kept={}
+   for (const slot of track.meals) {
+    kept[slot]=saved[slot].slice(0,['lunch','soup','smoothie'].includes(slot)?0:1)
+    saved[slot]=kept[slot]
+   }
+   completeDailyPicks(saved,track)
+   for (const slot of track.meals) {
+    assert.deepEqual(saved[slot].slice(0,kept[slot].length),kept[slot])
+    assert.equal(new Set(saved[slot]).size,neededPicks(track.meals)[slot])
+    assert.ok(swapPick(picks,n,track,slot,0))
+   }
+   const week=weekFor(saved,track.meals)
+   assert.ok(week.every(day=>day.length===track.meals.length))
+   assert.ok(week.flat().every(m=>fitsProfile(recipeById[m.id],track)))
+   return week
+  })
+  for(const slot of ['snack','smoothie']) assert.equal(new Set(weeks.flat(2).filter(m=>m.slot===slot).map(m=>m.id)).size,7)
+  const items=weeks.flat(2).flatMap(m=>recipeById[m.id].ingredients)
+  for(const item of groceryList(weeks).flatMap(g=>g.items)) {
+   assert.equal(item.grams,items.filter(i=>i.id===item.id).reduce((sum,i)=>sum+i.g,0))
+  }
+  for(const session of sessions) sessionSteps(weeks,session)
+  for(const allergy of ['soy','dairy','gluten','treeNuts','sesame']) {
+   const filtered=catalogRows(style,'protein','','',{profile:{...p,allergies:[allergy]},collection:'prenatal'})
+   assert.ok(filtered.every(r=>!evaluated(r).allergens.some(t=>allergyGroups[allergy].tags.includes(t))))
+  }
  }
 })

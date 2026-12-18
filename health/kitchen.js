@@ -37,7 +37,7 @@ const kitchenBank = (() => {
   const s=[]
   if (has('chunks')) s.push('Weigh the soya chunks dry. Rehydrate and cook them according to the package directions. Drain, squeeze out excess water and cut into small pieces.')
   if (has('miso')) s.push('Use plain miso without fish stock or bonito.')
-  if (keys.some(k=>['feta','cheddar','mozzarella','ricotta'].includes(k))) s.push('Choose cheese made with vegetarian rennet.')
+  if (keys.some(k=>['feta','cheddar','mozzarella','ricotta'].includes(k))) s.push('Choose pasteurized cheese made with vegetarian rennet.')
   if (has('bajra')) s.push('Soak the weighed pearl millet overnight in the fridge. Drain and simmer in fresh water for 30–40 minutes until tender, then drain.')
   if (has('beet')) s.push('Use cooked beetroot. Weigh once tender, then peel and grate.')
   if (has('suran')) s.push('Wear gloves to peel the yam. Cube and boil in plenty of water until fully tender, at least 25 minutes. Drain and discard the water. Never eat it raw.')
@@ -83,7 +83,9 @@ const kitchenBank = (() => {
   if (!isSoup && has('milkLow')) s.push('Serve with the measured portion of pasteurized milk alongside.')
   if (bread.length) s.push((assembly?'Toast the ':'Warm the ')+list(bread)+(isSoup?' until crisp and serve alongside.':assembly?' until crisp.':custom?' and keep covered until serving.':' and spoon the hot mixture on top.'))
   if (assembly) {
-   s.unshift('Toast the nuts or seeds in a dry pan over medium heat for 1–2 minutes. Set aside. Keep fresh toppings separate.'+(has('egg')?' Use a fully set egg.':'')+(has('yogurt')?' Use pasteurized yogurt.':''))
+   const crunch=keys.some(k=>['almonds','peanuts','walnuts','pumpkin','sunflower','sesame'].includes(k))
+   const toast=crunch?'Toast the nuts or seeds in a dry pan over medium heat for 1–2 minutes. Set aside. ':''
+   s.unshift(toast+'Keep fresh toppings separate.'+(has('egg')?' Use a fully set egg.':'')+(has('yogurt')?' Use pasteurized yogurt.':''))
    s.push(assembly)
    const extra=topping.filter(k=>!['egg','yogurt','lettuce'].includes(k) && !assembly.includes(k))
    if (extra.length) s.push('Finish with '+list(extra)+'.')
@@ -101,6 +103,10 @@ const kitchenBank = (() => {
   const ingredients=keys.map(key=>({id:byFood[key],g:amounts[key],state:recordStates[key]||'raw',measure:portion(key,amounts[key])}))
   const soup=slot==='soup'
   const steps=options.steps ? options.steps(keys,name) : stepsFor(type,keys,custom,options)
+  if (options.edition==='prenatal') {
+   if (slot!=='smoothie') steps.unshift('Wash the produce well under running water.')
+   else if (keys.includes('milkLow') || keys.includes('yogurt')) steps.unshift('Use pasteurized dairy.')
+  }
   const cook=(keys.includes('chunks')?10:0)+(custom?.startsWith('Roast')?20:0)+(keys.includes('bajra')?40:0)+(keys.includes('suran')?30:0)+(type==='tray'||keys.some(k=>flour.includes(k))?28:soup||keys.some(k=>['sweetPotato','plantain','squash','gavar'].includes(k))?24:16)
   healthRecipes.push({id,title,style,slot,bank:true,edition:options.edition,twist,meal:['breakfast','smoothie','snack'].includes(slot)?slot:'main',ingredients,steps,
    time:options.time||{prep:12,cook},targets:options.targets||[],inspiration:'Original kitchen collection',storage:options.storage||{

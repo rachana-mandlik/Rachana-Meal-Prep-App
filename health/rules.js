@@ -176,7 +176,7 @@ const dietStyles = {
 // Reference warnings for recipe evaluation. Setup does not collect medications.
 const medications = {
  levothyroxine:{label:'Thyroid medicine (levothyroxine)', when:r=>r.any('soy'),
-  warning:'Contains soy, which can reduce absorption of thyroid medicine. Ask about spacing it from this meal.'},
+  warning:'If you take levothyroxine, ask your pharmacist about timing. The soy in this dish can affect how much medicine you absorb.'},
  levothyroxineTiming:{label:'Thyroid medicine (levothyroxine)', when:()=>true, planOnly:true,
   warning:'Calcium-rich, high-fiber and soy foods, and iron supplements, can reduce absorption. Take it as prescribed, usually on an empty stomach, and ask about spacing it from meals.'},
  warfarin:{label:'Warfarin', when:r=>r.any('vitaminK'),
