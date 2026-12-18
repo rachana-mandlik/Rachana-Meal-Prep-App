@@ -270,3 +270,10 @@ legend{padding-inline:6px}
 .coverage th,.coverage td{padding:6px 2px;border-bottom:1px solid #d5e0c3;text-align:right}
 .coverage th:first-child{text-align:left}
 @media(min-width:780px){.catalog-filters{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.browse-matches{display:inline-block;margin:4px 0 16px;font-weight:800;font-size:15px;color:var(--green)}
+.match-only{background:var(--mint);border-radius:12px;padding:12px}
+.match-only input{flex-shrink:0}
+
+.meal-match{padding:0;background:transparent;border:0;box-shadow:none}
+.meal-match summary{font-size:13px;font-weight:800;color:var(--green);padding:4px 0}
+.meal-match[open]{margin-bottom:4px}

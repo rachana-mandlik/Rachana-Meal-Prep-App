@@ -73,7 +73,7 @@ function evaluateRecipe(recipe) {
  const tags = {}, why = []
  // Apply portion-specific rules to snacks instead of using full-meal targets.
  const definitions = recipe.meal==='snack'
-  ? [['goal',{healthy:healthySnack}],['style',{glutenFree:dietStyles.glutenFree}]]
+  ? [['condition',snackConditions],['goal',{healthy:healthySnack}],['style',{glutenFree:dietStyles.glutenFree}]]
   : [['condition',conditions],['goal',goals],['style',dietStyles]]
  for (const [kind, defs] of definitions) {
   for (const [key, def] of Object.entries(defs)) {
@@ -96,7 +96,7 @@ function evaluateRecipe(recipe) {
 // Returns a list of problems with the recipe's format and data. Empty means valid.
 function validateRecipe(r) {
  const e = [], say = m => e.push(`${r.id || '?'} ${r.title || ''}: ${m}`)
- if (!/^(?:h\d{3}|w[A-Z]{2}[bsld]?\d{2})$/.test(r.id)) say('invalid permanent recipe id')
+ if (!/^(?:h\d{3}|w[A-Z]{2}[bsld]?\d{2}|f[A-Z]{2}[bsldxm]\d{2})$/.test(r.id)) say('invalid permanent recipe id')
  for (const f of ['title', 'style', 'inspiration']) if (typeof r[f] !== 'string' || !r[f]) say('missing ' + f)
  if (!mealTypes.includes(r.meal)) say('meal must be ' + mealTypes.join(', '))
  const t = r.time || {}

@@ -24,13 +24,38 @@ const catalog = [...healthRecipes,...recipes.map(catalogLegacy),...portions.flat
 const catalogById = Object.fromEntries(catalog.map(r=>[r.id,r]))
 const cuisines = [...new Set(catalog.map(catalogCuisine))].sort()
 const categories = {soup:'Soups',smoothie:'Smoothies',breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',main:'Lunch / Dinner',takeaway:'Takeaway style',snack:'Crunchy snacks'}
-function catalogRows(cuisine,key,category='',goal='',newOnly=false,bankOnly=false,focus='') {
+function matchesCategory(r,category) {
+ if (category==='lunch'||category==='dinner'||category==='soup') return servesSlot(r,category)
+ if (category==='main' && !r.collection && soupIds.has(r.id)) return false
+ return !category || (r.collection || r.meal)===category
+}
+function matchesGoal(r,goal) {
+ if (!goal) return true
+ if (goal==='omega3') return gramsIn(r,'omega3')>0
+ if (Object.hasOwn(planningGoals,goal)) return focusKeys(r).includes(goal)
+ return evaluated(r).tags[goal]?.status==='earned'
+}
+function catalogRows(cuisine,key,category='',goal='',newOnly=false,bankOnly=false,focus='',profile=null) {
  const value = r=>evaluated(r).nutrition.value[key] ?? -Infinity
- return catalog.filter(r=>(!newOnly || r.collection) && (!bankOnly || r.bank))
+ const matches=profile ? matchingRecipeIds(profile,category) : null
+ return catalog.filter(r=>!matches||matches.has(r.id)).filter(r=>(!newOnly || r.collection) && (!bankOnly || r.bank))
   // Takeaway dishes are planner mains, but have their own collection when browsing.
-  .filter(r=>!category || (['lunch','dinner'].includes(category)?r.slot===category: (category==='soup'?soupIds.has(r.id):(r.collection || r.meal)===category)))
+  .filter(r=>matchesCategory(r,category))
   .filter(r=>!cuisine || catalogCuisine(r)===cuisine)
-  .filter(r=>!focus || focusKeys(r).includes(focus))
-  .filter(r=>!goal || (goal==='omega3' ? gramsIn(r,'omega3')>0 : evaluated(r).tags[goal]?.status==='earned'))
+  .filter(r=>!focus || (conditions[focus]?evaluated(r).tags[focus]?.status==='earned':focusKeys(r).includes(focus)))
+  .filter(r=>matchesGoal(r,goal))
   .sort((a,b)=>(key && value(b)-value(a)) || a.title.localeCompare(b.title))
+}
+
+// Use the planner's candidate pools, including each meal's diet, allergies,
+// health focuses, goals and cuisine. Only the week view limits the rotation.
+function matchingRecipeIds(profile,category='') {
+ const ids=new Set()
+ for (const track of trackList(profile)) {
+  for (const slot of track.meals) {
+   if (category && category!==slot && !(['main','takeaway'].includes(category)&&['lunch','dinner'].includes(slot))) continue
+   for (const {r} of candidates(slot,track)) ids.add(r.id)
+  }
+ }
+ return ids
 }

@@ -26,7 +26,8 @@ function cleanProfile(saved) {
   firstMeal:typeof from.firstMeal==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(from.firstMeal) ? from.firstMeal : '',
   nursing:focus.includes('postpartum')?knownValue(from.nursing,['early','later','none'],'early'):'none',
   baseKcal:focus.includes('postpartum')||focus.includes('pregnancy') ? metric(from.baseKcal,10000) : null,
-  conditions:list(from.conditions,Object.keys(conditions)),
+  // The UI shows one list. Accept both previous saves and a unified focus payload.
+  conditions:list([...(Array.isArray(from.conditions)?from.conditions:[]),...(Array.isArray(from.focus)?from.focus:[])],Object.keys(conditions)),
   goals:list(from.goals,[...new Set([...Object.keys(planningGoals),...Object.keys(goals)])]),
   meals:list(from.meals,Object.keys(mealChoices)), diets:emptyDiets(),
   allergies:list(from.allergies,Object.keys(allergyGroups)),avoid:list(from.avoid,pantry.ingredients.map(i=>i.ingredient_id)),

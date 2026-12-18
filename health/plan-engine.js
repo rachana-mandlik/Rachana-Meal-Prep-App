@@ -26,7 +26,7 @@ const mainProtein = r => r.ingredients.filter(i => proteins.includes(i.id)).sort
 function scoreRecipe(recipe, person, match) {
  const {tags} = evaluated(recipe)
  const worth = (keys, points) => keys.reduce((s, k) => s + (tags[k] ? (tags[k].status === 'earned' ? points : points / 4) : 0), 0)
- return match.score + worth(person.conditions, 3) + worth(planPolicy(person).goals, 2) + (tags.healthy ? .5 : 0)
+ return match.score + worth(planPolicy(person).goals, 2) + (tags.healthy ? .5 : 0)
 }
 function candidates(meal, person) {
  const rows=[]

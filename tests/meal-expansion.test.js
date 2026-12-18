@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Load the same classic scripts as plan.html, without the DOM.
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/kitchen','health/india','health/global','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
+ 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }
@@ -105,7 +105,7 @@ test('each built-in recipe has its own WebP image',()=>{
 })
 
 test('cuisine collection combines slot, nutrient and focus filters independently',()=>{
- assert.equal(catalogRows('','protein','','',false,true).length,920)
+ assert.equal(catalogRows('','protein','','',false,true).length,2000)
  for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
   for (const slot of ['lunch','dinner','soup','breakfast']) {
    const rows=catalogRows(style,'protein',slot,'',false,true)
@@ -118,4 +118,90 @@ test('cuisine collection combines slot, nutrient and focus filters independently
    assert.ok(choices.every(r=>focusKeys(r).includes(focus)))
   }
  }
+})
+
+test('the main Health Focus list uses the saved condition keys and the new labels',()=>{
+ const labels={
+  thyroid:'Manage Hypothyroidism',anemia:'Manage Anemia',insulinResistance:'Manage insulin resistance',
+  diabetes:'Manage pre-diabetes/diabetes',bloodPressure:'Manage high blood pressure',
+  cholesterol:'High cholesterol',constipation:'Manage constipation'
+ }
+ const keys=Object.keys(labels)
+ const previous=cleanProfile({conditions:keys})
+ assert.deepEqual(previous.conditions,keys)
+ assert.deepEqual(cleanProfile({focus:keys,conditions:['thyroid']}).conditions,keys)
+ assert.equal(Object.fromEntries(summaryRows(previous))['Health Focus'],Object.values(labels).join(', '))
+})
+
+const focusEdition=healthRecipes.filter(r=>r.id.startsWith('f'))
+const fiveFilters=style=>cleanProfile({sex:'female',heightCm:168,cuisines:[style],
+ conditions:['anemia','insulinResistance'],goals:['bloating','skinHair','protein'],
+ meals:['breakfast','lunch','dinner','soup','snack','smoothie']})
+
+test('all 108 cuisine and meal combinations have ten new matches with all five preferences',()=>{
+ assert.equal(focusEdition.length,1080)
+ const original=healthRecipes.filter(r=>!r.id.startsWith('f'))
+ const titles=new Set(original.map(r=>r.title.toLowerCase()))
+ const signature=r=>r.ingredients.map(i=>i.id).sort().join(',')
+ const ingredientSets=new Set(original.map(signature))
+ for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
+  const profile=fiveFilters(style)
+  const track=trackList(profile)[0]
+  for (const slot of profile.meals) {
+   const group=style+' '+slot
+   const offered=candidates(slot,track).map(c=>c.r)
+   assert.ok(offered.length>=10,group)
+   assert.ok(offered.every(r=>track.conditions.every(k=>evaluated(r).tags[k]?.status==='earned')), group)
+   const matching=catalogRows(style,'protein',slot,'',false,false,'',profile)
+   const recipes=focusEdition.filter(r=>r.style===style && r.slot===slot)
+   assert.equal(recipes.length,10,group)
+   for (const r of recipes) {
+    assert.ok(offered.includes(r)&&matching.includes(r),r.id)
+    assert.ok(profile.goals.every(goal=>focusKeys(r).includes(goal)),r.id)
+    assert.ok(cuisineMatch(r,profile)?.share>.5,r.id)
+    assert.ok(!titles.has(r.title.toLowerCase()),r.title)
+    assert.ok(!ingredientSets.has(signature(r)),r.id)
+    titles.add(r.title.toLowerCase())
+    ingredientSets.add(signature(r))
+    const {nutrition,tags}=evaluated(r),v=nutrition.value
+    for(const k of ['anemia','insulinResistance','healthy']) assert.equal(tags[k]?.status,'earned',r.id+' '+k)
+    assert.ok(v.protein>=portionRules[r.meal].protein && v.vitC>=portionRules[r.meal].vitC,r.id)
+    assert.ok(!r.ingredients.some(i=>commonTriggers.has(nutrientLinks[i.id])),r.id)
+    assert.ok(v.iron>=({main:4,breakfast:3,smoothie:3,snack:2})[r.meal],r.id)
+    assert.equal(v.addedSugar,0,r.id)
+    assert.ok(!r.steps.join(' ').match(/Chop \.|undefined/),r.id)
+   }
+  }
+ }
+})
+
+test('the same conditions apply to display, saved answers, swaps, groceries and regeneration',()=>{
+ const p=fiveFilters('Indian')
+ assert.deepEqual(cleanProfile({...p,conditions:[],focus:p.conditions}),p)
+ const focus=Object.fromEntries(summaryRows(p))['Health Focus']
+ assert.equal(focus,'Manage Anemia, Manage insulin resistance')
+ const track=trackList(p)[0]
+ const mismatched=healthRecipes.find(r=>!evaluated(r).tags.anemia)
+ assert.equal(recipeMatch(mismatched,{...p,goals:[],cuisines:[]},evaluated(mismatched)),null)
+ const picks=choosePicks(p)
+ for (const slot of p.meals) assert.ok(swapPick(picks,0,track,slot,0),slot)
+ for (const selection of [picks,choosePicks(p,picks)]) {
+  const week=weekFor(selection[0],p.meals)
+  assert.ok(week.every(day=>day.length===6))
+  assert.ok(week.flat().every(m=>fitsProfile(recipeById[m.id],track)))
+  for(const slot of ['smoothie','snack']) assert.equal(new Set(week.flat().filter(m=>m.slot===slot).map(m=>m.id)).size,7)
+  assert.ok(groceryList([week]).length>0)
+  for(const session of sessions) sessionSteps([week],session)
+ }
+ for (const goal of Object.keys(planningGoals)) {
+  const filtered=catalogRows('','protein','',goal)
+  assert.ok(filtered.length && filtered.every(r=>focusKeys(r).includes(goal)),goal)
+ }
+ for(const k of Object.keys(conditions)) {
+  const filtered=catalogRows('','protein','','',false,false,k)
+  assert.ok(filtered.length && filtered.every(r=>evaluated(r).tags[k]?.status==='earned'),k)
+ }
+ const allergies={...p,allergies:['soy','eggs','dairy']}
+ const eligible=matchingRecipeIds(allergies)
+ for (const id of eligible) assert.ok(fitsProfile(recipeById[id],trackList(allergies)[0]))
 })

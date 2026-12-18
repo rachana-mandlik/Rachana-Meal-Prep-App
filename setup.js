@@ -2,7 +2,7 @@
 (() => {
 const steps = [
  ['Basic Profile & Metrics','Choose the units you normally use.'],
- ['Health Focus','Select all that apply, or continue without a focus.'],
+ ['Health Focus','Select all that apply, or continue without a focus. Recipes must meet the nutrition criteria for each selected condition.'],
  ['Health Goals','Choose as many as you like. Each dish must match all selected goals.'],
  ['Which Meal Should We Plan?','Choose one or more. Select multiple diets for separate menus.'],
  ['Preferred Cuisine','Choose one or more. Most of the food in each dish, by weight, will match one selected cuisine’s ingredients. Staples don’t count.']
@@ -63,8 +63,10 @@ function focusView() {
   postpartum:`<h3>Breastfeeding</h3>${radios('nursing',{early:'0–6 months',later:'7–12 months',none:'Not nursing'},'Breastfeeding')}`,
   fasting:pregnant(state)?'<p>Fasting is off during pregnancy.</p>':`<h3>Fasting duration</h3>${radios('fastHours',{8:'8 hrs',12:'12 hrs',16:'16 hrs'},'Fasting duration')}`
  }
+ const preferences=Object.entries(conditions).map(([k,v])=>
+  `<div class="focus-choice"><div class="choices">${box('conditions',k,v.label)}</div></div>`).join('')
  return Object.entries(focusOptions).map(([k,v])=>
-  `<div class="focus-choice"><div class="choices">${box('focus',k,v)}</div>${state.focus.includes(k)&&extra[k]?`<div class="subchoices">${extra[k]}</div>`:''}</div>`).join('')+
+  `<div class="focus-choice"><div class="choices">${box('focus',k,v)}</div>${state.focus.includes(k)&&extra[k]?`<div class="subchoices">${extra[k]}</div>`:''}</div>`).join('')+preferences+
   (!pregnant(state) && (state.focus.includes('fasting') || state.focus.includes('omad'))?`<div class="metric baseline"><label for="firstMeal">First meal time</label>
    <input type="time" id="firstMeal" value="${firstMealTime(state)}"><small>Example timing for the plan. Choose a time that suits your day.</small></div>
    <div class="metric baseline"><label for="maintenanceKcal">Daily maintenance energy (kcal)</label>
@@ -72,8 +74,7 @@ function focusView() {
    <small>Enter at least 1,600 kcal using an adult maintenance estimate confirmed with your clinician, including any nursing needs. We check the whole window against this figure. Only fast with clinical guidance, especially while nursing or taking medication.</small></div>`:'')+
   (pregnant(state)||state.focus.includes('postpartum')?`<div class="metric baseline"><label for="baseKcal">Pre-pregnancy maintenance kcal/day <small>Optional</small></label>
    <div class="measure">${number('baseKcal','Pre-pregnancy maintenance kcal per day',state.baseKcal,'If known','1')}</div>
-   <small>Use an estimate from your clinician. Weight alone cannot tell us your energy needs.</small></div>`:'')+
-  `<details${state.conditions.length?' open':''}><summary>Additional health preferences</summary><p>Prioritize recipes for these needs where available.</p>${choices('conditions',conditions)}</details>`
+   <small>Use an estimate from your clinician. Weight alone cannot tell us your energy needs.</small></div>`:'')
 }
 function goalView() {
  const legacy=Object.fromEntries(state.goals.filter(k=>!planningGoals[k]).map(k=>[k,goals[k]]))
