@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Load the same classic scripts as plan.html, without the DOM.
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
+ 'health/kitchen','health/india','health/global','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }
@@ -101,5 +101,21 @@ test('each built-in recipe has its own WebP image',()=>{
   const hash = createHash('sha256').update(file).digest('hex')
   assert.ok(!images.has(hash),'Repeated image for '+recipe.title)
   images.add(hash)
+ }
+})
+
+test('cuisine collection combines slot, nutrient and focus filters independently',()=>{
+ assert.equal(catalogRows('','protein','','',false,true).length,920)
+ for (const style of Object.keys(cuisineFoods).filter(k=>k!=='Other')) {
+  for (const slot of ['lunch','dinner','soup','breakfast']) {
+   const rows=catalogRows(style,'protein',slot,'',false,true)
+   assert.ok(rows.length>=10)
+   assert.ok(rows.every(r=>r.style===style && r.slot===slot))
+  }
+  for (const focus of ['t1','t2','t3','weightLoss','weightGain','postpartum','menopause','window']) {
+   const choices=catalogRows(style,'calcium','','',false,true,focus)
+   assert.ok(choices.length>=5,style+' '+focus)
+   assert.ok(choices.every(r=>focusKeys(r).includes(focus)))
+  }
  }
 })

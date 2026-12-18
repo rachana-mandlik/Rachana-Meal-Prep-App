@@ -46,11 +46,12 @@ function batchComponent(i, r) {
   return [['eggs'],'Hard-boil in batches to fit the egg boiler. Cool and peel. Skip the boiling step in each recipe.',65]
  }
  if (food === 'prawns' || food === 'salmon') return
- if (['blackBeans','beans','chickpeas','blackEyed','whiteBeans','butterBeans','lentils'].includes(food))
+ if (['blackBeans','beans','chickpeas','blackEyed','whiteBeans','butterBeans','lentils','moong','toor'].includes(food))
   return [['burner','pressure'],'Cook separately following the pressure cooker guide for this pulse, including soaking, fill limits and release. Skip if using fully cooked beans or lentils.',95]
  if (['peas','greenBeans','corn','edamame','asparagus','drumstick','bitterGourd'].includes(food))
   return [['steamer'],'Steam until cooked through, following the pack instructions. Drain and weigh.',70]
  if (food === 'mushrooms') return [['burner','pan'],'Dry-sauté sliced mushrooms until cooked. Weigh before finishing in each dish.',60]
+ if (food==='taro') return [['burner','pot'],'Peel with gloves and boil until cooked through and soft. Discard the water. Never eat raw taro.',85]
  if (['potato','beet'].includes(food)) return [['burner','pot'],'Boil until tender. Keep whole for stuffed potatoes or wedges. Drain and weigh.',85]
  return [['burner','pot'],'Cook in a separate pot according to the package. Drain as needed, then weigh.',food==='pasta'?50:75]
 }

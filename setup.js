@@ -66,7 +66,10 @@ function focusView() {
  return Object.entries(focusOptions).map(([k,v])=>
   `<div class="focus-choice"><div class="choices">${box('focus',k,v)}</div>${state.focus.includes(k)&&extra[k]?`<div class="subchoices">${extra[k]}</div>`:''}</div>`).join('')+
   (!pregnant(state) && (state.focus.includes('fasting') || state.focus.includes('omad'))?`<div class="metric baseline"><label for="firstMeal">First meal time</label>
-   <input type="time" id="firstMeal" value="${firstMealTime(state)}"><small>Example timing for the plan. Choose a time that suits your day.</small></div>`:'')+
+   <input type="time" id="firstMeal" value="${firstMealTime(state)}"><small>Example timing for the plan. Choose a time that suits your day.</small></div>
+   <div class="metric baseline"><label for="maintenanceKcal">Daily maintenance energy (kcal)</label>
+   <div class="measure">${number('maintenanceKcal','Daily maintenance energy in kcal',state.maintenanceKcal,'Required','1')}</div>
+   <small>Enter at least 1,600 kcal using an adult maintenance estimate confirmed with your clinician, including any nursing needs. We check the whole window against this figure. Only fast with clinical guidance, especially while nursing or taking medication.</small></div>`:'')+
   (pregnant(state)||state.focus.includes('postpartum')?`<div class="metric baseline"><label for="baseKcal">Pre-pregnancy maintenance kcal/day <small>Optional</small></label>
    <div class="measure">${number('baseKcal','Pre-pregnancy maintenance kcal per day',state.baseKcal,'If known','1')}</div>
    <small>Use an estimate from your clinician. Weight alone cannot tell us your energy needs.</small></div>`:'')+
@@ -84,9 +87,9 @@ function foods(field,ids) {
 }
 const mealArt={smoothie:'h007',breakfast:'h006',lunch:'h039',dinner:'h001',snack:'h330',soup:'h167'}
 function mealsView() {
- return Object.entries(mealChoices).map(([m,label])=>{
+ return (windowActive(state)?'<p>Choose one diet per meal. We can combine several courses to meet the daily targets.</p>':'')+Object.entries(mealChoices).map(([m,label])=>{
   const selected=state.meals.includes(m)
-  const diets=m==='smoothie'?['any','vegan']:Object.keys(planDiets).filter(d=>!(['snack','soup'].includes(m)&&d==='eggetarian'))
+  const diets=m==='smoothie'?['any','vegan']:Object.keys(planDiets).filter(d=>!(m==='snack'&&d==='eggetarian'))
   return `<fieldset class="meal-choice" aria-label="${label}">
   <label class="meal-toggle"><img src="photos/dishes/${mealArt[m]}.webp?v=2" alt="">
   ${label}<input type="checkbox" id="meals-all-${m}" data-field="meals" value="${m}"${selected?' checked':''}></label>
@@ -112,6 +115,7 @@ function review() {
   return `<li><b>${label} · ${planDiets[track.diet].label}</b> · ${count} match${count===1?'':'es'}${note?` <span class="short">${note}</span>`:''}</li>`
  }))
  $('review').innerHTML=`<h3>Matching recipes</h3><ul aria-live="polite">${rows.join('')}</ul>
+ ${windowActive(p)?'<p>These are eligible courses. We check complete days when building your week. A day stays open if no combination passes.</p>':''}
  <h3>Your profile</h3><dl>${summaryRows(p).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
  ${focusText(p).map(t=>`<p>${esc(t)}</p>`).join('')}${nutritionSources(p)}
  ${p.allergies.length?'<p>Check package labels for allergens and cross-contact. Use certified gluten-free oats if avoiding gluten.</p>':''}`
@@ -136,7 +140,7 @@ function render(focusHeading=false) {
  $('progress').textContent='Step '+(state.step+1)+' of 5'
  $('steps').value=state.step+1
  $('heading').textContent=steps[state.step][0]
- $('hint').textContent=steps[state.step][1]
+ $('hint').textContent=state.step===3 && windowActive(state)?'Choose the dishes you want in your eating window.':steps[state.step][1]
  $('step').innerHTML=views[state.step]()
  $('back').disabled=state.step===0
  $('next').textContent=state.step===4?'Create plan →':'Continue →'
@@ -153,10 +157,11 @@ function readNumber(id) {
  }
  if (id==='weight') state.weightKg=metric(value*(state.weightUnit==='lb'?kgPerPound:1),700)
  if (id==='target') state.targetKg=metric(value*(state.targetUnit==='lb'?kgPerPound:1),700)
+ if (id==='maintenanceKcal') state.maintenanceKcal=metric(value,10000)
  if (id==='baseKcal') state.baseKcal=metric(value,10000)
 }
 function invalidNumber() {
- const fields={weight:'weightKg',target:'targetKg',baseKcal:'baseKcal'}
+ const fields={maintenanceKcal:'maintenanceKcal',weight:'weightKg',target:'targetKg',baseKcal:'baseKcal'}
  return [...$('step').querySelectorAll('input[type=number]')].find(el=>
   !el.validity.valid || (el.value!=='' && fields[el.id] && !state[fields[el.id]]) || (el.id==='inches' && numberValue(el.id)>=12))
 }
@@ -176,7 +181,7 @@ $('step').addEventListener('change',e=>{
  else if (field) {
   const toggle=list=>el.checked?[...list,el.value]:list.filter(v=>v!==el.value)
   if (field==='diets') {
-   const single=meal==='smoothie'||el.value==='any'
+   const single=windowActive(state)||meal==='smoothie'||el.value==='any'
    state.diets[meal]=single?[el.checked?el.value:'any']:toggle(state.diets[meal]).filter(k=>k!=='any')
    if (!state.diets[meal].length) state.diets[meal]=['any']
    for (const node of $('step').querySelectorAll(`input[data-meal="${meal}"]`)) node.checked=state.diets[meal].includes(node.value)

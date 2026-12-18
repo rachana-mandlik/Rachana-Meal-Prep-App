@@ -22,6 +22,7 @@ function cleanProfile(saved) {
   targetUnit:knownValue(from.targetUnit,['kg','lb'],'kg'),
   focus,trimester:focus.includes('pregnancy')?knownValue(from.trimester,[1,2,3],0):0,
   fastHours:focus.includes('fasting')?knownValue(from.fastHours,[8,12,16],0):0,
+  maintenanceKcal:!focus.includes('pregnancy') && focus.some(k=>k==='omad'||k==='fasting') ? metric(from.maintenanceKcal,10000) : null,
   firstMeal:typeof from.firstMeal==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(from.firstMeal) ? from.firstMeal : '',
   nursing:focus.includes('postpartum')?knownValue(from.nursing,['early','later','none'],'early'):'none',
   baseKcal:focus.includes('postpartum')||focus.includes('pregnancy') ? metric(from.baseKcal,10000) : null,
@@ -54,11 +55,13 @@ function findConflicts(state) {
 function profileProblem(state,step) {
  if (step===0 && (!state.sex || !state.heightCm)) return 'Choose your sex and enter your height.'
  if (step===1) {
+  if (windowActive(state) && !(state.maintenanceKcal>=1600)) return 'Enter your clinician-confirmed maintenance energy. This adult planner cannot assess fasting below 1,600 kcal/day.'
   if (pregnant(state) && !state.trimester) return 'Select your trimester.'
   if (state.focus.includes('fasting') && !pregnant(state) && !state.fastHours) return 'Choose your fasting duration.'
  }
  if (step===2) return findConflicts(state).filter(c=>!c.warnOnly).map(c=>c.message).join(' ')
  if (step===3) {
+  if (windowActive(state) && state.meals.some(m=>state.diets[m].length>1)) return 'Choose one diet for each meal so we can check the whole eating window.'
   if (!state.meals.length) return 'Choose at least one meal.'
   if (state.meals.some(m=>!state.diets[m].length)) return 'Select a diet for each meal or choose Any diet.'
  }
@@ -89,6 +92,10 @@ function summaryRows(p) {
  rows.push(['Health Focus',[...focus,...p.conditions.map(k=>conditions[k].label)].join(', ')||'None'])
  rows.push(['Health Goals',labels(p.goals,{...goals,...planningGoals,...(pregnant(p)?{weightLoss:'Weight loss (off during pregnancy)',weightGain:'Weight gain (prenatal priority)'}:{})})])
  for (const m of p.meals) rows.push([mealChoices[m],labels(p.diets[m],planDiets)])
+ if (windowActive(p) && p.maintenanceKcal) {
+  const targets=windowTargets(p)
+  rows.push(['Maintenance',p.maintenanceKcal+' kcal/day'],['Eating window',targets.kcal+' kcal · at least '+targets.minimum.protein+' g protein'])
+ }
  rows.push(['Preferred cuisine',p.cuisines.join(', ')||'All'])
  if (p.cuisines.includes('Other')) rows.push(['Other',p.otherFoods.map(id=>pantryById[id].name).join(', ')])
  if (p.allergies.length) rows.push(['Allergies',labels(p.allergies,allergyGroups)])

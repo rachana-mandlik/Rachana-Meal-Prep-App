@@ -264,3 +264,9 @@ legend{padding-inline:6px}
  .metric:not(.baseline){padding:10px 0}
  .setup-nav{margin-top:10px}
 }
+.coverage{padding:14px 16px;margin-block:12px 20px;background:#f0f6e8;border-radius:18px}
+.coverage summary{cursor:pointer;font-weight:800;color:#335408}
+.coverage table{width:100%;font-size:clamp(12px,3.3vw,15px);border-collapse:collapse;font-variant-numeric:tabular-nums}
+.coverage th,.coverage td{padding:6px 2px;border-bottom:1px solid #d5e0c3;text-align:right}
+.coverage th:first-child{text-align:left}
+@media(min-width:780px){.catalog-filters{grid-template-columns:repeat(5,minmax(0,1fr))}}
