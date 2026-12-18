@@ -253,7 +253,8 @@ function groceryView() {
  <details><summary>About this list</summary><p>Monday to Sunday, for one serving of each suggested recipe${tracks.length > 1 ? ', across all your diet types' : ''}. Amounts are approximate. Buy a little extra produce to allow for trimming. Canned beans can replace dry ones: use the cooked weight, rinsed.</p></details>
  ${list.map(g => `<fieldset><legend>${esc(g.aisle)}</legend><ul class="shop">${g.items.map(i =>
   `<li><label for="buy-${i.id}"><input type="checkbox" id="buy-${i.id}" data-buy="${i.id}"${plan.bought.includes(i.id) ? ' checked' : ''}>
-  <span>${esc(i.name)}${i.staple ? ' <small>check you have</small>' : ''}</span><b>${esc(i.amount)}</b></label></li>`).join('')}</ul></fieldset>`).join('')}`
+  ${groceryIcon(i.id)}
+  <span class="grocery-name">${esc(i.name)}${i.staple ? ' <small>check you have</small>' : ''}</span><b>${esc(i.amount)}</b></label></li>`).join('')}</ul></fieldset>`).join('')}`
 }
 
 function courseName(r) {
