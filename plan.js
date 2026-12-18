@@ -431,8 +431,7 @@ function navigate() {
  $('new-recipe').hidden = !library
  $('week-update').hidden = library && !!$('undo-week')
  if (pendingPrenatal && !library) {
-  $('content').innerHTML = (prenatalConflict(profile)?`<div role="alert" class="health-notice">${prenatalNotice}</div>`:'')+
-   '<div class="welcome"><h2>Finish your prenatal preferences</h2><p>Your previous plan is paused until you finish setup.</p><a class="cta" href="setup.html">Continue setup →</a></div>'
+  $('content').innerHTML = '<div class="welcome"><h2>Finish your prenatal preferences</h2><p>Your previous plan is paused until you finish setup.</p><a class="cta" href="setup.html">Continue setup →</a></div>'
  } else if (!plan && !library) {
   $('content').innerHTML = `<div class="welcome"><img src="photos/dishes/h039.webp?v=2" alt="">
    <h2>Let’s plan your week</h2><p>Choose your meals and dietary preferences to get a weekly plan, grocery list and cooking steps.</p>
@@ -440,9 +439,8 @@ function navigate() {
  } else render()
 }
 function render() {
- const notice=prenatalConflict(profile)?`<div role="alert" class="health-notice">${prenatalNotice}</div>`:''
  const prep=tab==='cooking' && pregnant(profile)?`<p>${prenatalPrep}</p>`:''
- $('content').innerHTML = notice+prep+tabViews[tab]()
+ $('content').innerHTML = prep+tabViews[tab]()
 }
 window.addEventListener('hashchange', () => {
  navigate()

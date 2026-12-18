@@ -122,7 +122,7 @@ function review() {
 }
 function update() {
  const notice=$('health-notice')
- const warning=prenatalConflict(state)?prenatalNotice:''
+ const warning=state.step===1 && prenatalConflict(state)?prenatalNotice:''
  if (notice.textContent!==warning) {
   notice.textContent=warning
   if (warning && notice.getBoundingClientRect().top<0) notice.scrollIntoView({block:'start'})
