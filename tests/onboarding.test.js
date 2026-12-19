@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/prenatal','health/lean','health/window','health/matching','health/profile','health/plan-engine','health/cooking']) {
+ 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/prenatal','health/lean','health/smoothies','health/window','health/matching','health/profile','health/plan-engine','health/cooking']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }

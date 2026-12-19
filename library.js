@@ -3,6 +3,7 @@ const units=['g','µg','µg','mg','mg','g','kcal','g','g','mg','mg']
 const types=['Salads','Smoothies','Breakfast','Lunch / Dinner']
 const diets=['All recipes','Vegetarian','Non-vegetarian']
 const names={
+ almondButter:'unsweetened almond butter',peanutButter:'unsweetened peanut butter',coconutWater:'coconut water',
  barley:'cooked pearl barley',chunks:'dry soya chunks',
  lemon:'lemon juice',pepper:'red bell pepper',egg:'hard-boiled egg (50 g each)',chicken:'cooked chicken breast',
  tuna:'canned tuna in water, drained',prawns:'cooked peeled prawns (shrimp)',sardines:'canned sardines, drained',
@@ -32,8 +33,8 @@ function steps({items:m,type,title}){
  const herbs=group('basil mint parsley dill')
  const egg=m.egg?' Top with sliced hard-boiled egg.':''
  if(type===1)return [
-  'Chop the produce, removing any cores and tough peels.'+(m.carrot?' Grate the carrot finely.':'')+(nuts?' Grind the '+nuts+' finely.':''),
-  'Put '+(m.milk?'the milk':'80 ml cold water')+' and yogurt in the blender. Add the remaining ingredients and blend until smooth.',
+  'Chop the produce, removing any cores and tough peels.'+(m.beet?' Use cooked, chilled beetroot.':'')+(nuts?' Grind the '+nuts+' finely.':''),
+  'Put '+(m.milk?'the milk':m.coconutWater?'the coconut water':'80 ml cold water')+' and yogurt in the blender. Add the remaining ingredients and blend until smooth.',
   'Thin with water to taste. For meal prep, portion the produce separately and blend just before serving.'
  ]
  if(type===0){

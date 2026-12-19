@@ -26,29 +26,29 @@ Tuna Apple & Walnut|tuna90 apple115 spinach45 walnuts15 yogurt70 dill5 cucumber6
 Mushroom & Green Bean Bulgur|mushrooms100 greenBeans100 bulgur110 chickpeas95 sesame15 parsley8 lemon15
 Prawn & Lentil Garden Salad|prawns95 lentils115 asparagus100 tomato80 basil6 lemon15`,
 `Kiwi Mint Lassi|kiwi110 yogurt165 mint5 flax10 banana55
-Banana Peanut Oat Shake|banana100 peanuts20 oats25 milk190 yogurt70
+Banana Peanut Butter Oat Shake|banana100 peanutButter20 oats25 milk190 yogurt70
 Ruby Beet & Apple|beet80 apple120 ginger4 yogurt155 flax10
-Green Apple Spinach|apple120 spinach45 cucumber70 yogurt160 walnuts15
-Carrot Ginger Banana|carrot65 ginger4 banana95 yogurt160 sunflower12
-Avocado Kiwi Cream|avocado50 kiwi95 yogurt160 mint4 pumpkin12
-Cucumber Dill Lassi|cucumber150 dill5 yogurt180 lemon10 sesame12 flax11
-Apple Walnut Oat Shake|apple120 oats25 walnuts15 milk180 yogurt75
+Green Apple Spinach|apple120 spinach45 cucumber70 yogurt160 flax15
+Mango Ginger Banana|mango65 ginger4 banana95 yogurt160 oats12
+Avocado Kiwi Cream|avocado50 kiwi95 yogurt160 mint4 oats12
+Pineapple & Cucumber Lassi|cucumber95 pineapple85 mint5 yogurt180 lemon10 flax11
+Apple Almond Oat Shake|apple120 oats25 almondButter15 milk180 yogurt75
 Pink Banana Flax|beet65 banana95 yogurt160 flax12 lemon8
 Kiwi Cucumber Cooler|kiwi95 cucumber90 apple70 yogurt140 mint5
-Peanut Spinach Shake|spinach50 banana90 peanuts20 yogurt155
-Golden Carrot & Apple|carrot80 apple100 lemon10 yogurt150 pumpkin15
-Banana Coconut Lassi|banana95 coconut30 milk150 yogurt80 oats20 flax8
-Beetroot Mint & Cucumber|beet80 cucumber95 mint6 lemon10 yogurt170 sunflower12 flax7
-Kiwi Ginger Green Shake|kiwi100 spinach40 ginger3 banana60 yogurt160 sesame10
+Banana Spinach Shake|spinach50 banana90 peanutButter20 yogurt155
+Golden Mango & Apple|mango80 apple100 lemon10 yogurt150 oats15
+Banana Coconut Water Lassi|banana95 coconutWater130 yogurt120 oats20 flax8
+Beetroot Mint & Strawberry|beet60 strawberry95 mint6 lemon10 yogurt170 flax7
+Kiwi Ginger Green Shake|kiwi100 spinach40 ginger3 banana60 yogurt160 oats10
 Apple Avocado & Lemon|apple110 avocado55 lemon12 yogurt145 flax10
-Banana Walnut Buckwheat|banana90 walnuts16 buckwheat70 milk160 yogurt70
-Savory Tomato Basil Lassi|tomato140 cucumber70 basil6 yogurt160 pumpkin15 flax9
-Carrot Beet & Ginger|beet70 carrot60 apple75 ginger4 yogurt150 walnuts12
-Minty Pea & Cucumber|peas75 cucumber95 mint6 yogurt160 lemon12
-Kiwi Apple Oat Shake|kiwi90 apple80 oats25 yogurt155 sunflower12
-Green Avocado Lassi|avocado60 spinach45 cucumber75 dill5 lemon12 yogurt160
-Banana Sesame Quinoa|banana95 sesame15 quinoa65 milk160 yogurt75
-Apple Peanut & Ginger|apple115 peanuts18 ginger3 milk180 yogurt75 oats15
+Banana Cherry Oat Shake|banana70 cherry65 oats20 milk160 yogurt70
+Cocoa & Raspberry Lassi|raspberry120 banana45 cocoa6 yogurt160 flax9
+Strawberry Beet & Ginger|beet70 strawberry60 apple75 ginger4 yogurt150
+Minty Mango & Cucumber|mango95 cucumber95 mint6 yogurt160 lemon12
+Kiwi Apple Oat Shake|kiwi90 apple80 oats25 yogurt155 flax12
+Green Avocado Lassi|avocado60 spinach45 cucumber75 mint5 lemon12 yogurt160
+Banana & Blueberry Oat Shake|banana95 blueberries65 oats15 milk160 yogurt75
+Apple Peanut Butter & Ginger|apple115 peanutButter18 ginger3 milk180 yogurt75 oats15
 Beetroot Kiwi Swirl|kiwi95 beet65 banana55 flax10 yogurt155`,
 `Apple Walnut Overnight Oats|oats45 milk90 yogurt100 apple110 walnuts15 flax8
 Spinach Gram Flour Chilla|besan65 spinach50 onion25 yogurt90 mint5

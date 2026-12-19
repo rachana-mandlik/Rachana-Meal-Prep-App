@@ -45,6 +45,9 @@ function loadPlan() {
   saved.picks.every((p,n)=>p && !p.window && Object.entries(neededPicks(tracks[n].meals, !!(p.lunch || p.dinner))).every(([meal,need])=>{
    const ids=p[meal]
    if (!Array.isArray(ids) || (!need && ids.length)) return false
+   // completeDailyPicks removes retired or ineligible blends and refills
+   // just the gaps, preserving unrelated meals and checked groceries.
+   if (meal==='smoothie' && need) return true
    const valid=new Set(need?candidates(meal,tracks[n]).map(c=>c.r.id):[])
    return ids.every(id=>valid.has(id))
   })))
@@ -327,9 +330,9 @@ function recipeDetail(r) {
  const e = evaluated(r)
  const planned=!!plan?.picks.some(p=>Object.values(p).flat().includes(r.id))
  const matches=planned || (tab==='recipes' && matchOnly)
- const approved=cuisineSets[catalogCuisine(r)]
+ const approved=cuisinePantry(r,catalogCuisine(r))
  const thyroidNote=profile.conditions.includes('thyroid') && e.warnings.find(w=>w.medication==='levothyroxine')
- const excluded=profile.avoid.some(id=>r.ingredients.some(i=>i.id===id)) || profile.allergies.some(a=>allergyGroups[a].tags.some(t=>e.allergens.includes(t)))
+ const excluded=hasExclusion(r,profile,e)
  const eligible=!excluded && (!pregnant(profile)||prenatalSuitable(r))
  const row = (k, label) => { const n = healthNutrients[k]; return `<div><small>${label || n.label}</small>${e.nutrition.missing.has(k) ? 'No data' : `${e.nutrition.value[k]} ${n.unit}`}</div>` }
  const chosen = [...profile.conditions, ...planPolicy(profile).goals]
@@ -367,7 +370,7 @@ const query=new URLSearchParams(location.search)
 let matchOnly=false, focusFilter=''
 let collection=Object.keys(catalogCollections).find(k=>query.has(k))||''
 let dietFilter=Object.hasOwn(dietTypes,query.get('diet'))?query.get('diet'):''
-let cuisine='', category='', goal='', sortKey='protein', shown=12
+let cuisine='', category=query.has('smoothies')?'smoothie':'', goal='', sortKey='protein', shown=12
 function tagGroup(e,kind,label) {
  const tags=Object.values(e.tags).filter(visibleTag).filter(t=>t.kind===kind)
  return `<div class="catalog-tags ${kind}"><strong>${label}</strong>
@@ -385,7 +388,7 @@ function catalogResults() {
  <div class="catalog-grid">${rows.slice(0,limit).map(r=>{
   const e=evaluated(r), v=e.nutrition.value
   const metrics=[...new Set([sortKey,'protein','fiber'])].filter(Boolean)
-  const excluded=profile.avoid.some(id=>r.ingredients.some(i=>i.id===id)) || profile.allergies.some(a=>allergyGroups[a].tags.some(t=>e.allergens.includes(t)))
+  const excluded=hasExclusion(r,profile,e)
   return `<div class="catalog-card">${heart(r)}
   <button type="button" class="catalog-title" data-recipe="${r.id}">${picture(r,'catalog-photo')}
   <small>${esc(catalogCuisine(r))} · ${r.collection==='takeaway'?'Takeaway style':courseName(r)}${r.twist?' · '+r.twist:''}</small><span>${dishTitle(r)}</span></button>

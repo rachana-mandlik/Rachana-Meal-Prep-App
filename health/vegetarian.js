@@ -1,7 +1,7 @@
 // Egg-free dishes with measured portions. Use the same regional produce
 // and aromatics as the rest of the kitchen, with separate recipes and IDs.
 ;(() => {
- const {kitchens,drinkSteps,dishName}=regionalRecipes
+ const {kitchens,dishName}=regionalRecipes
 
  // Each kitchen also has a signature lunch paired with its first produce mix.
  // Dish rows contain a name, cooking method, ingredients, serving note and optional prep tip.
@@ -87,23 +87,6 @@
    ['Pea & yogurt lettuce cups','hash','lettuce25 peas40 yogurt65 sesame7','Mix the cooled smashed peas with yogurt, divide between the lettuce leaves and top with sesame.']
   ]
  }
- const salsa=[
-  ['Basil & lime','basil8 lime10'],['Ginger & cucumber','ginger5 cucumber45'],['Lemon & dill','lemon12 dill6'],
-  ['Cumin & mint','cumin1 mint6'],['Pepper & cilantro','pepper40 cilantro8']
- ]
- const fruit=[
-  ['Blackberry','blackberry60 mint4'],['Peach & ginger','peach55 ginger5'],['Blueberry','blueberries55 cinnamon1'],
-  ['Cherry cocoa','cherry45 cocoa4'],['Melon & lime','watermelon70 lime12']
- ]
- const tropical=[
-  ['Mango ginger','mango40 ginger3'],['Pineapple mint','pineapple55 mint6'],['Papaya lime','papaya55 lime12'],
-  ['Orange mint','orange45 mint5'],['Banana cacao','banana30 cocoa4']
- ]
- const savory=[
-  ['Minted lime','mint7 lime12'],['Coriander','cilantro12 cumin1'],['Avocado lemon','avocado24 lemon10'],
-  ['Carrot ginger','carrot45 ginger5'],['Pepper & parsley','parsley12 paprika1']
- ]
- const fresh=['US','EU','FR','IT','ES','MX','MD']
  // Extra ingredient portions, one per recipe in the same order as the
  // regional produce. For example INs represents the ten Indian soups.
  const vegetarianPortions={
@@ -112,155 +95,122 @@
   USd:['chunks10','pumpkin15','spinach45','flax14','peas60','','pumpkin15','','chunks10',''],
   USs:['chunks10','pumpkin15','spinach45','pumpkin15','','','peas90','','pumpkin15',''],
   USx:['','spinach45','spinach20','','spinach30','spinach20','','','',''],
-  USm:['tofu75 water85 chia20 spinach25','kiwi35 tofu75 water85 flax16','tofu65 water85 chia20 spinach50','kiwi35 tofu75 water85 chia16','tofu65 water85 chia20 spinach40','tofu85 water85 chia20','yogurt135 water85 chia20','tofu85 water85 chia20','tofu85 water85 chia20','yogurt110 milkLow100 chia20'],
   ASb:['chunks10','','','chunks10','','flax8','pumpkin9','pumpkin15','',''],
   ASl:['','','chunks10','chunks10','sesame8','flax8','pumpkin15','chunks10','','chunks10'],
   ASd:['chunks10','sesame12','','chunks10','chunks10','flax8','','chunks10','',''],
   ASs:['','sesame12','chunks10','pumpkin9','','chunks10','peas90','chunks10','pumpkin15',''],
   ASx:['','spinach30','','','','spinach45','','','',''],
-  ASm:['milkLow100 flax16 spinach25','milkLow65 chia20 spinach50','milkLow65 chia18 spinach50','kiwi35 milkLow100 chia12','milkLow100 flax16 spinach40','milkLow160 chia16 spinach50','milkLow100 chia12 sesame7 spinach40','milkLow160 chia16 spinach50','milkLow205 flax12 spinach40','kiwi35 milkLow160 chia12 spinach25'],
   CBb:['chunks10','','','pumpkin12','','','chunks15','pumpkin15','',''],
   CBl:['pumpkin15','','chunks10','chunks10','pumpkin9','chunks10','tofu40','chunks10','','chunks10'],
   CBd:['','pumpkin15','chunks10','flax14','chunks10','chunks10','','','chunks10',''],
   CBs:['','pumpkin15','chunks10','pumpkin15','','','tofu40','chunks10','pumpkin15',''],
   CBx:['','','','','','spinach20','','','',''],
-  CBm:['tofu55 milkLow160 flax12','tofu75 milkLow65 chia16','tofu75 milkLow65 flax12','tofu75 milkLow65 flax12','tofu65 milkLow65 chia18','tofu65 milkLow100 flax16','pepper30 tofu65 milkLow100 flax12','lime18 tofu65 milkLow100 chia16','lime18 tofu55 milkLow100 chia20','lime18 tofu55 milkLow100 flax16'],
   CNb:['chunks15','','flax8','spinach65','','','chunks10','pumpkin15','',''],
   CNl:['pumpkin9','','chunks10','spinach45','','chunks10','pumpkin9','chunks10','','chunks10'],
   CNd:['chunks10','','chunks10','spinach45','','chunks10','','','',''],
   CNs:['','','flax8','peas90','','','','chunks10','flax14',''],
   CNx:['','spinach20','','spinach20','','flax5','','','',''],
-  CNm:['milkLow100 chia16 spinach50','kiwi35 milkLow65 flax16','kiwi35 milkLow65 chia16','kiwi35 milkLow100 chia12','milkLow65 chia20 spinach50','kiwi35 water85 flax12 spinach25','orange45 water85 flax12','milkLow65 chia12 spinach40','kiwi35 water85 flax12 spinach25','kiwi35 water85 chia12 spinach40'],
   EUb:['chunks10','','peas60','pumpkin12','','','chunks15','pumpkin15','',''],
   EUl:['sesame12','','chunks10','chunks15','flax8','flax8','pumpkin15','chunks10','',''],
   EUd:['spinach45','pumpkin15','spinach45','flax8','chunks10','chunks10','','','chunks10',''],
   EUs:['','pumpkin15','peas60','pumpkin15','','','tofu40','chunks10','tofu65',''],
   EUx:['spinach20','spinach30','spinach20','','','spinach20','','','',''],
-  EUm:['tofu75 water85 flax16 spinach25','kiwi35 tofu75 water85 chia18','tofu75 water85 flax16 spinach50','kiwi35 tofu75 water85 flax16','tofu75 water85 flax16 spinach40','tofu85 water85 chia20','tofu85 water85 chia20 spinach40','tofu85 water85 chia20','tofu75 water85 chia20 spinach25','yogurt110 milkLow100 chia20'],
   FRb:['chunks15','','','flax14','','','chunks15','pumpkin15','',''],
   FRl:['chunks10','','chunks10','','pumpkin12','','tofu40','chunks10','','chunks10'],
   FRd:['','pumpkin15','chunks10','chunks10','chunks10','','pumpkin15','','',''],
   FRs:['','pumpkin15','','pumpkin15','sesame8','','peas90','','pumpkin15',''],
   FRx:['','spinach20','','','','','','','',''],
-  FRm:['tofu45 water85 chia15 pumpkin15 spinach25','tofu65 water85 chia20 spinach50','tofu55 water85 flax12 pumpkin9 spinach50','kiwi35 yogurt110 water85 chia20','tofu45 water85 chia15 pumpkin15 spinach40','tofu85 water85 chia20','tofu85 water85 chia20','tofu85 water85 chia20','tofu85 water85 chia20','yogurt135 milkLow65 flax16'],
   INb:['','','','pumpkin12','','','chunks15','flax14','flax8',''],
   INl:['pumpkin12','','chunks10','chunks15','pumpkin12','','tofu65','chunks10','','chunks10'],
   INd:['','pumpkin15','','flax8','chunks10','','pumpkin15','','',''],
   INs:['','pumpkin15','','pumpkin15','','','peas90','','pumpkin15',''],
   INx:['','flax5','','','','','','','spinach20',''],
-  INm:['spinach30 milkLow100 chia20','kiwi35 milkLow100 chia20','spinach30 tofu85 milkLow65 chia15 pumpkin15','kiwi35 milkLow160 chia18','spinach30 milkLow100 chia20','milkLow100 chia20 spinach50','tofu30 milkLow100 chia18','milkLow100 chia20 spinach50','tofu30 milkLow100 chia18','kiwi35 milkLow100 flax16 spinach50'],
   ITb:['','chunks15','peas60','flax14','','','chunks15','flax14','','chunks10'],
   ITl:['chunks10','sesame8','chunks10','flax8','pumpkin9','flax8','tofu40','chunks10','','flax14'],
   ITd:['chunks10','pumpkin15','spinach65','flax8','chunks10','flax8','pumpkin15','','','chunks10'],
   ITs:['','pumpkin15','peas60','','flax8','','peas90','chunks10','pumpkin15',''],
   ITx:['','spinach30','spinach20','','','sesame6','','','',''],
-  ITm:['spinach30 tofu65 water85 chia20','spinach30 tofu75 water85 flax16','spinach30 tofu75 water85 chia20','spinach30 tofu85 water85 chia18','lemon25 spinach22 tofu65 water85 chia20','tofu85 water85 chia20','tofu85 water85 chia20','tofu85 water85 chia20','tofu85 water85 chia20','yogurt135 milkLow65 chia20'],
   JPb:['chunks10','spinach45','spinach45','spinach45','','','','edamame50','','spinach45'],
   JPl:['','spinach45','','spinach45','spinach45','','spinach45','chunks10','','spinach45'],
   JPd:['','spinach45','spinach45','spinach45','chunks10','','','spinach45','','spinach45'],
   JPs:['','spinach45','spinach45','spinach45','','','spinach45','spinach45','','spinach45'],
   JPx:['','spinach30','spinach20','spinach20','spinach20','edamame25','spinach20','','','pepper18 tofu20 flax6'],
-  JPm:['milkLow100 chia20 spinach50','kiwi35 milkLow100 flax16','kiwi35 milkLow100 flax16','kiwi35 milkLow65 flax16','kiwi35 milkLow100 flax16','water85 chia12 spinach50','water85 chia20','water85 chia12','water85 chia12 spinach25','kiwi35 water85 flax12'],
   KRb:['','chunks10','','','','','chunks15','spinach45','',''],
   KRl:['','chunks10','','chunks10','pumpkin9','','pumpkin12','spinach65','',''],
   KRd:['','flax14','','chunks10','chunks10','','','spinach65','',''],
   KRs:['','flax14','','','','','','spinach65','',''],
   KRx:['','spinach20','','','','','','spinach20','',''],
-  KRm:['milkLow100 chia20','spinach30 milkLow160 flax12','spinach30 milkLow65 chia20','spinach30 milkLow100 chia16','spinach30 milkLow160 flax12','milkLow100 flax12 spinach40','milkLow65 flax16','milkLow65 chia18','milkLow100 chia16','kiwi35 water85 flax16'],
   MDb:['chunks10','chunks15','','flax14','','','chunks15','','chunks10',''],
   MDl:['chunks10','chunks15','chunks10','chunks15','pumpkin15','','tofu65','chunks10','','chunks15'],
   MDd:['flax8','pumpkin15','chunks10','flax14','chunks10','','pumpkin15','','',''],
   MDs:['','pumpkin15','','pumpkin15','','','tofu40','chunks10','pumpkin15',''],
   MDx:['','flax9','spinach20','','','','','','',''],
-  MDm:['water85 chia20 spinach50','kiwi35 water85 chia20 spinach50','kiwi35 water85 chia20 spinach50','kiwi35 water85 chia20 spinach50','kiwi35 water85 chia20 spinach40','spinach30 water85 chia20','spinach30 water85 chia20','spinach30 water85 chia18','spinach30 water85 chia20','spinach30 milkLow205 chia20'],
   MXb:['chunks15','chunks15','','chunks15','','','chunks15','pumpkin15','chunks15',''],
   MXl:['','chunks10','chunks10','spinach65','pumpkin9','chunks10','tofu65','chunks10','','chunks10'],
   MXd:['chunks10','pumpkin15','','chunks15','chunks10','chunks10','pumpkin15','chunks10','chunks10','chunks10'],
   MXs:['flax8','pumpkin15','chunks10','tofu40','','','tofu40','chunks15','pumpkin15',''],
   MXx:['','spinach45','','','','spinach45','','','',''],
-  MXm:['tofu85 water85 flax16 spinach50','tofu75 water85 chia20 spinach25','tofu85 water85 chia20','tofu85 water85 flax16 spinach40','tofu85 water85 chia18','tofu85 water85 flax16','tofu85 water85 chia20','tofu85 water85 chia20','tofu85 water85 chia20','yogurt135 milkLow65 chia20'],
   MEb:['chunks10','chunks15','flax8','chunks15','','','pumpkin9','pumpkin15','',''],
   MEl:['chunks10','sesame8','chunks10','flax14','pumpkin12','chunks10','tofu40','chunks10','','flax8'],
   MEd:['','pumpkin15','chunks10','peas90','chunks10','chunks10','','','chunks10',''],
   MEs:['','pumpkin15','chunks15','pumpkin9','','','spinach45','chunks10','pumpkin15',''],
   MEx:['','flax5','','','','flax5','','','',''],
-  MEm:['milkLow100 chia20 spinach50','kiwi35 milkLow100 chia20 spinach25','kiwi35 milkLow100 chia20 spinach25','kiwi35 milkLow100 chia20 spinach40','kiwi35 milkLow65 chia20 spinach40','kiwi35 milkLow65 chia12 spinach50','milkLow160 chia12 spinach40','milkLow160 chia12 spinach50','milkLow160 chia12 spinach50','kiwi35 milkLow65 chia12 spinach50'],
   NAb:['chunks10','','','chunks15','','','chunks10','flax14','',''],
   NAl:['pumpkin9','','chunks10','chunks10','pumpkin12','chunks10','tofu40','chunks10','','chunks10'],
   NAd:['chunks10','pumpkin15','chunks10','chunks15','chunks10','chunks10','','','chunks10',''],
   NAs:['chunks10','pumpkin15','chunks10','pumpkin15','','chunks10','flax8','chunks10','pumpkin15',''],
   NAx:['','spinach20','','','','spinach30','spinach20','','',''],
-  NAm:['tofu55 milkLow65 flax16','tofu65 milkLow65 flax12 spinach25','tofu55 milkLow65 flax12 spinach40','tofu55 milkLow65 flax12 spinach40','tofu65 milkLow65 chia16','tofu85 water85 flax12','tofu85 water85 chia12','tofu85 water85 flax12','tofu85 water85 flax12','tofu75 water85 chia12 spinach40'],
   ESb:['chunks15','','','pumpkin12','','','chunks15','flax14','',''],
   ESl:['pumpkin15','','chunks10','chunks10','pumpkin9','','tofu40','chunks10','','chunks10'],
   ESd:['chunks10','','chunks10','chunks10','chunks10','','flax14','','',''],
   ESs:['flax8','','chunks10','pumpkin15','','','peas90','','pumpkin15',''],
   ESx:['','spinach20','','','','spinach20','','','','pepper18'],
-  ESm:['tofu85 water85 flax16','tofu75 water85 chia20','tofu85 water85 chia20','tofu85 water85 chia20','tofu75 water85 chia20','tofu85 water85 chia18','tofu85 water85 chia18','tofu65 water85 flax16','tofu75 water85 chia18','tofu65 milkLow100 chia16'],
   THb:['chunks15','','','pumpkin12','','','chunks15','pumpkin15','',''],
   THl:['','','chunks10','chunks15','pumpkin9','','tofu40','chunks10','','chunks10'],
   THd:['','flax8','chunks10','chunks10','chunks10','','pumpkin12','','chunks10','chunks10'],
   THs:['chunks10','flax8','','pumpkin15','','','peas60','','pumpkin15',''],
   THx:['','sesame6','','','','spinach30','','','',''],
-  THm:['kiwi35 milkLow100 chia16','kiwi35 milkLow100 flax16','kiwi35 milkLow65 flax16','strawberry40 milkLow65 flax16','kiwi35 milkLow100 flax16','milkLow65 chia18 spinach50','milkLow65 chia18 spinach40','milkLow100 chia16 spinach25','milkLow100 chia16 spinach40','kiwi35 milkLow65 flax12 spinach25'],
   TRb:['chunks15','chunks15','','flax14','','','pumpkin9','flax14','chunks15',''],
   TRl:['','chunks15','chunks10','','pumpkin12','','pumpkin15','chunks10','','chunks10'],
   TRd:['','pumpkin15','chunks10','chunks10','chunks10','','','','chunks10',''],
   TRs:['','pumpkin15','','pumpkin15','chunks15','','peas90','','pumpkin15',''],
   TRx:['','spinach20','','','','','','','',''],
-  TRm:['milkLow100 flax16 spinach50','kiwi35 milkLow100 chia20 spinach40','kiwi35 milkLow100 chia20 spinach40','kiwi35 milkLow100 chia20 spinach50','kiwi35 milkLow65 chia20 spinach50','milkLow160 flax16 spinach40','milkLow100 chia20','tofu30 milkLow100 chia16','milkLow160 chia20','kiwi35 water85 chia20'],
   WAb:['chunks10','','','tofu65','','','pumpkin9','','','chunks10'],
   WAl:['pumpkin9','','chunks10','chunks15','pumpkin12','','pumpkin15','chunks10','','chunks15'],
   WAd:['chunks10','','','chunks15','chunks10','','','','','chunks10'],
   WAs:['chunks10','','','pumpkin15','','','flax8','','pumpkin15',''],
   WAx:['','','','','','','','','',''],
-  WAm:['tofu30 milkLow205 chia20','tofu45 milkLow160 chia12','tofu45 milkLow160 chia12','tofu30 milkLow205 chia12','tofu30 milkLow205 chia20','yogurt75 milkLow65 chia16','tofu65 water85 chia12','yogurt75 milkLow65 chia16','tofu65 water85 chia12','spinach30 yogurt75 water85 chia18']
  }
- // Alternate bases leave room for the fruit and protein in these blends.
- const blendBases={CB:[null,'sweetPotato50 mango42 lime18'],IT:['spinach98 lemon18 basil7']}
- const slots={breakfast:'b',lunch:'l',dinner:'d',soup:'s',snack:'x',smoothie:'m'}
+ const slots={breakfast:'b',lunch:'l',dinner:'d',soup:'s',snack:'x'}
  const scale=(list,ratio)=>list.replace(/\d+/g,n=>Math.max(1,Math.round(Number(n)*ratio)))
- for (const [code,style,season,first,second,produce] of kitchens) {
+ for (const [code,style,season,produce] of kitchens) {
   const local=produce.trim().split('\n').map(row=>row.split('|'))
   for (const [slot,marker] of Object.entries(slots)) {
    for (let i=0;i<10;i++) {
     const id='v'+code+marker+String(i+1).padStart(2,'0')
     const options={edition:'vegetarian',targets:['healthy','anemia','insulinResistance']}
     let title,method,parts,note
-    if (slot==='smoothie') {
-     const group=i<5?(['MX','ES'].includes(code)?salsa:fruit):fresh.includes(code)?savory:tropical
-     const [label,flavors]=group[i%5]
-     const base=blendBases[code]?.[i<5?0:1] || (i<5?first:second)
-     const hero=base.match(/^[a-zA-Z]+/)[0].replace('sweetPotato','sweet potato')
-     title=label+' smoothie with '+hero
-     method='blend'
-     parts=base+' '+flavors
-     options.steps=drinkSteps
-     options.time={prep:15,cook:base.includes('sweetPotato')?15:0}
-     options.storage={fridgeDays:0,freezeMonths:0,reheat:'Blend just before serving.',addFresh:''}
+    const small=slot==='snack'
+    const [label,vegetables]=local[i]
+    const [name,type,base,instructions,preparation]=dishes[slot][i]||specials[code]
+    const localName=label==='Almond green bean' && slot==='snack'?'Green beans':label
+    title=dishes[slot][i]?dishName(name,localName):name
+    method=type
+    const veg=vegetables.replace('dates15','dates9').replace('mango45','mango35').replace('apricot60','apricot45').replace('parmesan8','mozzarella8').replace(/(corn|brownRice|potato|sweetPotato|plantain|bulgur|blackEyed|beet|peas)(\d+)/g,
+     (_,food,n)=>food+Math.round(n*(small ? .3 : slot==='breakfast' ? .4 : .58)))
+    parts=[scale(veg,small ? .54 : 1),scale(season,small ? .5 : 1),base].join(' ')
+    if (slot==='soup') parts+=' water225'
+    if (small) {
+     options.assembly=instructions
+     options.storage={fridgeDays:0,freezeMonths:0,reheat:'Make fresh and serve immediately.',addFresh:''}
     } else {
-     const small=slot==='snack'
-     const [label,vegetables]=local[i]
-     const [name,type,base,instructions,preparation]=dishes[slot][i]||specials[code]
-     const localName=label==='Almond green bean' && slot==='snack'?'Green beans':label
-     title=dishes[slot][i]?dishName(name,localName):name
-     method=type
-     const veg=vegetables.replace('dates15','dates9').replace('mango45','mango35').replace('apricot60','apricot45').replace('parmesan8','mozzarella8').replace(/(corn|brownRice|potato|sweetPotato|plantain|bulgur|blackEyed|beet|peas)(\d+)/g,
-      (_,food,n)=>food+Math.round(n*(small ? .3 : slot==='breakfast' ? .4 : .58)))
-     parts=[scale(veg,small ? .54 : 1),scale(season,small ? .5 : 1),base].join(' ')
-     if (slot==='soup') parts+=' water225'
-     if (small) {
-      options.assembly=instructions
-      options.storage={fridgeDays:0,freezeMonths:0,reheat:'Make fresh and serve immediately.',addFresh:''}
-     } else {
-      options.preparation=preparation
-      note=instructions
-     }
+     options.preparation=preparation
+     note=instructions
     }
     const extra=vegetarianPortions[code+marker][i]
-    if (extra) parts+=' '+extra
-    kitchenBank.add(id,style,slot,style+' · '+title,method,parts,style==='Indian'?'Fusion':'',note,options)
-   }
+     if (extra) parts+=' '+extra
+     kitchenBank.add(id,style,slot,style+' · '+title,method,parts,style==='Indian'?'Fusion':'',note,options)
+    }
   }
  }
 })()

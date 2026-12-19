@@ -66,6 +66,12 @@ Snacks have [portion-specific checks](health/rules.js). For example, the anemia 
 
 Each [new recipe](health/world.js) links to its inspiration on Good Food or Skinnytaste. Portions, ingredients and methods are adapted for the app. Nutrition and allergy calculations use these versions. The 35 new ingredient records use [USDA FoodData Central SR Legacy](https://fdc.nal.usda.gov/download-datasets/) per 100 g, with FDC IDs in foods.js. Nutrition is estimated and varies by brand and preparation.
 
+## Smoothies
+
+[Browse all 803 smoothies](plan.html?smoothies#recipes). The planner draws from 778 recipes. Another 25 are available only in the library. The [smoothie collection](health/smoothies.js) uses fruit, mild greens and vegetables, dairy or plant bases, nuts, seeds, oats and optional flavorings such as ginger, mint, cocoa, citrus and Medjool dates. Recipes can use plain water for blending. Oat milk blends use rolled oats and water, left unstrained. Protein powder recipes use plain soy protein isolate and are excluded from prenatal plans.
+
+The [cuisine filter](health/matching.js) uses fruit and herb pairings for smoothies so savory cooking ingredients stay out of drinks. The [catalog tests](tests/meal-expansion.test.js) check the permitted ingredients across all collections, including original library drinks.
+
 Smoothies use seven distinct picks. When fewer match, remaining days stay open. Saved plans retain eligible choices in order and fill gaps up to the normal rotation size when more matching dishes become available. Fasting and OMAD plans still require full-day checks. Snack portions use separate criteria in health/rules.js, including at least 3 g fiber, 4 g protein and 50 g produce, with limits of 300 kcal, 3 g saturated fat and 300 mg sodium and no added sugar. Each snack must also pass the snack thresholds for every selected condition.
 
 Run `node --test tests/*.test.js` to check recipe data, nutrition, weekly rotation, grocery totals and imports.

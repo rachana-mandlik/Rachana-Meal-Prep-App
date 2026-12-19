@@ -2,6 +2,12 @@
 // then total fat (g), calcium (mg), potassium (mg), sodium (mg), selenium (µg), zinc (mg), vitamin A (µg RAE).
 // null means the source has no numeric value: never count it as zero.
 const foods = {
+  almondButter: [168588,20.96,53,0,3.49,0,10.3,614,18.82,4.152,279,0.103,55.5,347,748,7,2.4,3.29,0],
+  peanutButter: [172470,22.21,87,0,1.74,0,5,598,22.31,10.325,168,0.441,51.36,49,558,17,4.1,2.51,0],
+  soyProtein: [174276,88.32,176,0,14.5,0,0,335,0,0.422,39,0.1,3.39,178,81,1005,0.8,4.03,0],
+  almondMilk: [174832,0.4,1,0,0.28,0,0.2,15,1.31,0.08,6,0,0.96,184,67,72,0.1,0.06,0],
+  cottage: [173417,12.39,12,0.63,0.14,0,0,72,2.72,0.645,5,0.068,1.02,61,86,406,9,0.38,11],
+  medjool: [168191,1.81,15,null,0.9,0,6.7,277,74.97,null,54,0.249,0.15,64,696,1,null,0.44,7],
   // Indian Food Composition Tables 2017 via @ifct2017/compositions 2.0.9 (health/IFCT-LICENSE.txt).
   // Convert kJ to kcal and add fiber to available carbohydrate for USDA-compatible total carbohydrate.
   jowar: ["IFCT A005", 9.97, 39.42, 0, 3.95, 0.0, 10.22, 334.13, 77.9, 0.163, 133.0, 0.28, 1.73, 27.6, 328.0, 5.42, 26.29, 1.96, 0.69],

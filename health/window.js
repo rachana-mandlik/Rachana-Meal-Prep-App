@@ -6,7 +6,7 @@ function windowActive(p) {
 }
 const windowMicros=['iron','calcium','magnesium','potassium','folate','b6','b12','vitC']
 const windowKeys=['kcal','protein','carbs','fat','satFat','fiber',...windowMicros,'sodium','addedSugar']
-const proteinSources=new Set('chicken tofu edamame chunks salmon sardines prawns egg yogurt milkLow milk'.split(' '))
+const proteinSources=new Set('chicken tofu edamame chunks salmon sardines prawns egg yogurt cottage milkLow milk'.split(' '))
 const pulseSources=new Set('lentils redLentils moong toor beans whiteBeans butterBeans blackBeans blackEyed chickpeas besan'.split(' '))
 const grainSources=new Set('brownRice rice buckwheat quinoa bulgur oats jowar bajra ragi wheatFlour barley couscous pasta bread pita tortilla noodles'.split(' '))
 const complexSources=new Set([...grainSources,...pulseSources,'edamame','peas','corn','potato','sweetPotato','plantain','taro','suran','squash','apple','banana','berries'])
@@ -182,7 +182,7 @@ function validWindowWeek(picks,profile) {
 }
 
 function plantFat(r) {
- return r.ingredients.some(i=>['flax','sesame','tofu','edamame','walnuts','almonds','sunflower','pumpkin','peanuts','chia','tahini'].includes(nutrientLinks[i.id]) && i.g>=5)
+ return r.ingredients.some(i=>['flax','sesame','tofu','edamame','walnuts','almonds','almondButter','peanutButter','sunflower','pumpkin','peanuts','chia','tahini'].includes(nutrientLinks[i.id]) && i.g>=5)
 }
 function recoveryCourse(r,v) {
  return v.kcal>=400 && v.iron>=3 && v.calcium>=100 && gramsIn(r,'produce')>=150 &&

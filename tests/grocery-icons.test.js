@@ -15,7 +15,7 @@ test('each pantry item has a distinct decorative tile in the grocery sheet', () 
   const icon = groceryIcon(id)
   assert.match(icon,/aria-hidden="true"/)
   const cell = icon.match(/viewBox="(\d+) (\d+) 1 1"/)
-  assert.ok(cell && +cell[1] < 12 && +cell[2] < 15, id)
+  assert.ok(cell && +cell[1] < 12 && +cell[2] < 16, id)
   assert.ok(!tiles.has(cell[0]),id)
   tiles.add(cell[0])
  }

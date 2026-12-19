@@ -96,7 +96,7 @@ function evaluateRecipe(recipe) {
 // Returns a list of problems with the recipe's format and data. Empty means valid.
 function validateRecipe(r) {
  const e = [], say = m => e.push(`${r.id || '?'} ${r.title || ''}: ${m}`)
- if (!/^(?:h\d{3}|w[A-Z]{2}[bsld]?\d{2}|[fvpg][A-Z]{2}[bsldxm]\d{2})$/.test(r.id)) say('invalid permanent recipe id')
+ if (!/^(?:h\d{3}|w[A-Z]{2}[bsld]?\d{2}|[fvpg][A-Z]{2}[bsldxmz]\d{2})$/.test(r.id)) say('invalid permanent recipe id')
  for (const f of ['title', 'style', 'inspiration']) if (typeof r[f] !== 'string' || !r[f]) say('missing ' + f)
  if (!mealTypes.includes(r.meal)) say('meal must be ' + mealTypes.join(', '))
  const t = r.time || {}
@@ -149,11 +149,16 @@ const allergyGroups = {
  soy:{label:'Soy', tags:['soy']}, peanuts:{label:'Peanuts', tags:['peanuts']}, treeNuts:{label:'Tree nuts', tags:['tree_nuts','walnuts']},
  sesame:{label:'Sesame', tags:['sesame']}, mustard:{label:'Mustard', tags:['mustard']}
 }
-function fitsDiet(recipe, person, evaluation) {
+// An existing avoidance also applies when that ingredient is blended or ground.
+const derivedFrom = {ing_almond_butter:'ing_almonds',ing_almond_milk:'ing_almonds',ing_peanut_butter:'ing_peanuts',ing_medjool:'ing_dates'}
+function hasExclusion(recipe,person,evaluation) {
  const blocked = person.allergies.flatMap(key => allergyGroups[key].tags)
+ return evaluation.allergens.some(tag=>blocked.includes(tag))
+  || recipe.ingredients.some(i=>person.avoid.includes(i.id) || person.avoid.includes(derivedFrom[i.id]))
+}
+function fitsDiet(recipe, person, evaluation) {
  return (person.diet==='any' || evaluation.diets.includes(person.diet))
-  && !evaluation.allergens.some(tag => blocked.includes(tag))
-  && !recipe.ingredients.some(i => person.avoid.includes(i.id))
+  && !hasExclusion(recipe,person,evaluation)
 }
 function fitsProfile(recipe, person, evaluation = evaluateRecipe(recipe)) {
  return fitsDiet(recipe, person, evaluation) && (!person.focus || !!recipeMatch(recipe,person,evaluation))
