@@ -91,7 +91,7 @@ function mealsView() {
   const selected=state.meals.includes(m)
   const diets=m==='smoothie'?['any','vegetarian','vegan']:Object.keys(planDiets).filter(d=>!(m==='snack'&&d==='eggetarian'))
   return `<fieldset class="meal-choice" aria-label="${label}">
-  <label class="meal-toggle"><img src="photos/dishes/${mealArt[m]}.webp?v=2" alt="">
+  <label class="meal-toggle"><img src="photos/dishes/${mealArt[m]}.webp?v=${m==='smoothie'?3:2}" alt="">
   ${label}<input type="checkbox" id="meals-all-${m}" data-field="meals" value="${m}"${selected?' checked':''}></label>
   ${selected?`<div class="choices">${diets.map(d=>box('diets',d,m==='smoothie' && d==='any'?'All smoothies':planDiets[d].label,m)).join('')}</div>`:''}</fieldset>`
  }).join('')+`<h3>Allergies</h3>${choices('allergies',allergyGroups)}

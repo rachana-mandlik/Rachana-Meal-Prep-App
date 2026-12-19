@@ -4,7 +4,7 @@ function picture(recipe, cls) {
  const detail = cls === 'hero'
  const description = detail ? 'AI-generated serving suggestion for '+recipe.title : ''
  const alt = description.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
- return `<img class="${cls} dish-image" src="photos/dishes/${recipe.id}.webp?v=2" width="300" height="300" decoding="async" loading="${detail?'eager':'lazy'}" alt="${alt}">`
+ return `<img class="${cls} dish-image" src="photos/dishes/${recipe.id}.webp?v=${recipe.meal==='smoothie'?3:2}" width="300" height="300" decoding="async" loading="${detail?'eager':'lazy'}" alt="${alt}">`
 }
 
 // An unseen recipe may not have an offline image yet. Keep the recipe usable

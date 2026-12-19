@@ -5,6 +5,12 @@ const pantry = {
  schema_version: '1.0',
  source: 'Cleaned Master Ingredient List',
  ingredients: [
+  {ingredient_id:'ing_almond_butter',name:'Unsweetened almond butter',grocery_aisle:'Pantry & Spices',default_unit:'g',is_pantry_staple:false,dietary_tags:['vegan','vegetarian','gluten_free'],allergen_tags:["tree_nuts"]},
+  {ingredient_id:'ing_peanut_butter',name:'Unsweetened peanut butter',grocery_aisle:'Pantry & Spices',default_unit:'g',is_pantry_staple:false,dietary_tags:['vegan','vegetarian','gluten_free'],allergen_tags:["peanuts"]},
+  {ingredient_id:'ing_soy_protein',name:'Plain soy protein isolate',grocery_aisle:'Proteins',default_unit:'g',is_pantry_staple:false,dietary_tags:['vegan','vegetarian','gluten_free'],allergen_tags:["soy"]},
+  {ingredient_id:'ing_almond_milk',name:'Unsweetened almond milk',grocery_aisle:'Dairy & Alt',default_unit:'g',is_pantry_staple:false,dietary_tags:['vegan','vegetarian','gluten_free'],allergen_tags:["tree_nuts"]},
+  {ingredient_id:'ing_cottage_cheese',name:'1% cottage cheese',grocery_aisle:'Dairy & Alt',default_unit:'g',is_pantry_staple:false,dietary_tags:['vegetarian','gluten_free'],allergen_tags:["dairy","milk"]},
+  {ingredient_id:'ing_medjool',name:'Medjool dates',grocery_aisle:'Produce',default_unit:'g',is_pantry_staple:false,dietary_tags:['vegan','vegetarian','gluten_free'],allergen_tags:[]},
   {ingredient_id:'ing_jowar',name:'Jowar · sorghum flour',grocery_aisle:'Grains & Legumes',default_unit:'g',is_pantry_staple:false,dietary_tags:['vegan', 'vegetarian', 'gluten_free'],allergen_tags:[]},
   {ingredient_id:'ing_bajra',name:'Bajra · pearl millet',grocery_aisle:'Grains & Legumes',default_unit:'g',is_pantry_staple:false,dietary_tags:['vegan', 'vegetarian', 'gluten_free'],allergen_tags:[]},
   {ingredient_id:'ing_methi',name:'Methi leaves',grocery_aisle:'Produce',default_unit:'g',is_pantry_staple:false,dietary_tags:['vegan', 'vegetarian', 'gluten_free'],allergen_tags:[]},
@@ -199,6 +205,7 @@ const pantry = {
 // Nutrient record in foods.js for each ingredient that has one. Several records describe a specific state
 // or product (for example cooked lentils, Greek yogurt, dry defatted soy flour as a soya chunk proxy); see names in app.js.
 const pantryFoods = {
+ ing_almond_butter:'almondButter',ing_peanut_butter:'peanutButter',ing_soy_protein:'soyProtein',ing_almond_milk:'almondMilk',ing_cottage_cheese:'cottage',ing_medjool:'medjool',
  ing_jowar:'jowar',
  ing_bajra:'bajra',
  ing_ragi_flour:'ragi',
@@ -287,6 +294,8 @@ const pantryFoods = {
 }
 // Where the nutrient record is not an exact match for the ingredient. Shown on recipe cards.
 const pantryProxies = {
+ ing_almond_milk:'Assumes unsweetened calcium-fortified almond milk. Check the carton for calcium.',
+ ing_soy_protein:'Assumes pure, unflavored soy protein isolate without sweeteners. Check your label for serving size and allergens.',
  ing_psyllium_husk:'Based on the NOW Whole Psyllium Husks label. Use whole husks and check your package. Unlisted nutrients are marked as unavailable.',
  ing_dates:'Assumes unsweetened Deglet Noor dates, weighed without pits.',
  ing_soya_chunks:'Dry defatted soy flour is used as a proxy for soya chunks. Check your packet.',

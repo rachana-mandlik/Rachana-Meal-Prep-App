@@ -11,7 +11,7 @@ const kitchenBank = (() => {
  function portion(key,g) {
   const approx = n=>Math.max(.25,Math.round(n*4)/4)
   if (key==='egg') return g/50+' hard-boiled egg'+(g===50?'':'s')
-  if (['water','milkLow','coconut'].includes(key)) return 'about '+g+' ml'
+  if (['water','milkLow','coconut','almondMilk','coconutWater'].includes(key)) return 'about '+g+' ml'
   const tsp={cumin:2,paprika:2,chili:2,garlic:3,ginger:2,turmeric:3,thyme:1,oliveOil:4.5,lemon:5,lime:5,soy:5}
   if (tsp[key]) return 'about '+approx(g/tsp[key])+' tsp'
   return 'about '+(g/28.35).toFixed(1)+' oz'
@@ -106,12 +106,9 @@ const kitchenBank = (() => {
   const ingredients=keys.map(key=>({id:byFood[key],g:amounts[key],state:recordStates[key]||'raw',measure:portion(key,amounts[key])}))
   const soup=slot==='soup'
   const steps=options.steps ? options.steps(keys,name) : stepsFor(type,keys,custom,options)
-  if (options.edition==='prenatal') {
-   if (slot!=='smoothie') steps.unshift('Wash the produce well under running water.')
-   else if (keys.includes('milkLow') || keys.includes('yogurt')) steps.unshift('Use pasteurized dairy.')
-  }
+  if (options.edition==='prenatal' && slot!=='smoothie') steps.unshift('Wash the produce well under running water.')
   const cook=(keys.includes('chunks')?10:0)+(custom?.startsWith('Roast')?20:0)+(keys.includes('bajra')?40:0)+(keys.includes('suran')?30:0)+(type==='tray'||type==='parcel'||keys.some(k=>flour.includes(k))?28:soup||keys.some(k=>['sweetPotato','plantain','squash','gavar'].includes(k))?24:16)
-  healthRecipes.push({id,title,style,slot,bank:true,edition:options.edition,twist,meal:['breakfast','smoothie','snack'].includes(slot)?slot:'main',ingredients,steps,
+  healthRecipes.push({id,title,style,slot,bank:options.bank??true,edition:options.edition,twist,meal:['breakfast','smoothie','snack'].includes(slot)?slot:'main',ingredients,steps,
    time:options.time||{prep:12,cook},targets:options.targets||[],inspiration:'Original kitchen collection',storage:options.storage||{
    fridgeDays:keys.some(k=>['rice','brownRice'].includes(k))?1:2,freezeMonths:0,
    reheat:'Cool promptly in shallow portions. Refrigerate rice within an hour. Reheat once to 74 °C throughout.',

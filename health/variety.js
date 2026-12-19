@@ -1,9 +1,8 @@
-// Each kitchen supplies ten local produce combinations, two foundations for
-// blended drinks and a signature finish. Weights are edible grams. Row order
+// Each kitchen supplies ten local produce combinations and a signature finish. Weights are edible grams. Row order
 // is part of the stored recipe ID, so new combinations should be appended.
 const regionalRecipes = (() => {
  const kitchens = [
- ['US','American','paprika2','carrot160 celery50','tomato165 pepper60',`
+ ['US','American','paprika2',`
 Sweet corn & tomato|corn60 tomato125 pepper95
 Smoky garden pepper|pepper150 carrot75 celery55
 Mushroom & greens|mushrooms120 tomato110 lettuce65
@@ -14,7 +13,7 @@ Herb garden tomato|tomato160 celery75 carrot65 parsley12
 Cheddar & bell pepper|cheddar12 pepper135 mushrooms135
 Ranch-style greens|lettuce95 tomato125 carrot95 dill5
 Three-color vegetables|potato55 carrot65 pepper100 mushrooms75`],
- ['AS','Asian','ginger6','carrot135 tofu70 lime12','tofu90 ginger5 lime15',`
+ ['AS','Asian','ginger6',`
 Sesame bok choy|bok150 carrot100 sesame9
 Lime & broccolini|broccoli145 pepper90 carrot65 lime12
 Scallion greens|bok120 mushrooms120 scallion12 pepper50
@@ -25,7 +24,7 @@ Soy-glazed mushrooms|mushrooms140 pepper130 soy4
 Ginger rice|brownRice60 pepper115 bok110
 Carrot & scallion|carrot130 mushrooms100 scallion15 bok60
 Chili-lime pepper|pepper160 broccoli110 lime15 chili1`],
- ['CB','Caribbean','thyme1 lime15','mango125 ginger6 lime15','sweetPotato70 mango65 lime18',`
+ ['CB','Caribbean','thyme1 lime15',`
 Island okra|okra135 tomato110 pepper60
 Scallion sweet potato|sweetPotato65 pepper135 tomato85 scallion10
 Jerk-style peppers|pepper175 tomato105 ginger6 chili1
@@ -36,7 +35,7 @@ Ginger tomato|tomato160 okra100 scallion20 ginger5
 Mango & sweet potato|sweetPotato45 mango45 pepper170 cilantro10
 Charred island greens|okra115 pepper135 scallion20 ginger5
 Pepper pot|tomato145 pepper95 okra65 greenChili3`],
- ['CN','Chinese','soy4 ginger5','carrot155 tofu65 ginger4','tofu110 ginger6 sesame7',`
+ ['CN','Chinese','soy4 ginger5',`
 Scallion bok choy|bok155 mushrooms115 scallion15
 Sesame broccolini|broccoli155 carrot135 sesame6
 Peppery greens|bok155 carrot100 greenChili3
@@ -47,7 +46,7 @@ Ginger rice|brownRice55 broccoli140 carrot100
 Chili scallion|carrot100 bok140 scallion20 chili1
 Golden wok vegetables|mushrooms100 broccoli100 carrot85
 Sesame scallion rice|brownRice55 mushrooms115 bok130 sesame6 scallion10`],
- ['EU','European','dill5','carrot165 celery50','tomato155 carrot75',`
+ ['EU','European','dill5',`
 Spring peas|peas75 carrot115 mushrooms90
 Paprika vegetables|pepper140 tomato100 carrot55 paprika2
 Woodland mushrooms|mushrooms145 celery75 tomato75
@@ -58,7 +57,7 @@ Harvest greens|peas70 celery90 pepper125
 Sweet pepper & potato|pepper165 potato60 tomato85
 Rustic roots|carrot135 celery80 tomato95
 Cheese & mushroom|mushrooms125 pepper125 peas50 cheddar10`],
- ['FR','French','thyme1 parsley10','carrot175 celery50','tomato165 carrot65 parsley8',`
+ ['FR','French','thyme1 parsley10',`
 Haricots verts|greenBeans135 tomato145
 Provençal mushrooms|mushrooms145 tomato145 basil5
 Carrot à la moutarde|carrot135 celery75 greenBeans75 mustard3
@@ -69,7 +68,7 @@ Tomate du jardin|tomato175 carrot85 celery55
 Bistro vegetables|potato55 tomato140 greenBeans90
 Country herbs|greenBeans125 mushrooms100 celery60 dill6
 Golden carrot & thyme|carrot135 mushrooms120 tomato55`],
- ['IN','Indian','cumin2 ginger5','yogurt155 spinach55 cinnamon1','carrot120 yogurt115 ginger4',`
+ ['IN','Indian','cumin2 ginger5',`
 Palak matar|spinach95 peas80 tomato120
 Bhindi masala|okra145 tomato120 cilantro10 turmeric2
 Methi gajar|methi55 carrot125 tomato105
@@ -80,7 +79,7 @@ Baingan bharta|eggplant155 tomato125 greenChili3
 Chaulai bhaji|amaranth105 tomato110 pepper70
 Kaddu masala|squash120 peas70 tomato110 curryLeaf3
 Beetroot poriyal|beet95 carrot65 greenBeans100 pepper35 curryLeaf4`],
- ['IT','Italian','basil9','spinach80 lemon15 basil6','tomato170 pepper65 basil5',`
+ ['IT','Italian','basil9',`
 Tuscan spinach|spinach115 tomato145 parmesan8
 Rustic peperonata|pepper155 zucchini90 tomato60
 Sicilian aubergine|eggplant145 tomato130 oregano1
@@ -91,7 +90,7 @@ Smoky caponata|eggplant135 pepper110 tomato65 paprika1
 Mushroom marinara|mushrooms135 tomato160 oregano2
 Lemon garden greens|spinach120 zucchini120 mushrooms65 lemon15
 Mozzarella & tomato|mozzarella15 tomato140 zucchini145`],
- ['JP','Japanese','miso5 ginger5','cucumber120 tofu85 ginger4','sweetPotato100 tofu90 sesame6',`
+ ['JP','Japanese','miso5 ginger5',`
 Sesame daikon|radish140 mushrooms125 sesame8
 Scallion edamame|edamame100 mushrooms130 scallion18
 Sweet potato & greens|sweetPotato75 edamame90 radish110
@@ -102,7 +101,7 @@ Edamame & cucumber|edamame105 cucumber100 radish80
 Scallion sweet potato|sweetPotato85 mushrooms135 radish80 scallion14
 Daikon & young soybeans|radish150 edamame95 sesame8
 Garden rice|brownRice55 edamame100 mushrooms110 scallion14`],
- ['KR','Korean','sesame6 ginger5','tofu95 spinach65 ginger4','carrot155 tofu80',`
+ ['KR','Korean','sesame6 ginger5',`
 Sesame sigeumchi|spinach130 carrot115 scallion20
 Chili courgette|zucchini155 mushrooms115 chili1
 Carrot namul|carrot125 spinach115 zucchini60
@@ -113,7 +112,7 @@ Jade vegetables|spinach125 zucchini130 scallion18
 Carrot & mushroom rice|carrot100 mushrooms135 brownRice55
 Warm scallion greens|spinach145 mushrooms125 scallion20
 Ginger carrots|carrot145 zucchini100 mushrooms55`],
- ['MD','Mediterranean','lemon16 mint6','yogurt120 cucumber95 mint5','spinach65 yogurt125 lemon12',`
+ ['MD','Mediterranean','lemon16 mint6',`
 Feta & tomato|tomato155 cucumber95 pepper65 feta12
 Lemon courgette|zucchini160 spinach100 parsley12
 Aubergine & olive|eggplant155 tomato110 olives16
@@ -124,7 +123,7 @@ Herb garden tomato|tomato165 eggplant105 parsley14
 Warm olive greens|spinach130 zucchini145 olives20
 Greek garden pepper|pepper130 tomato115 cucumber65 feta10
 Sunlit courgette|zucchini140 eggplant130 basil8`],
- ['MX','Mexican','lime15 cilantro8','avocado45 tomato115 lime15','tomato145 pepper80 lime15',`
+ ['MX','Mexican','lime15 cilantro8',`
 Salsa roja|tomato160 pepper130 jalapeno6
 Calabacitas|zucchini145 corn65 pepper85
 Pepita & radish|radish120 tomato120 pepper75 pumpkin8
@@ -135,7 +134,7 @@ Pico de gallo|tomato145 radish95 pepper70 jalapeno8
 Garden rice|brownRice55 zucchini110 tomato125
 Smoky squash|zucchini140 pepper135 cumin1
 Street corn & avocado|corn55 avocado40 pepper145 tomato70`],
- ['ME','Middle Eastern','parsley10 lemon15','yogurt125 cucumber100 mint6','yogurt135 dates12 tahini7',`
+ ['ME','Middle Eastern','parsley10 lemon15',`
 Tahini eggplant|eggplant145 tomato125 tahini10
 Minted zucchini|zucchini160 pepper115 mint7
 Parsley tomato|tomato155 cucumber115 pepper60
@@ -146,7 +145,7 @@ Date & walnut pepper|pepper155 zucchini110 dates14 walnuts8
 Garden fattoush|tomato145 cucumber95 pepper85 mint6
 Lemon bulgur|bulgur65 eggplant135 zucchini105
 Labneh-style tomato|tomato175 pepper105 yogurt30`],
- ['NA','North African','cumin2 lemon16','carrot165 apricot70 lemon10','carrot175 dates12 lemon15',`
+ ['NA','North African','cumin2 lemon16',`
 Chermoula carrot|carrot135 tomato135 cilantro12
 Harissa-style pepper|pepper145 eggplant125 chili1 paprika2
 Atlas zucchini|zucchini145 carrot115 tomato65
@@ -157,7 +156,7 @@ Almond aubergine|eggplant150 tomato130 almonds10
 Golden sweet potato|sweetPotato75 pepper125 zucchini110 turmeric2
 Pepper & date|pepper150 tomato110 dates15 cilantro10
 Cinnamon carrot|carrot115 eggplant100 tomato90 cinnamon1`],
- ['ES','Spanish','paprika2 parsley10','tomato160 pepper95','tomato150 lemon20 almonds12',`
+ ['ES','Spanish','paprika2 parsley10',`
 Pisto manchego|zucchini110 pepper95 tomato105
 Almond green bean|greenBeans135 tomato135 almonds12
 Patatas bravas style|potato70 tomato150 pepper80
@@ -168,7 +167,7 @@ Olive & courgette|zucchini155 tomato120 olives18
 Lemon aubergine|eggplant135 zucchini135 lemon15
 Catalan green beans|greenBeans110 pepper120 tomato75
 Garden potato|potato65 pepper120 zucchini100`],
- ['TH','Thai','lime15 basil8','tofu100 lime16 ginger5','tofu100 coconut8 lime15',`
+ ['TH','Thai','lime15 basil8',`
 Sweet basil eggplant|eggplant155 pepper130
 Ginger peanut|pepper165 eggplant105 ginger8 peanuts10
 Coconut curry|eggplant145 pepper115 coconut8 curry2
@@ -179,7 +178,7 @@ Golden curry rice|brownRice65 eggplant110 pepper115 turmeric2
 Basil pepper|pepper165 eggplant105 cilantro10
 Coconut ginger|pepper135 eggplant145 coconut8 ginger6
 Chili rice|brownRice55 pepper135 eggplant105 greenChili4`],
- ['TR','Turkish','mint7 lemon16','yogurt120 cucumber100','yogurt120 pomegranate70 mint5',`
+ ['TR','Turkish','mint7 lemon16',`
 Anatolian spinach|spinach110 pepper110 tomato85
 Shepherd’s vegetables|tomato135 cucumber110 pepper80
 Pomegranate eggplant|eggplant140 tomato115 pomegranate40
@@ -190,7 +189,7 @@ Dill cucumber|cucumber105 tomato110 spinach100 dill10
 Izmir tomato|tomato155 eggplant130 cumin2
 Garden bulgur|bulgur65 zucchini135 tomato110
 Smoky aubergine|eggplant145 pepper125 paprika2`],
- ['WA','West African','ginger6 thyme1','spinach95 ginger5 lime15','sweetPotato80 spinach60 peanuts10 ginger5',`
+ ['WA','West African','ginger6 thyme1',`
 Jollof-style pepper|pepper155 tomato120 paste15
 Groundnut greens|spinach125 tomato130 peanuts12
 Okra stew|okra145 pepper120 tomato65
@@ -280,22 +279,8 @@ Tomato rice|brownRice60 tomato145 spinach85`]
   'Mash the peas with the back of a fork. Swirl in the yogurt, spoon onto the vegetables and finish with toasted pumpkin seeds.',
   'Slice the chicken thinly. Toss with the vegetables and scatter crushed toasted almonds over the top.'
  ]
- const bright=[
-  ['Raspberry','raspberry55'],['Kiwi mint','kiwi50 mint4'],['Strawberry','strawberry55'],
-  ['Citrus ginger','orange50 ginger4'],['Pineapple','pineapple45 basil4']
- ]
- const orchard=[
-  ['Berry cinnamon','raspberry45 cinnamon1'],['Cocoa strawberry','cocoa5 strawberry45'],
-  ['Spiced orange','cinnamon1 orange45'],['Kiwi lime','kiwi45 lime10'],
-  ['Golden papaya','papaya45 turmeric1']
- ]
- const garden=[
-  ['Basil','basil8'],['Lemon parsley','lemon12 parsley10'],['Cucumber mint','cucumber45 mint6'],
-  ['Dill','dill7'],['Smoky','paprika2 cumin1']
- ]
- const sweetSecond=['AS','CB','CN','IN','JP','KR','ME','NA','TH','TR','WA']
  const offsets={breakfast:0,lunch:3,dinner:6,soup:1,snack:4}
- const slots={breakfast:'b',lunch:'l',dinner:'d',soup:'s',snack:'x',smoothie:'m'}
+ const slots={breakfast:'b',lunch:'l',dinner:'d',soup:'s',snack:'x'}
  const format=(text,scale)=>text.replace(/\d+/g,n=>Math.max(1,Math.round(Number(n)*scale)))
  // Name the dish first, then its local accompaniments.
  function dishName(dish,produce) {
@@ -311,27 +296,7 @@ Tomato rice|brownRice60 tomato145 spinach85`]
   if (local.includes('almond')) dish=dish.replace('toasted almond chicken','pan-seared chicken')
   return dish[0].toUpperCase()+dish.slice(1)+' with '+local
  }
- function blend(code,first,second,index) {
-  const foundation=index<5?first:second
-  const flavor=index<5?bright:sweetSecond.includes(code)?orchard:garden
-  const [name,fruit]=flavor[index%5]
-  const food=foundation.split(' ')[0].replace(/\d+/g,'').replace('sweetPotato','sweet potato')
-  return [name+' & '+food+' smoothie',foundation+' '+fruit]
- }
- function drinkSteps(parts,ingredientName) {
-  const steps=['Rinse the produce well. Peel and chop as needed. Remove any stems, pits or tough seeds.']
-  if (parts.includes('sweetPotato')) steps.push('Weigh the peeled sweet potato, cut into cubes and steam until completely soft, 12–15 minutes. Chill promptly before blending.')
-  if (parts.includes('tofu')) steps.push('Use pasteurized tofu suitable for serving cold or cook it according to the package and cool it promptly.')
-  const liquids=parts.filter(k=>['water','milkLow','coconut'].includes(k))
-  const base=parts.filter(k=>['yogurt','tofu','tahini','peanuts','almonds','sesame'].includes(k))
-  if (parts.includes('chia')) steps.push('Stir the chia into the measured '+liquids.map(ingredientName).join(' and ')+'. Add a splash of cold water to loosen and leave to gel for 10 minutes.')
-  const liquid=parts.includes('chia')?'the soaked chia and its liquid':liquids.map(ingredientName).join(' and ')
-  const seeds=parts.includes('flax')?' and ground flax':''
-  steps.push('Blend '+(base.length?base.map(ingredientName).join(', ')+' with ':'')+liquid+seeds+' until creamy.')
-  steps.push('Add the remaining ingredients in batches and blend on high until smooth. Thin with cold water as needed and serve immediately.')
-  return steps
- }
- for (const [code,style,season,first,second,produce] of kitchens) {
+ for (const [code,style,season,produce] of kitchens) {
   const mixes=produce.trim().split('\n').map(row=>row.split('|'))
   for (const [slot,marker] of Object.entries(slots)) {
    for (let i=0;i<mixes.length;i++) {
@@ -339,34 +304,24 @@ Tomato rice|brownRice60 tomato145 spinach85`]
     const options={targets:['healthy','anemia','insulinResistance']}
     const [label,vegetables]=mixes[i]
     let name,type,parts
-    if (slot==='smoothie') {
-     ;[name,parts]=blend(code,first,second,i)
-     type='blend'
-    } else {
-     const small=slot==='snack'
-     const position=(i+offsets[slot])%dishes[slot].length
-     const [suffix,method,core]=dishes[slot][position]
-     name=dishName(suffix,label)
-     type=method
-     const base=slot==='breakfast'?vegetables.replace(/(corn|brownRice|potato|sweetPotato|plantain|bulgur|blackEyed|beet|peas)(\d+)/g,
-      (_,food,n)=>food+Math.round(n*.38)):vegetables
-     parts=[format(base,small ? .52 : 1),format(season,small ? .5 : 1),core].join(' ')
-     if (slot==='soup') parts+=' water250'
-     if (small) {
-      options.storage={fridgeDays:0,freezeMonths:0,reheat:'Make fresh and serve immediately.',addFresh:''}
-      options.assembly=assembly[position]
-     }
+    const small=slot==='snack'
+    const position=(i+offsets[slot])%dishes[slot].length
+    const [suffix,method,core]=dishes[slot][position]
+    name=dishName(suffix,label)
+    type=method
+    const base=slot==='breakfast'?vegetables.replace(/(corn|brownRice|potato|sweetPotato|plantain|bulgur|blackEyed|beet|peas)(\d+)/g,
+     (_,food,n)=>food+Math.round(n*.38)):vegetables
+    parts=[format(base,small ? .52 : 1),format(season,small ? .5 : 1),core].join(' ')
+    if (slot==='soup') parts+=' water250'
+    if (small) {
+     options.storage={fridgeDays:0,freezeMonths:0,reheat:'Make fresh and serve immediately.',addFresh:''}
+     options.assembly=assembly[position]
     }
     const finish=focusPairings[code+marker][i]
-    if (finish) parts+=' '+finish
-    if (slot==='smoothie') {
-     options.steps=drinkSteps
-     options.time={prep:15,cook:parts.includes('sweetPotato')?15:0}
-     options.storage={fridgeDays:0,freezeMonths:0,reheat:'Blend just before serving.',addFresh:''}
+     if (finish) parts+=' '+finish
+     kitchenBank.add(id,style,slot,style+' · '+name,type,parts,style==='Indian'?'Fusion':'',null,options)
     }
-    kitchenBank.add(id,style,slot,style+' · '+name,type,parts,style==='Indian'?'Fusion':'',null,options)
-   }
   }
  }
- return {kitchens,drinkSteps,dishName}
+ return {kitchens,dishName}
 })()

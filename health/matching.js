@@ -23,6 +23,33 @@ const cuisineFoods = {
 }
 const cuisineSets = Object.fromEntries(Object.entries(cuisineFoods).map(([k,v])=>[k,new Set(v.split(' '))]))
 const staples = new Set(['salt','oliveOil','ghee','cumin','paprika','cinnamon','cardamom','milk','milkLow'])
+// Match drinks against fruit and herb pairings instead of savory cooking bases.
+// A kitchen blend still needs a majority match and the selected style.
+const smoothieFoods = {
+ American:'blueberries strawberry raspberry banana apple cherry peach oats peanutButter kale',
+ Asian:'kiwi mango pineapple cucumber lime ginger banana peach',
+ Caribbean:'mango banana pineapple coconutWater lime avocado ginger',
+ Chinese:'peach kiwi strawberry ginger cucumber mango apple',
+ European:'blueberries raspberry strawberry apple cherry oats beet peach',
+ French:'raspberry strawberry peach blueberries cherry basil lemon',
+ Indian:'mango banana pineapple ginger mint spinach lime',
+ Italian:'peach cherry strawberry basil lemon kiwi cocoa spinach',
+ Japanese:'strawberry banana peach kiwi cucumber ginger blueberries',
+ Korean:'strawberry peach banana kiwi mango ginger spinach',
+ Mediterranean:'peach strawberry raspberry cucumber lemon mint spinach',
+ Mexican:'pineapple mango avocado banana strawberry lime cocoa',
+ 'Middle Eastern':'banana peach raspberry cucumber lemon mint medjool',
+ 'North African':'peach strawberry banana avocado mint lemon medjool',
+ Spanish:'peach strawberry cherry raspberry lemon almondButter',
+ Thai:'pineapple mango banana coconutWater basil lime ginger',
+ Turkish:'cherry peach strawberry raspberry cucumber mint lemon',
+ 'West African':'mango pineapple banana ginger lime spinach peanutButter'
+}
+const smoothieSets = Object.fromEntries(Object.entries(smoothieFoods).map(([name,keys])=>
+ [name,new Set((keys+' yogurt').split(' '))]))
+function cuisinePantry(r,name) {
+ return r.meal==='smoothie' ? smoothieSets[name] : cuisineSets[name]
+}
 function cuisineMatch(r,p) {
  if (!p.cuisines.length) return null
  const items = r.ingredients.filter(i=>!ingredientGroups.negligible.includes(i.id) && !staples.has(nutrientLinks[i.id]))
@@ -31,7 +58,7 @@ function cuisineMatch(r,p) {
  let best = null
  for (const name of p.cuisines) {
   if (r.bank && name!=='Other' && name!==r.style) continue
-  const match = items.filter(i=>name==='Other' ? p.otherFoods.includes(i.id) : cuisineSets[name].has(nutrientLinks[i.id]))
+  const match = items.filter(i=>name==='Other' ? p.otherFoods.includes(i.id) : cuisinePantry(r,name).has(nutrientLinks[i.id]))
   const share = grams(match)/total
   if (!(name==='Other' ? match.length : share>.5)) continue
   const style = name!=='Other' && (r.style||'').includes(name)
@@ -150,12 +177,12 @@ const portionRules = {
  smoothie:  {protein:17,fat:10,carbs:30,gain:290,healthyFat:4,fiber:5,calcium:120,magnesium:50,vitC:15},
  snack:     {protein:9,fat:8,carbs:18,gain:180,healthyFat:3,fiber:3,calcium:75,magnesium:35,vitC:8}
 }
-const fatFoods = new Set('oliveOil avocado salmon sardines walnuts peanuts almonds flax sesame pumpkin chia sunflower tofu edamame'.split(' '))
+const fatFoods = new Set('oliveOil avocado salmon sardines walnuts peanuts almonds peanutButter almondButter flax sesame pumpkin chia sunflower tofu edamame'.split(' '))
 const commonTriggers = new Set('onion garlic cabbage cauliflower beans blackBeans whiteBeans butterBeans chickpeas redLentils lentils moong toor apple pear'.split(' '))
 function prenatalSuitable(r) {
  // Conservative menu for a repeating rotation. Avoid counting fish portions
  // across multiple diet tracks, and exclude dishes needing special handling.
- return !r.ingredients.some(i=>['tuna','salmon','sardines','prawns','bitterGourd','drumstick'].includes(pantryFoods[i.id]))
+ return !r.ingredients.some(i=>['tuna','salmon','sardines','prawns','bitterGourd','drumstick','soyProtein'].includes(pantryFoods[i.id]))
   && !/unpasteuri[sz]ed|raw eggs?|runny|soft.boiled|poached egg|sprouts|alcohol|\bwine\b/i.test([r.title,...r.steps].join(' '))
 }
 function recipeMatch(r,p,e) {

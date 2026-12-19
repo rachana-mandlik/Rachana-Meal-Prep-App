@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Load the same classic scripts as plan.html, without the DOM.
 for (const name of ['foods','ingredients','health/rules','health/engine','health/recipes','health/world',
- 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/prenatal','health/lean','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
+ 'health/kitchen','health/india','health/global','health/pairings','health/variety','health/vegetarian','health/prenatal','health/lean','health/smoothies','health/window','health/matching','health/profile','health/plan-engine','health/cooking','recipes','library','week','health/catalog']) {
  const file = path.join(__dirname,'..',name+'.js')
  vm.runInThisContext(fs.readFileSync(file,'utf8'),{filename:file})
 }
@@ -414,4 +414,51 @@ test('high-protein vegetarian recipes respect individual food exclusions and swa
  assert.ok(days.flat().length>0)
  const groceries=groceryList([days]).flatMap(g=>g.items)
  assert.ok(groceries.every(i=>i.id!=='ing_greek_yogurt' && i.id!=='ing_eggs' && pantryById[i.id].dietary_tags.includes('vegetarian')))
+})
+
+test('all built-in smoothies use only the fruit blend pantry, including original library drinks',()=>{
+ const allowed=new Set(('banana strawberry blueberries mango pineapple raspberry apple kiwi peach cherry '+
+  'spinach kale avocado cucumber beet cauliflower zucchini yogurt soyProtein cottage peanutButter almondButter '+
+  'almondMilk milkLow milk coconutWater chia flax oats ginger mint basil cocoa lime lemon medjool').split(' '))
+ const rows=catalogRows('','','smoothie')
+ assert.equal(rows.length,803)
+ // A different serving size or cuisine label alone is not a new smoothie.
+ const combinations=rows.map(r=>r.ingredients.map(i=>i.id).sort().join(','))
+ assert.equal(new Set(combinations).size,rows.length)
+ assert.equal(rows.filter(r=>r.original).length,25)
+ const seen=new Set()
+ for (const r of rows) {
+  assert.doesNotMatch([r.title,...r.steps,r.note,r.inspiration].join(' '),/tomato|pepper|paprika|tofu|carrot|edamame|cumin/i,r.id)
+  for(const i of r.ingredients) {
+   if (i.id==='ing_water') continue
+   const key=nutrientLinks[i.id]
+   assert.ok(allowed.has(key),r.id+' '+i.id)
+   seen.add(key)
+  }
+ }
+ assert.deepEqual(seen,allowed)
+ assert.ok(!catalogById.h153 && !catalogById.fUSm01)
+ assert.ok(catalogById.h007 && catalogById.fMDm01)
+ assert.ok(catalogRows('','','soup').some(r=>r.ingredients.some(i=>i.id==='ing_tomatoes')))
+})
+
+test('fruit smoothies preserve weekly variety and screen new bases for exclusions',()=>{
+ for (const style of Object.keys(smoothieFoods)) {
+  const profile=cleanProfile({...allVegetarian(style),meals:['smoothie'],goals:[],conditions:[],diets:{smoothie:['vegan']}})
+  const picks=choosePicks(profile)
+  assert.equal(new Set(picks[0].smoothie).size,7,style)
+  assert.ok(picks[0].smoothie.every(id=>evaluated(recipeById[id]).diets.includes('vegan')))
+ }
+ const profile=cleanProfile({meals:['smoothie'],avoid:['ing_almonds','ing_peanuts','ing_dates'],allergies:['soy','dairy']})
+ const pool=candidates('smoothie',trackList(profile)[0])
+ assert.ok(pool.length>=7)
+ for (const {r} of pool) {
+  assert.ok(!r.ingredients.some(i=>['ing_almond_milk','ing_almond_butter','ing_peanut_butter','ing_medjool','ing_cottage_cheese','ing_soy_protein'].includes(i.id)))
+ }
+ for(const [id,key] of [['ing_almond_milk','treeNuts'],['ing_almond_butter','treeNuts'],['ing_peanut_butter','peanuts'],['ing_soy_protein','soy'],['ing_cottage_cheese','dairy']]) {
+  const r=healthRecipes.find(r=>r.meal==='smoothie'&&r.ingredients.some(i=>i.id===id))
+  assert.ok(hasExclusion(r,{avoid:[],allergies:[key]},evaluated(r)))
+ }
+ assert.ok(!prenatalSuitable(recipeById.h407))
+ assert.ok(evaluated(recipeById.h407).warnings.some(w=>w.medication==='levothyroxine'))
 })

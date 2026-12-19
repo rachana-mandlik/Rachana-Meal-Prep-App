@@ -26,27 +26,13 @@
   const id = byFood[key], g = Number(amount)
   return {id,g,state:recordStates[key] || 'raw',measure:measure(key,g)}
  }
- function smoothieSteps(ingredients) {
-  const has = key=>ingredients.some(i=>i.id===byFood[key])
-  const base = has('tofu')?'ready-to-eat tofu':has('yogurt')?'plain Greek yogurt':'ground pumpkin seeds'
-  const liquid = has('coconutWater')?'coconut water':has('oats')?'remaining water':'water'
-  return [
-   'Wash and chop the produce, removing any cores, stones and inedible peel.'+
-    (has('oats')?' Soak the oats in half of the measured liquid for 10 minutes.':'')+
-    (has('flax')?' Grind the flax finely.':'')+
-    (has('pumpkin')?' Grind the pumpkin seeds finely.':'')+
-    (has('carrot')?' Grate the carrot.':''),
-   'Blend the '+base+' with the '+liquid+' until smooth. Add the remaining ingredients and blend on high for 45–60 seconds.'+
-    (has('chia')?' Let the chia hydrate for 10 minutes, then blend again.':'')+' Serve chilled.'
-  ]
- }
  function add(id,collection,style,title,source,weights,cook=0,...method) {
   const meal = collection==='takeaway' ? 'main' : collection
   const ingredients = weights.split(' ').map(ingredient)
   const smoothie = meal==='smoothie'
   const batch = meal==='main' && cook>0 && !ingredients.some(i=>['brownRice','lettuce','pita','tortilla','cucumber','avocado','salmon','prawns'].includes(pantryFoods[i.id]))
   healthRecipes.push({id,title,meal,style,source,collection,inspiration:source,targets:['healthy'],
-   ingredients,steps:smoothie?smoothieSteps(ingredients):method,
+   ingredients,steps:smoothie?blendSteps(weights):method,
    time:{prep:smoothie?5:meal==='snack'?7:10,cook},
    storage:batch ? {fridgeDays:3,freezeMonths:0,reheat:'Chill within two hours. Reheat once to 74 °C, stirring to heat evenly.',addFresh:'Keep cold garnishes separate.'}
     : {fridgeDays:0,freezeMonths:0,reheat:'Prepare for serving. Follow any chilling or freezing step in the method.',addFresh:''},
@@ -57,66 +43,66 @@
  }
 
  // smoothie
- add("h200", "smoothie", "Indian", "Cardamom mango lassi",
+ add("h200", "smoothie", "Indian", "Mango ginger lassi",
   "https://www.bbcgoodfood.com/recipes/mango-lassi",
-  "mango180 yogurt180 flax12 cardamom1 water80")
+  "mango180 yogurt180 flax12 ginger3 water80")
  add("h201", "smoothie", "American", "Strawberry avocado cream",
   "https://www.bbcgoodfood.com/recipes/avocado-strawberry-smoothie",
   "strawberry170 avocado45 yogurt160 lime10 water90")
- add("h202", "smoothie", "Mediterranean", "Orange carrot ginger crush",
-  "https://www.bbcgoodfood.com/recipes/carrot-and-orange-smoothie",
-  "orange150 carrot80 yogurt160 ginger4 flax10 water130")
+ add("h202", "smoothie", "Mediterranean", "Pineapple ginger citrus crush",
+  "https://www.bbcgoodfood.com/recipes/pineapple-smoothie",
+  "pineapple150 kiwi80 yogurt160 ginger4 flax10 water120")
  add("h203", "smoothie", "American", "Cherry cocoa shake",
   "https://www.bbcgoodfood.com/recipes/cherry-smoothie",
   "cherry160 cocoa8 banana50 yogurt170 water90")
- add("h204", "smoothie", "British", "Blackberry oat frost",
-  "https://www.bbcgoodfood.com/recipes/frozen-blackberry-smoothie",
-  "blackberry140 oats25 yogurt170 cinnamon1 water110")
- add("h205", "smoothie", "American", "Kale, pear & lime smoothie",
+ add("h204", "smoothie", "British", "Blueberry oat frost",
+  "https://www.bbcgoodfood.com/recipes/blueberry-smoothie-recipe",
+  "blueberries140 oats25 yogurt170 flax10 water110")
+ add("h205", "smoothie", "American", "Kale banana & lime smoothie",
   "https://www.bbcgoodfood.com/recipes/kale-smoothie",
-  "kale40 pear150 pumpkin35 flax15 lime15 banana50 water150")
+  "kale40 kiwi100 yogurt150 flax15 lime15 banana50 water150")
  add("h206", "smoothie", "French", "Peach Melba smoothie",
   "https://www.bbcgoodfood.com/recipes/peach-melba-smoothie",
-  "peach140 raspberry80 yogurt170 almonds12 water80")
+  "peach140 raspberry80 yogurt170 almondButter12 water80")
  add("h207", "smoothie", "British", "Raspberry apple breakfast shake",
   "https://www.bbcgoodfood.com/recipes/raspberry-and-apple-smoothie",
-  "raspberry100 apple120 oats25 tofu80 water140")
- add("h208", "smoothie", "American", "Strawberry almond banana shake",
+  "raspberry100 apple120 oats25 yogurt150 water100")
+ add("h208", "smoothie", "American", "Strawberry almond butter banana shake",
   "https://www.bbcgoodfood.com/recipes/strawberry-banana-almond-smoothie",
-  "strawberry120 banana90 almonds28 yogurt150 oats30 water140")
- add("h209", "smoothie", "Mediterranean", "Watermelon lime & mint cooler",
-  "https://www.bbcgoodfood.com/recipes/watermelon-smoothie",
-  "watermelon200 raspberry80 mint4 yogurt160 lime10 water40")
+  "strawberry120 banana90 almondButter28 yogurt150 oats30 water140")
+ add("h209", "smoothie", "Mediterranean", "Strawberry lime & mint cooler",
+  "https://www.bbcgoodfood.com/recipes/strawberry-smoothie",
+  "strawberry150 raspberry80 mint4 yogurt160 lime10 water70")
  add("h210", "smoothie", "Indian", "Mango peach ginger shake",
   "https://www.skinnytaste.com/mango-peach-smoothie/",
-  "mango100 peach120 ginger4 tofu100 flax10 water120")
+  "mango100 peach120 ginger4 yogurt150 flax10 water120")
  add("h211", "smoothie", "American", "Blueberry kale smoothie",
   "https://www.skinnytaste.com/blueberry-kale-smoothie/",
-  "blueberries120 kale50 banana70 tofu90 water140")
+  "blueberries120 kale50 banana70 soyProtein20 water160")
  add("h212", "smoothie", "American", "Green apple cucumber shake",
   "https://www.skinnytaste.com/green-apple-lemon-cucumber-ginger-smoothie/",
   "apple130 cucumber100 lemon15 ginger4 spinach45 yogurt170 flax10 water70")
- add("h213", "smoothie", "American", "Peanut & raspberry jam shake",
+ add("h213", "smoothie", "American", "Peanut butter & raspberry jam shake",
   "https://www.skinnytaste.com/peanut-butter-jelly-smoothie/",
-  "peanuts28 raspberry110 banana90 yogurt150 oats35 water120")
+  "peanutButter28 raspberry110 banana90 yogurt150 oats35 water120")
  add("h214", "smoothie", "American", "Triple berry chia shake",
   "https://www.skinnytaste.com/triple-berry-smoothie/",
   "raspberry60 strawberry80 blueberries80 chia10 yogurt160 water110")
- add("h215", "smoothie", "Caribbean", "Papaya pineapple breakfast blend",
+ add("h215", "smoothie", "Caribbean", "Mango pineapple breakfast blend",
   "https://www.bbcgoodfood.com/recipes/tropical-breakfast-smoothie",
-  "papaya140 pineapple90 pumpkin34 oats35 lime10 water150")
- add("h216", "smoothie", "Mediterranean", "Orange mango banana sunrise",
+  "mango125 pineapple90 yogurt160 oats35 lime10 water100")
+ add("h216", "smoothie", "Mediterranean", "Mango banana & kiwi sunrise",
   "https://www.bbcgoodfood.com/recipes/banana-clementine-mango-smoothie",
-  "orange100 mango100 banana70 carrot35 yogurt170 flax10 water90")
+  "kiwi100 mango100 banana70 spinach35 yogurt170 flax10 water90")
  add("h217", "smoothie", "American", "Peach & spinach green smoothie",
   "https://www.skinnytaste.com/just-peachy-green-smoothie/",
-  "peach170 spinach50 almonds16 tofu90 banana50 water150")
+  "peach130 spinach50 almondButter16 yogurt150 banana50 water100")
  add("h218", "smoothie", "Caribbean", "Pineapple banana coconut cooler",
   "https://www.skinnytaste.com/pina-banana-colada-smoothie/",
   "pineapple150 banana80 coconutWater100 yogurt170 flax10")
- add("h219", "smoothie", "Indian", "Mango plum summer shake",
+ add("h219", "smoothie", "Indian", "Mango peach summer shake",
   "https://www.skinnytaste.com/summer-mango-stone-fruit-smoothie/",
-  "plum130 mango100 tofu90 chia12 water140")
+  "peach130 mango100 yogurt140 chia12 water140")
 
  // breakfast
  add("h220", "breakfast", "Swiss", "Blueberry apple bircher",

@@ -16,11 +16,12 @@ cumin paprika cocoa black_pepper chili_flakes salt curry_powder turmeric_powder 
 jowar bajra gavar shiitake black_rice corn_flour dalia_bulgur poha rawa paneer red_beans white_butter_beans
 cheese_spread cream jalapeno pickled_cucumber unripe_mango_kairi water psyllium_husk oregano biryani_masala butter_chicken_masala chili_powder cloves
 star_anise sugar tandoori_masala cooking_oil honey_mustard indian_curry_sauce mexican_sauce schezwan_sauce sesame_oil teriyaki_sauce thai_tom_yum vinegar
+peanut_butter almond_butter cottage_cheese almond_milk soy_protein medjool
 `.trim().split(/\s+/).map((key,i)=>['ing_'+key,i]))
 
 function groceryIcon(id) {
  const i = groceryIcons.get(id)
  if (i === undefined) return '<span class="grocery-icon" aria-hidden="true">🛒</span>'
  const x = i % 12, y = Math.floor(i / 12)
- return `<svg class="grocery-icon" aria-hidden="true" focusable="false" viewBox="${x} ${y} 1 1"><image href="photos/groceries.webp" width="12" height="15"/></svg>`
+ return `<svg class="grocery-icon" aria-hidden="true" focusable="false" viewBox="${x} ${y} 1 1"><image href="photos/groceries.webp" width="12" height="16"/></svg>`
 }

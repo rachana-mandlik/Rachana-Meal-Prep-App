@@ -168,24 +168,6 @@ const healthRecipes = [
   ],
   storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. You can freeze the fruit, spinach and mint as smoothie packs.'}},
 
- {id:'h008', title:'Peanut banana oat smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Peanut butter banana protein shake', targets:['weightGain','energy','calm'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_banana', g:110, state:'raw', measure:'1 medium'},
-   {id:'ing_peanuts', g:30, state:'raw', measure:'3 tbsp'},
-   {id:'ing_oats', g:35, state:'dry', measure:'⅓ cup'},
-   {id:'ing_greek_yogurt', g:200, state:'raw', measure:'¾ cup + 2 tbsp'},
-   {id:'ing_flax_seeds', g:8, state:'raw', measure:'1 tbsp ground'},
-   {id:'ing_water', g:150, measure:'⅔ cup'}
-  ],
-  steps:[
-   'Blend the peanuts and oats with the water until fine.',
-   'Add the yogurt, banana and flax and blend until smooth. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. You can freeze sliced banana ahead.'}},
-
- // Batch 1: lunch/dinner mains for hypothyroidism and anemia
  {id:'h009', title:'Goan prawn & black-eyed bean curry', meal:'main', style:'Indian coastal',
   inspiration:'Light coconut prawn curry', targets:['thyroid','anemia'],
   time:{prep:10, cook:20},
@@ -1333,77 +1315,6 @@ const healthRecipes = [
   storage:{fridgeDays:3, freezeMonths:0, reheat:'Do not reheat.', addFresh:'Toast and sliced vegetables.'}},
 
  // Batch 4: smoothies
- {id:'h060', title:'Carrot kiwi glow smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Bright carrot and kiwi blend', targets:['skin','healthy'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_carrots', g:90, state:'raw', measure:'1 medium'},
-   {id:'ing_kiwi', g:100, state:'raw', measure:'1¼ kiwis'},
-   {id:'ing_greek_yogurt', g:150, state:'raw', measure:'⅔ cup'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_ginger', g:3, state:'raw', measure:'¾ tsp grated'},
-   {id:'ing_water', g:120, measure:'½ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the chopped carrot, kiwi, ground flax and ginger.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h061', title:'Spinach pineapple glow smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Tropical green smoothie', targets:['skin','anemia'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_spinach', g:70, state:'raw', measure:'2¼ packed cups'},
-   {id:'ing_pineapple', g:110, state:'raw', measure:'¾ cup chunks'},
-   {id:'ing_kiwi', g:60, state:'raw', measure:'¾ kiwi'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_pumpkin_seeds', g:8, state:'raw', measure:'1 tbsp'},
-   {id:'ing_greek_yogurt', g:120, state:'raw', measure:'½ cup'},
-   {id:'ing_water', g:120, measure:'½ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the spinach, pineapple, kiwi, ground flax and pumpkin seeds.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h062', title:'Carrot pineapple walnut smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Carrot cake style smoothie', targets:['skin','cholesterol'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_carrots', g:90, state:'raw', measure:'1 medium'},
-   {id:'ing_pineapple', g:120, state:'raw', measure:'¾ cup chunks'},
-   {id:'ing_walnuts', g:12, state:'raw', measure:'1½ tbsp chopped'},
-   {id:'ing_flax_seeds', g:8, state:'raw', measure:'1¼ tbsp ground'},
-   {id:'ing_greek_yogurt', g:120, state:'raw', measure:'½ cup'},
-   {id:'ing_lime', g:10, state:'raw', measure:'¾ tbsp juice'},
-   {id:'ing_water', g:150, measure:'⅔ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the chopped carrot, pineapple, walnuts, ground flax and lime juice.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h063', title:'Kiwi parsley green smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Fresh green smoothie', targets:['skin','anemia'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_kiwi', g:150, state:'raw', measure:'2 kiwis'},
-   {id:'ing_parsley', g:20, state:'raw', measure:'large handful'},
-   {id:'ing_spinach', g:30, state:'raw', measure:'1 packed cups'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_pumpkin_seeds', g:10, state:'raw', measure:'1 tbsp'},
-   {id:'ing_greek_yogurt', g:100, state:'raw', measure:'½ cup'},
-   {id:'ing_water', g:130, measure:'½ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the kiwi, parsley, spinach, ground flax and pumpkin seeds.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
  {id:'h064', title:'Spinach blueberry flax smoothie', meal:'smoothie', style:'Smoothie',
   inspiration:'Berry green smoothie', targets:['skin','cholesterol'],
   time:{prep:5, cook:0},
@@ -1417,44 +1328,6 @@ const healthRecipes = [
   ],
   steps:[
    'Put the yogurt and water in the blender first, then add the spinach, blueberries, kiwi and ground flax.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h065', title:'Carrot apple ginger smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Juice bar classic, blended whole', targets:['skin','cholesterol'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_carrots', g:90, state:'raw', measure:'1 medium'},
-   {id:'ing_apples', g:100, state:'raw', measure:'½ large'},
-   {id:'ing_lemon', g:20, state:'raw', measure:'1¼ tbsp juice'},
-   {id:'ing_kiwi', g:60, state:'raw', measure:'¾ kiwi'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_greek_yogurt', g:130, state:'raw', measure:'½ cup'},
-   {id:'ing_ginger', g:4, state:'raw', measure:'1 tsp grated'},
-   {id:'ing_water', g:150, measure:'⅔ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the chopped carrot, apple, lemon juice, kiwi, ground flax and ginger.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h066', title:'Ruby beet kiwi smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Beet and fruit smoothie', targets:['skin','anemia'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_beetroot', g:80, state:'cooked', measure:'¾ medium, cooked'},
-   {id:'ing_kiwi', g:100, state:'raw', measure:'1¼ kiwis'},
-   {id:'ing_carrots', g:60, state:'raw', measure:'¾ medium'},
-   {id:'ing_spinach', g:30, state:'raw', measure:'1 packed cups'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_pumpkin_seeds', g:12, state:'raw', measure:'1¼ tbsp'},
-   {id:'ing_greek_yogurt', g:130, state:'raw', measure:'½ cup'},
-   {id:'ing_water', g:150, measure:'⅔ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the cooked beetroot, kiwi, chopped carrot, spinach, ground flax and pumpkin seeds.',
    'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
   ],
   storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
@@ -1492,112 +1365,6 @@ const healthRecipes = [
   ],
   steps:[
    'Put the yogurt and water in the blender first, then add the pineapple, cucumber, kiwi, ground flax, mint and lime juice.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h069', title:'Blueberry oat breakfast smoothie', meal:'smoothie', style:'Meal smoothie',
-  inspiration:'Oat and berry meal shake', targets:['weightGain','energy','calm'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_blueberries', g:100, state:'raw', measure:'¾ cup'},
-   {id:'ing_oats', g:40, state:'dry', measure:'½ cup'},
-   {id:'ing_banana', g:80, state:'raw', measure:'¾ medium'},
-   {id:'ing_greek_yogurt', g:200, state:'raw', measure:'¾ cup'},
-   {id:'ing_peanuts', g:20, state:'raw', measure:'2 tbsp'},
-   {id:'ing_water', g:150, measure:'⅔ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the blueberries, oats, banana and peanuts.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h070', title:'Banana pumpkin seed power shake', meal:'smoothie', style:'Meal smoothie',
-  inspiration:'High-protein banana shake', targets:['weightGain','energy','calm'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_banana', g:120, state:'raw', measure:'1 medium'},
-   {id:'ing_pumpkin_seeds', g:20, state:'raw', measure:'2¼ tbsp'},
-   {id:'ing_peanuts', g:20, state:'raw', measure:'2 tbsp'},
-   {id:'ing_oats', g:30, state:'dry', measure:'½ cup'},
-   {id:'ing_greek_yogurt', g:200, state:'raw', measure:'¾ cup'},
-   {id:'ing_water', g:150, measure:'⅔ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the banana, pumpkin seeds, peanuts and oats.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h071', title:'Apple walnut oat smoothie', meal:'smoothie', style:'Meal smoothie',
-  inspiration:'Apple pie style smoothie', targets:['cholesterol','constipation'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_apples', g:150, state:'raw', measure:'¾ large'},
-   {id:'ing_walnuts', g:15, state:'raw', measure:'2 tbsp chopped'},
-   {id:'ing_oats', g:30, state:'dry', measure:'½ cup'},
-   {id:'ing_greek_yogurt', g:150, state:'raw', measure:'⅔ cup'},
-   {id:'ing_flax_seeds', g:8, state:'raw', measure:'1¼ tbsp ground'},
-   {id:'ing_water', g:180, measure:'¾ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the apple, walnuts, oats and ground flax.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h072', title:'Kiwi pumpkin seed green smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Green seed smoothie', targets:['anemia','calm'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_kiwi', g:130, state:'raw', measure:'1¾ kiwis'},
-   {id:'ing_spinach', g:70, state:'raw', measure:'2¼ packed cups'},
-   {id:'ing_pumpkin_seeds', g:20, state:'raw', measure:'2¼ tbsp'},
-   {id:'ing_greek_yogurt', g:100, state:'raw', measure:'½ cup'},
-   {id:'ing_banana', g:50, state:'raw', measure:'½ medium'},
-   {id:'ing_water', g:150, measure:'⅔ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the kiwi, spinach, pumpkin seeds and banana.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h073', title:'Avocado banana calm smoothie', meal:'smoothie', style:'Meal smoothie',
-  inspiration:'Creamy avocado banana shake', targets:['calm','weightGain'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_avocado', g:80, state:'raw', measure:'½ avocado'},
-   {id:'ing_banana', g:100, state:'raw', measure:'¾ medium'},
-   {id:'ing_walnuts', g:15, state:'raw', measure:'2 tbsp chopped'},
-   {id:'ing_greek_yogurt', g:180, state:'raw', measure:'¾ cup'},
-   {id:'ing_oats', g:25, state:'dry', measure:'¼ cup'},
-   {id:'ing_water', g:170, measure:'¾ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the avocado, banana, walnuts and oats.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h074', title:'Ginger lemon beet smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Zingy beet smoothie', targets:['bloodPressure','anemia'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_beetroot', g:100, state:'cooked', measure:'1 medium, cooked'},
-   {id:'ing_apples', g:80, state:'raw', measure:'½ large'},
-   {id:'ing_kiwi', g:60, state:'raw', measure:'¾ kiwi'},
-   {id:'ing_lemon', g:20, state:'raw', measure:'1¼ tbsp juice'},
-   {id:'ing_ginger', g:5, state:'raw', measure:'1¼ tsp grated'},
-   {id:'ing_spinach', g:60, state:'raw', measure:'2 packed cups'},
-   {id:'ing_pumpkin_seeds', g:10, state:'raw', measure:'1 tbsp'},
-   {id:'ing_greek_yogurt', g:130, state:'raw', measure:'½ cup'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_water', g:130, measure:'½ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the cooked beetroot, apple, kiwi, lemon juice, ginger, spinach, pumpkin seeds and ground flax.',
    'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
   ],
   storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
@@ -1652,56 +1419,6 @@ const healthRecipes = [
   ],
   storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
 
- {id:'h078', title:'Peanut yogurt power smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Peanut protein shake', targets:['diabetes','thyroid'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_peanuts', g:20, state:'raw', measure:'2 tbsp'},
-   {id:'ing_greek_yogurt', g:220, state:'raw', measure:'1 cup'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_spinach', g:40, state:'raw', measure:'1¼ packed cups'},
-   {id:'ing_kiwi', g:60, state:'raw', measure:'¾ kiwi'},
-   {id:'ing_water', g:150, measure:'⅔ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the peanuts, ground flax, spinach and kiwi.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h079', title:'Sesame banana smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Tahini style banana shake', targets:['energy','calm'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_banana', g:110, state:'raw', measure:'1 medium'},
-   {id:'ing_sesame_seeds', g:20, state:'raw', measure:'2¼ tbsp'},
-   {id:'ing_oats', g:25, state:'dry', measure:'¼ cup'},
-   {id:'ing_greek_yogurt', g:180, state:'raw', measure:'¾ cup'},
-   {id:'ing_water', g:160, measure:'⅔ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the banana, sesame seeds and oats.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h080', title:'Sunflower pineapple energy smoothie', meal:'smoothie', style:'Meal smoothie',
-  inspiration:'Tropical energy shake', targets:['energy','weightGain'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_pineapple', g:150, state:'raw', measure:'1 cup chunks'},
-   {id:'ing_sunflower_seeds', g:25, state:'raw', measure:'2¾ tbsp'},
-   {id:'ing_oats', g:30, state:'dry', measure:'½ cup'},
-   {id:'ing_greek_yogurt', g:200, state:'raw', measure:'¾ cup'},
-   {id:'ing_banana', g:60, state:'raw', measure:'½ medium'},
-   {id:'ing_water', g:120, measure:'½ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the pineapple, sunflower seeds, oats and banana.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
  {id:'h081', title:'Coconut kiwi spinach refresher', meal:'smoothie', style:'Cooler',
   inspiration:'Coconut water refresher', targets:['bloodPressure','weightLoss'],
   time:{prep:5, cook:0},
@@ -1719,26 +1436,6 @@ const healthRecipes = [
   ],
   storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
 
- {id:'h082', title:'Turmeric pineapple carrot smoothie', meal:'smoothie', style:'Smoothie',
-  inspiration:'Golden tropical smoothie', targets:['skin','bloodPressure'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_pineapple', g:120, state:'raw', measure:'¾ cup chunks'},
-   {id:'ing_carrots', g:70, state:'raw', measure:'1 medium'},
-   {id:'ing_kiwi', g:60, state:'raw', measure:'¾ kiwi'},
-   {id:'ing_greek_yogurt', g:120, state:'raw', measure:'½ cup'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_turmeric_powder', g:1, measure:'¼ tsp'},
-   {id:'ing_ginger', g:3, state:'raw', measure:'¾ tsp grated'},
-   {id:'ing_water', g:130, measure:'½ cup'}
-  ],
-  steps:[
-   'Put the yogurt and water in the blender first, then add the pineapple, chopped carrot, kiwi, ground flax, turmeric and ginger.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- // Batch 5: remaining breakfasts and vegan smoothies
  {id:'h083', title:'Red lentil vegetable chilla', meal:'breakfast', style:'Indian home-style',
   inspiration:'Soaked lentil pancake', targets:['anemia','cholesterol','constipation'],
   time:{prep:15, cook:12},
@@ -2000,95 +1697,6 @@ const healthRecipes = [
   ],
   storage:{fridgeDays:2, freezeMonths:0, reheat:'Do not reheat.', addFresh:'Toast, cucumber yogurt and tomato.'}},
 
- {id:'h096', title:'Edamame kiwi green smoothie', meal:'smoothie', style:'Vegan smoothie',
-  inspiration:'Edamame protein green smoothie', targets:['anemia','skin'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_edamame', g:100, state:'cooked', measure:'⅔ cup shelled'},
-   {id:'ing_kiwi', g:100, state:'raw', measure:'1¼ kiwis'},
-   {id:'ing_spinach', g:50, state:'raw', measure:'1⅔ packed cups'},
-   {id:'ing_carrots', g:40, state:'raw', measure:'½ small'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_banana', g:50, state:'raw', measure:'½ medium'},
-   {id:'ing_water', g:250, measure:'1 cup'}
-  ],
-  steps:[
-   'Put the water in the blender first, then add the edamame, kiwi, spinach, carrot, ground flax and banana.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h097', title:'Pumpkin seed berry vegan smoothie', meal:'smoothie', style:'Vegan smoothie',
-  inspiration:'Seed and oat berry shake', targets:['cholesterol','constipation','calm'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_blueberries', g:100, state:'raw', measure:'⅔ cup'},
-   {id:'ing_pumpkin_seeds', g:25, state:'raw', measure:'3 tbsp'},
-   {id:'ing_banana', g:80, state:'raw', measure:'⅔ medium'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_oats', g:25, state:'dry', measure:'¼ cup'},
-   {id:'ing_water', g:250, measure:'1 cup'}
-  ],
-  steps:[
-   'Put the water in the blender first, then add the blueberries, pumpkin seeds, banana, flax and oats.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h098', title:'Carrot peanut vegan shake', meal:'smoothie', style:'Vegan smoothie',
-  inspiration:'Carrot cake style peanut shake', targets:['weightGain','energy'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_carrots', g:60, state:'raw', measure:'1 small'},
-   {id:'ing_banana', g:120, state:'raw', measure:'1 medium'},
-   {id:'ing_peanuts', g:30, state:'raw', measure:'3 tbsp'},
-   {id:'ing_oats', g:40, state:'dry', measure:'½ cup'},
-   {id:'ing_pumpkin_seeds', g:15, state:'raw', measure:'1½ tbsp'},
-   {id:'ing_flax_seeds', g:8, state:'raw', measure:'1 heaped tbsp ground'},
-   {id:'ing_water', g:250, measure:'1 cup'}
-  ],
-  steps:[
-   'Put the water in the blender first, then add the carrot, banana, peanuts, oats, pumpkin seeds and flax.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h099', title:'Coconut water edamame refresher', meal:'smoothie', style:'Vegan smoothie',
-  inspiration:'Light green refresher', targets:['bloodPressure','anemia'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_coconut_water', g:120, state:'raw', measure:'½ cup'},
-   {id:'ing_edamame', g:80, state:'cooked', measure:'½ cup shelled'},
-   {id:'ing_pineapple', g:100, state:'raw', measure:'½ cup chunks'},
-   {id:'ing_spinach', g:40, state:'raw', measure:'1⅓ packed cups'},
-   {id:'ing_lime', g:10, state:'raw', measure:'2 tsp juice'},
-   {id:'ing_water', g:80, measure:'⅓ cup'}
-  ],
-  steps:[
-   'Put the coconut water and water in the blender first, then add the edamame, pineapple, spinach and lime juice.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- {id:'h100', title:'Pineapple sunflower glow smoothie', meal:'smoothie', style:'Vegan smoothie',
-  inspiration:'Tropical seed smoothie', targets:['skin','anemia'],
-  time:{prep:5, cook:0},
-  ingredients:[
-   {id:'ing_sunflower_seeds', g:18, state:'raw', measure:'2 tbsp'},
-   {id:'ing_pineapple', g:100, state:'raw', measure:'½ cup chunks'},
-   {id:'ing_kiwi', g:80, state:'raw', measure:'1 kiwi'},
-   {id:'ing_spinach', g:60, state:'raw', measure:'2 packed cups'},
-   {id:'ing_parsley', g:10, state:'raw', measure:'small handful'},
-   {id:'ing_flax_seeds', g:10, state:'raw', measure:'1½ tbsp ground'},
-   {id:'ing_water', g:220, measure:'scant 1 cup'}
-  ],
-  steps:[
-   'Put the water in the blender first, then add the sunflower seeds, pineapple, kiwi, spinach, parsley and flax.',
-   'Blend for 60–90 seconds until smooth, adding a splash of cold water if thick. Drink right away.'
-  ],
-  storage:{fridgeDays:1, freezeMonths:3, reheat:'Do not heat.', addFresh:'Blend on the day. Measured fruit and vegetables can be frozen ahead as smoothie packs.'}},
-
- // Batch 6: vegan lunch/dinner mains
  {id:'h101', title:'Chickpea masala with quinoa pilaf', meal:'main', style:'Indian home-style',
   inspiration:'Classic chickpea curry', targets:['anemia','bloodPressure','cholesterol'],
   time:{prep:10, cook:25},
@@ -2922,132 +2530,6 @@ const healthRecipes = [
    'Take off the heat, squeeze in the lime juice and scatter the toasted peanuts over each bowl.'
   ],
   storage:{fridgeDays:3,freezeMonths:0,reheat:'Reheat to 74 °C, stirring often.',addFresh:'Lime juice and toasted peanuts.'}},
-
- {id:'h147',title:'Banana, date & sesame shake',meal:'smoothie',style:'Vegan smoothie',
-  inspiration:'A creamy date shake with a nutty finish',targets:['healthy','cholesterol'],
-  time:{prep:8,cook:0},
-  ingredients:[
-   {id:'ing_dates',g:22,state:'raw',measure:'3 small dates, pitted'},
-   {id:'ing_banana',g:90,state:'raw',measure:'¾ medium, peeled'},
-   {id:'ing_sesame_seeds',g:12,state:'raw',measure:'1 tbsp + 1 tsp'},
-   {id:'ing_white_beans',g:95,state:'cooked',measure:'heaped ½ cup, drained'},
-   {id:'ing_oats',g:20,state:'dry',measure:'¼ cup dry'},
-   {id:'ing_water',g:240,measure:'1 cup'}
-  ],
-  steps:[
-   'Chop the pitted dates and soak with the oats in half the water for 5 minutes. Grind the sesame seeds to a fine meal.',
-   'Rinse the cooked white beans and blend with the dates, oats and soaking water until silky. Add sliced banana, sesame and the remaining cold water. Blend again until frothy.'
-  ],
-  storage:{fridgeDays:1,freezeMonths:0,reheat:'Serve cold. Blend just before drinking.',addFresh:'Slice the banana just before blending.'}},
-
- {id:'h148',title:'Blueberry, beet & ginger smoothie',meal:'smoothie',style:'Vegan smoothie',
-  inspiration:'A deep purple berry smoothie with fresh ginger',targets:['healthy','bloodPressure'],
-  time:{prep:6,cook:0},
-  ingredients:[
-   {id:'ing_blueberries',g:110,state:'raw',measure:'¾ cup'},
-   {id:'ing_beetroot',g:50,state:'cooked',measure:'⅓ cup diced'},
-   {id:'ing_ginger',g:3,state:'raw',measure:'1½ tsp grated'},
-   {id:'ing_lemon',g:15,state:'raw',measure:'1 tbsp juice'},
-   {id:'ing_pumpkin_seeds',g:25,state:'raw',measure:'3 tbsp'},
-   {id:'ing_edamame',g:80,state:'cooked',measure:'½ cup shelled'},
-   {id:'ing_water',g:210,measure:'⅞ cup'}
-  ],
-  steps:[
-   'Grind the pumpkin seeds finely. Blend with chilled cooked edamame and half the water until creamy.',
-   'Add diced cooked beetroot, blueberries, grated ginger, lemon juice and the rest of the cold water. Blend for another minute, until the color is even.'
-  ],
-  storage:{fridgeDays:1,freezeMonths:0,reheat:'Serve cold. Blend just before drinking.',addFresh:'Grate the ginger and squeeze the lemon at serving time.'}},
-
- {id:'h149',title:'Apple, cucumber & mint smoothie',meal:'smoothie',style:'Vegan smoothie',
-  inspiration:'A crisp green apple cooler',targets:['healthy','insulinResistance'],
-  time:{prep:6,cook:0},
-  ingredients:[
-   {id:'ing_apples',g:100,state:'raw',measure:'1 small, cored'},
-   {id:'ing_cucumber',g:100,state:'raw',measure:'1 cup chopped'},
-   {id:'ing_mint',g:5,state:'raw',measure:'small handful'},
-   {id:'ing_lime',g:15,state:'raw',measure:'1 tbsp juice'},
-   {id:'ing_edamame',g:130,state:'cooked',measure:'generous ¾ cup shelled'},
-   {id:'ing_flax_seeds',g:12,state:'raw',measure:'1½ tbsp ground'},
-   {id:'ing_water',g:180,measure:'¾ cup'}
-  ],
-  steps:[
-   'Blend chopped cucumber, mint leaves, lime juice and water. Add chilled cooked edamame and blend until no pieces remain.',
-   'Quarter the cored apple, leaving the skin on. Blend it into the cucumber mixture with ground flax seeds. Pour immediately, before the flax thickens.'
-  ],
-  storage:{fridgeDays:1,freezeMonths:0,reheat:'Serve cold. Blend just before drinking.',addFresh:'Cut the apple and pick the mint leaves just before blending.'}},
-
- {id:'h150',title:'Pineapple, ginger & coconut smoothie',meal:'smoothie',style:'Vegan smoothie',
-  inspiration:'A frosty pineapple drink with a little coconut creaminess',targets:['healthy','anemia'],
-  time:{prep:6,cook:0},
-  ingredients:[
-   {id:'ing_pineapple',g:140,state:'raw',measure:'generous ¾ cup frozen chunks'},
-   {id:'ing_ginger',g:3,state:'raw',measure:'1½ tsp grated'},
-   {id:'ing_coconut_milk',g:12,state:'raw',measure:'2½ tsp'},
-   {id:'ing_pumpkin_seeds',g:20,state:'raw',measure:'2 tbsp'},
-   {id:'ing_white_beans',g:90,state:'cooked',measure:'½ cup, drained'},
-   {id:'ing_lime',g:15,state:'raw',measure:'1 tbsp juice'},
-   {id:'ing_water',g:180,measure:'¾ cup'}
-  ],
-  steps:[
-   'Grind the pumpkin seeds. Rinse the cooked white beans and blend with the ground seeds, water and coconut milk until silky.',
-   'Add the frozen pineapple a few chunks at a time with the grated ginger. Blend until frosty, then pulse in the lime juice.'
-  ],
-  storage:{fridgeDays:1,freezeMonths:0,reheat:'Serve cold. Blend just before drinking.',addFresh:'Keep the pineapple frozen until blending.'}},
-
- {id:'h151',title:'Peanut, apple & date oat shake',meal:'smoothie',style:'Vegan smoothie',
-  inspiration:'An apple and peanut snack in a glass',targets:['weightGain','healthy'],
-  time:{prep:8,cook:0},
-  ingredients:[
-   {id:'ing_apples',g:120,state:'raw',measure:'1 small, cored'},
-   {id:'ing_dates',g:15,state:'raw',measure:'2 small dates, pitted'},
-   {id:'ing_peanuts',g:25,state:'raw',measure:'2½ tbsp dry-roasted'},
-   {id:'ing_oats',g:45,state:'dry',measure:'heaped ½ cup dry'},
-   {id:'ing_pumpkin_seeds',g:25,state:'raw',measure:'3 tbsp'},
-   {id:'ing_water',g:300,measure:'1¼ cups'}
-  ],
-  steps:[
-   'Finely chop the pitted dates. Soften them with the oats in half the water for 5 minutes.',
-   'Grind the peanuts and pumpkin seeds. Blend with the soaked oats, dates and soaking liquid, then add diced apple and the rest of the water. Blend until the peel is finely broken down.'
-  ],
-  storage:{fridgeDays:1,freezeMonths:0,reheat:'Serve cold. Blend just before drinking.',addFresh:'Core and dice the apple on the day.'}},
-
- {id:'h152',title:'Avocado, kiwi & basil smoothie',meal:'smoothie',style:'Vegan smoothie',
-  inspiration:'A citrusy green smoothie with fresh basil',targets:['healthy','insulinResistance'],
-  time:{prep:5,cook:0},
-  ingredients:[
-   {id:'ing_avocado',g:45,state:'raw',measure:'⅓ small, flesh only'},
-   {id:'ing_kiwi',g:90,state:'raw',measure:'1 large, peeled'},
-   {id:'ing_basil',g:5,state:'raw',measure:'10 large leaves'},
-   {id:'ing_spinach',g:35,state:'raw',measure:'1 packed cup'},
-   {id:'ing_edamame',g:130,state:'cooked',measure:'generous ¾ cup shelled'},
-   {id:'ing_lemon',g:15,state:'raw',measure:'1 tbsp juice'},
-   {id:'ing_water',g:210,measure:'⅞ cup'}
-  ],
-  steps:[
-   'Blend spinach, basil leaves, chilled cooked edamame and water until smooth.',
-   'Scoop in the avocado. Add chopped kiwi and lemon juice and blend briefly until the drink turns creamy.'
-  ],
-  storage:{fridgeDays:1,freezeMonths:0,reheat:'Serve cold. Blend just before drinking.',addFresh:'Cut the avocado and peel the kiwi just before blending.'}},
-
- {id:'h153',title:'Tomato, red pepper & lemon smoothie',meal:'smoothie',style:'Vegan smoothie',
-  inspiration:'A chilled savory drink inspired by Spanish vegetable soups',targets:['healthy','skin'],
-  time:{prep:7,cook:0},
-  ingredients:[
-   {id:'ing_tomatoes',g:150,state:'raw',measure:'1 large, ripe'},
-   {id:'ing_bell_peppers',g:100,state:'raw',measure:'1 small red pepper'},
-   {id:'ing_carrots',g:40,state:'raw',measure:'½ medium'},
-   {id:'ing_cucumber',g:70,state:'raw',measure:'⅔ cup chopped'},
-   {id:'ing_white_beans',g:100,state:'cooked',measure:'heaped ½ cup, drained'},
-   {id:'ing_flax_seeds',g:10,state:'raw',measure:'1 tbsp ground'},
-   {id:'ing_pumpkin_seeds',g:15,state:'raw',measure:'1½ tbsp'},
-   {id:'ing_lemon',g:15,state:'raw',measure:'1 tbsp juice'},
-   {id:'ing_water',g:100,measure:'6 tbsp + 2 tsp'}
-  ],
-  steps:[
-   'Core the tomato, seed the red bell pepper and grate the carrot. Blend with cucumber and cold water until liquid.',
-   'Rinse the cooked white beans and blend them in with ground flax seeds, finely ground pumpkin seeds and lemon juice. Serve in a chilled glass.'
-  ],
-  storage:{fridgeDays:1,freezeMonths:0,reheat:'Serve cold. Blend just before drinking.',addFresh:'Chop the fresh vegetables just before blending.'}},
 
  {id:'h154',title:'Honeyed kiwi yogurt with toasted oat clusters',meal:'breakfast',style:'Cafe-style',
   inspiration:'A crunchy breakfast parfait',targets:['weightGain','constipation'],
@@ -4030,3 +3512,28 @@ const healthRecipes = [
   ],
   storage:{fridgeDays:3,freezeMonths:0,reheat:'Reheat with a splash of water until steaming hot (74 °C / 165 °F).',addFresh:'Lemon juice and pumpkin seeds.'}}
 ]
+
+// For measured fruit blends in the regional and online collections.
+function blendSteps(weights) {
+ const keys = weights.split(' ').map(item=>item.replace(/\d+$/,''))
+ const has = key=>keys.includes(key)
+ const steps = ['Wash fresh produce under running water. Peel as needed, remove pits and cores, then cut into small pieces.']
+ if (has('beet')) steps.push('Use peeled, cooked beetroot. Chill it and weigh after cooking.')
+ if (has('cauliflower') || has('zucchini')) steps.push('Weigh the raw '+(has('cauliflower')?'cauliflower':'zucchini')+', steam until tender, cool promptly and freeze in small pieces before blending.')
+ if (has('medjool')) steps.push('Pit the dates and soak them in warm water for 10 minutes. Drain.')
+ if (has('banana')) steps.push('For a thicker drink, freeze the banana slices in advance.')
+ if (has('yogurt')||has('milkLow')||has('cottage')) steps.push('Use plain pasteurized dairy.'+(has('cottage')?' Choose cottage cheese made with vegetarian rennet.':''))
+ const liquids = {water:'cold water',milkLow:'milk',coconutWater:'coconut water',almondMilk:'unsweetened almond milk'}
+ const liquid = keys.filter(k=>liquids[k]).map(k=>liquids[k]).join(' and ') || 'a splash of cold water'
+ const oatMilk = has('oats') && has('water') && !has('yogurt') && !has('cottage') && !has('soyProtein')
+ if (oatMilk) steps.push('Blend the rolled oats with the measured cold water for 30 seconds to make an oat milk base. Leave it unstrained to keep the fiber.')
+ if (has('chia')) steps.push('Stir the chia into the '+(oatMilk?'oat milk':liquid)+' and leave to thicken for 10 minutes.')
+ if (has('flax')) steps.push('Grind the flaxseed finely before blending.')
+ const creamy = {cottage:'cottage cheese',yogurt:'Greek yogurt',soyProtein:'plain soy protein powder',oats:'rolled oats',spinach:'spinach',kale:'kale leaves',cocoa:'unsweetened cocoa'}
+ const base = keys.filter(k=>creamy[k]).map(k=>creamy[k])
+ if (!oatMilk) {
+  steps.push('Blend the '+(has('chia')?'soaked chia and its liquid':liquid)+(base.length?' with the '+base.join(', '):' with half the fruit')+' until smooth.')
+ }
+ steps.push('Add the remaining ingredients and blend on high for 45–60 seconds. Thin with cold water as needed and serve immediately.')
+ return steps
+}
